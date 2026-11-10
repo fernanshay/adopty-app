@@ -13,9 +13,9 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] Versionar `CLAUDE.md` y `docs/` en el repo.
 
 ### 2. Migrar la plantilla a Compose
-- [ ] Plugin del compilador de Compose, Compose BOM, Material 3, activity-compose, ui-tooling (preview).
-- [ ] `MainActivity` → `ComponentActivity` + `setContent`; borrar `activity_main.xml`, appcompat, constraintlayout y el tema XML de Material Components (dejar un tema base sin barra).
-- [ ] Reemplazar los tests de ejemplo en Java por tests en Kotlin. `assembleDebug` en verde.
+- [x] Plugin del compilador de Compose, Compose BOM, Material 3, activity-compose, ui-tooling (preview).
+- [x] `MainActivity` → `ComponentActivity` + `setContent`; borrar `activity_main.xml`, appcompat, constraintlayout y el tema XML de Material Components (dejar un tema base sin barra).
+- [x] Reemplazar los tests de ejemplo en Java por tests en Kotlin. `assembleDebug` en verde.
 
 ### 3. Inyección de dependencias
 - [ ] KSP + Hilt (verificar compatibilidad con AGP 9.5; si falla, proponer alternativa antes de cambiar nada).
