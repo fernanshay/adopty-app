@@ -30,8 +30,8 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] Permiso `INTERNET`; `network_security_config` con cleartext solo en debug.
 
 ### 6. Tema visual
-- [ ] Extraer colores, tipografía y radios de los nodos de Figma (no hay variables definidas).
-- [ ] `ui/theme`: `Color.kt`, `Type.kt`, `Theme.kt`, `Dimens.kt`.
+- [x] Extraer colores, tipografía y radios de los nodos de Figma (no hay variables definidas).
+- [x] `ui/theme`: `Color.kt`, `Type.kt`, `Theme.kt`, `Dimens.kt`.
 
 ### 7–8. Componentes base (`core/ui`), con previews
 - [ ] `AdoptyTopBar`, `StatusChip`, `FilterChipRow`, `PrimaryGradientButton`.

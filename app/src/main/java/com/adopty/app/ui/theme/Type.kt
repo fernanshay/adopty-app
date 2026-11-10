@@ -1,0 +1,58 @@
+package com.adopty.app.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.adopty.app.R
+
+// Fuentes del prototipo (Google Fonts, licencia OFL), incluidas como fuentes variables en res/font.
+@OptIn(ExperimentalTextApi::class)
+private fun variableFont(resId: Int, weight: FontWeight) = Font(
+    resId = resId,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+)
+
+/** Títulos, botones y chips. */
+val Quicksand = FontFamily(
+    variableFont(R.font.quicksand, FontWeight.Medium),
+    variableFont(R.font.quicksand, FontWeight.SemiBold),
+    variableFont(R.font.quicksand, FontWeight.Bold),
+)
+
+/** Texto corrido, metadatos y etiquetas. */
+val PlusJakartaSans = FontFamily(
+    variableFont(R.font.plus_jakarta_sans, FontWeight.Normal),
+    variableFont(R.font.plus_jakarta_sans, FontWeight.Medium),
+    variableFont(R.font.plus_jakarta_sans, FontWeight.SemiBold),
+    variableFont(R.font.plus_jakarta_sans, FontWeight.Bold),
+)
+
+// Escala tipográfica tomada del Figma (tamaños en px de diseño a 390 de ancho = sp).
+val AdoptyTypography = Typography(
+    // "Adopty" en la cabecera y títulos de pantalla
+    headlineSmall = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp, letterSpacing = (-0.025).em),
+    // Nombre de la mascota en su perfil
+    titleLarge = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp),
+    // Nombre en la tarjeta del feed
+    titleMedium = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.75.sp),
+    // Enlaces de acción ("Ver ficha") y botones pequeños
+    titleSmall = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 16.sp),
+    bodyLarge = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp),
+    // Descripción de la publicación
+    bodyMedium = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 19.5.sp),
+    // Distrito y tiempo, buscador
+    bodySmall = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 16.5.sp),
+    // Texto de chips de filtro
+    labelLarge = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
+    // Píldoras sobre la foto, hashtags
+    labelMedium = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp),
+    // Chips de estado, etiquetas y barra inferior
+    labelSmall = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 15.sp),
+)

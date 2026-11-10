@@ -72,9 +72,12 @@ app/src/main/java/<paquete>/
 | Pantallas | UI test de los criterios clave | Compose UI Test | Recomendado (1–2 por pantalla) |
 
 ## Diseño visual (desde Figma)
-Valores aproximados leídos del prototipo; confirmar con las variables de Figma al implementar el tema:
-- Primario: naranja terracota (~`#C2541E`), con degradado hacia `#F07A45` en botones principales.
-- Fondo: crema claro (~`#FBF5EF`); tarjetas blancas con esquinas redondeadas (~16dp).
-- Chips de estado: "En adopción" (verde), "Reporte: Avistado/Perdido" (rojo/naranja suave).
+Valores leídos de los nodos del prototipo (Figma no define variables). Fuente de verdad en código: `ui/theme/`.
+- Primario: terracota `#AC3509`, con degradado de 135° hacia coral `#FF7043` en botones principales.
+- Fondo: marfil `#FAFAF5`; superficies grises `#F4F4EF`; bordes `#DADAD5`; texto `#1A1C19` y secundario `#59413A`.
+- Tarjetas blancas con borde suave y esquinas de 24 dp; chips y botones en forma de píldora; etiquetas con esquinas de 6 dp.
+- Tipografía: **Quicksand** (títulos, chips, botones) y **Plus Jakarta Sans** (texto), incluidas en `res/font`.
+- Solo modo claro (el prototipo no tiene modo oscuro).
+- Chips de estado: "En adopción" (verde `#D1FAE5`/`#065F46`), "Reporte: Avistado" (ámbar `#FEF3C7`/`#78350F`).
 - Barra inferior: Inicio · Mapa · **Reportar** (botón central flotante) · Mensajes · Perfil.
 - Ancho base de diseño: 390 px.
