@@ -1,0 +1,58 @@
+# Sprint 0 — Base del proyecto (9–15 nov)
+
+## Meta
+Al terminar, la app (ya en Compose) abre, muestra el tema de Adopty y permite navegar entre 5 pantallas vacías con la barra inferior; hay tests pasando y el contrato de API está revisado contra el backend real.
+
+Rama: `feature/s0-base`. Cada tarea ≤ medio día.
+
+## Tareas
+
+### 1. Documentación
+- [x] Revisar `api-contract.md` contra el backend (commit `53f39f5`) y llenar "Diferencias detectadas".
+- [x] Anotar en las specs las diferencias con Figma y con el backend.
+- [x] Versionar `CLAUDE.md` y `docs/` en el repo.
+
+### 2. Migrar la plantilla a Compose
+- [ ] Plugin del compilador de Compose, Compose BOM, Material 3, activity-compose, ui-tooling (preview).
+- [ ] `MainActivity` → `ComponentActivity` + `setContent`; borrar `activity_main.xml`, appcompat, constraintlayout y el tema XML de Material Components (dejar un tema base sin barra).
+- [ ] Reemplazar los tests de ejemplo en Java por tests en Kotlin. `assembleDebug` en verde.
+
+### 3. Inyección de dependencias
+- [ ] KSP + Hilt (verificar compatibilidad con AGP 9.5; si falla, proponer alternativa antes de cambiar nada).
+- [ ] `AdoptyApp` con `@HiltAndroidApp`, `MainActivity` con `@AndroidEntryPoint`.
+
+### 4. Dependencias
+- [ ] Catálogo: Navigation Compose, hilt-navigation-compose, Retrofit, OkHttp + logging, kotlinx.serialization, Coil, DataStore.
+- [ ] Tests: MockK, Turbine, kotlinx-coroutines-test, MockWebServer.
+
+### 5. Red y configuración
+- [ ] `BuildConfig.BASE_URL` por tipo de build (debug → `http://10.0.2.2:8080/`).
+- [ ] Permiso `INTERNET`; `network_security_config` con cleartext solo en debug.
+
+### 6. Tema visual
+- [ ] Extraer colores, tipografía y radios de los nodos de Figma (no hay variables definidas).
+- [ ] `ui/theme`: `Color.kt`, `Type.kt`, `Theme.kt`, `Dimens.kt`.
+
+### 7–8. Componentes base (`core/ui`), con previews
+- [ ] `AdoptyTopBar`, `StatusChip`, `FilterChipRow`, `PrimaryGradientButton`.
+- [ ] `LoadingState`, `EmptyState`, `ErrorState`.
+
+### 9. Navegación
+- [ ] 🔴🟢 NAV_CA01: test de la lógica de pestañas (pestaña activa según ruta).
+- [ ] Rutas `feed`, `map`, `report`, `messages`, `profile`, `pet/{petId}`; `BottomNavBar` con botón central "Reportar"; pantallas placeholder.
+
+### 10. Tests e infraestructura de red
+- [ ] `MainDispatcherRule` para tests de ViewModel.
+- [ ] 🔴🟢 `ApiError`: parsear el error real `{timestamp, status, error, message, validations?}` (test con MockWebServer).
+
+### 11. Cierre
+- [ ] `./gradlew testDebugUnitTest` y `./gradlew assembleDebug` en verde.
+- [ ] Commit y revisión con Fernando antes de S1.
+
+### Coordinación con backend (en paralelo)
+- [ ] Enviar a Stefany las preguntas de `api-contract.md` → "Preguntas para Stefany".
+- [ ] Confirmar que la copia local del backend está al día y cómo levantarlo (README: Docker + `mvn spring-boot:run`, puerto 8080).
+- [ ] Pedir Swagger (springdoc-openapi) si es posible.
+
+## Demo del sprint
+Video corto: abrir la app, navegar por las 5 pestañas, mostrar los tests pasando.

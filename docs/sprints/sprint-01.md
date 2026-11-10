@@ -1,0 +1,34 @@
+# Sprint 1 — Feed y Perfil de mascota con datos falsos (16–22 nov)
+
+## Meta
+El Feed (spec 01) y el Perfil de mascota (spec 02) se ven como en Figma, funcionan con `FakeRepository` y todos sus criterios de aceptación tienen test.
+
+Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
+
+## Historias y tareas
+
+### H1 — Modelos y datos falsos
+- [ ] Modelos de dominio: `FeedPost`, `Pet`, `Shelter`, `Compatibility`, `CompatibilityItem` + enums alineados al backend real (`Specie`, `Gender`, `PetStatus`, `ActivityLevel`, `HousingType`, `ReportType`).
+- [ ] Interfaces `FeedRepository` y `PetRepository`; `FakeFeedRepository` y `FakePetRepository` (Canela, Pelusa, Buddy, Rocky) con retardo simulado y error forzable. Binding de Hilt a Fake.
+
+### H2 — Feed (TDD)
+- [ ] 🔴 `FeedViewModelTest` FEED_CA01–CA04 → 🟢 `FeedUiState` + `FeedViewModel` (carga inicial, reintentar).
+- [ ] 🔴🟢 FEED_CA05 (filtros) y FEED_CA07 (paginación).
+- [ ] 🔴🟢 FEED_CA06 (like optimista con reversión).
+- [ ] UI `PostCard` variante adopción + preview.
+- [ ] UI `PostCard` variante reporte + UI test FEED_CA08.
+- [ ] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil.
+
+### H3 — Perfil de mascota (TDD)
+- [ ] 🔴 `PetProfileViewModelTest` PET_CA01, CA03, CA06 → 🟢 `PetProfileUiState` + `PetProfileViewModel`.
+- [ ] 🔴🟢 PET_CA02 (compatibilidad en paralelo, caso 409 "Haz el test") y PET_CA04 (favorito optimista).
+- [ ] UI (1/2): carrusel de fotos, cabecera, chips de características, `CompatibilityCard`.
+- [ ] UI (2/2): descripción, tarjeta del albergue (imagen estática), similares (PET_CA07), barra inferior fija; PET_CA05 abre modales vacíos; previews de los 4 estados.
+
+### Cierre
+- [ ] Revisión visual contra Figma (nodes `70:2` y `71:2`).
+- [ ] `./gradlew testDebugUnitTest` y `assembleDebug` en verde.
+- [ ] Actualizar estado de specs 01 y 02 a "Hecha (falso)".
+
+## Demo del sprint
+Recorrer el feed, filtrar, dar like, abrir a Canela y ver su compatibilidad; mostrar el reporte de tests.

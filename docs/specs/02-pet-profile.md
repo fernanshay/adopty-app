@@ -1,0 +1,51 @@
+# [02] Perfil detallado de mascota
+
+| Campo | Valor |
+|---|---|
+| Estado | Borrador |
+| Sprint | S1 (falso) · S2 (API) |
+| Figma | node-id `71:2` |
+| Endpoints | P1, P2, P3, P4, S1 |
+
+## Objetivo
+Mostrar toda la información de una mascota en adopción y por qué es (o no) compatible con el usuario, con acceso directo a contactar o solicitar la adopción.
+
+## Historia de usuario
+Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mascota** para **decidir si la adopto**.
+
+## Elementos de la pantalla
+1. Barra superior: ← volver, nombre de la mascota, ♥ favorito.
+2. Carrusel de fotos con indicador de páginas e insignia "Verificado por Albergue".
+3. Nombre, chips de sexo ("♀ Hembra") y estado ("En adopción").
+4. Línea de datos: raza • edad • tamaño (peso) • energía. Ubicación y albergue.
+5. Chips de características: Esterilizado, Vacunas completas, Apto para departamento, Sociable con niños.
+6. **Tarjeta de compatibilidad:** puntaje circular (96%), subtítulo, 4 filas con ícono, título, puntos (30/30) y detalle; nota sobre evaluación responsable.
+7. "Conoce a Canela": descripción.
+8. Mini mapa con el albergue + tarjeta "Albergue Huellitas de Amor · Ver perfil de rescate".
+9. "Mascotas similares": carrusel horizontal + "Ver todas".
+10. **Barra inferior fija:** botón "Contactar" (abre modal 08) y "Solicitar adopción" (abre modal 07).
+
+## Estados de UI
+- Cargando / Error a pantalla completa para P1.
+- La tarjeta de compatibilidad tiene su propio estado: cargando, valor, "Haz el test de adopción" (si 409) o error discreto.
+- Mascotas similares: si falla o está vacío, la sección se oculta.
+
+## Criterios de aceptación
+- **PET_CA01** — Dado un `petId` válido, cuando se abre la pantalla, entonces se muestran los datos de P1.
+- **PET_CA02** — La compatibilidad se carga en paralelo; si responde 409, se muestra la invitación al test con botón que lleva al test (spec 05).
+- **PET_CA03** — El puntaje y cada fila de compatibilidad muestran `puntos/máximo` tal como vienen de la API (la app no calcula nada).
+- **PET_CA04** — Al pulsar ♥, se agrega o quita de favoritos con actualización optimista.
+- **PET_CA05** — "Solicitar adopción" abre el modal 07 y "Contactar" el modal 08, ambos con el `petId`.
+- **PET_CA06** — Si `status` no es `AVAILABLE`, el botón "Solicitar adopción" se deshabilita y se muestra "Ya adoptada" o "En proceso".
+- **PET_CA07** — Al pulsar una mascota similar, se abre su perfil.
+
+## Tests previstos
+`PetProfileViewModelTest` (CA01–CA04, CA06), `CompatibilityMapperTest`, UI test de CA05.
+
+## Preguntas abiertas
+- ¿El backend calcula la compatibilidad o se calcula en el frontend? (Recomendado: backend.)
+- ¿Existe la entidad "Albergue" separada del usuario?
+
+## Diferencias con Figma y backend (revisión 9 nov 2026)
+- Coincide con la spec. El backend real no tiene tamaño, distrito, albergue ni compatibilidad: S1 usa Fake.
+- Backend real: `age` es un entero (años) y `energyLevel` es `LOW | MEDIUM | HIGH`; el texto "2 años" y "Energía moderada" lo arma la app desde `strings.xml`.
