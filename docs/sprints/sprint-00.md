@@ -42,8 +42,8 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] Rutas `feed`, `map`, `report`, `messages`, `profile`, `pet/{petId}`; `BottomNavBar` con botón central "Reportar"; pantallas placeholder.
 
 ### 10. Tests e infraestructura de red
-- [ ] `MainDispatcherRule` para tests de ViewModel.
-- [ ] 🔴🟢 `ApiError`: parsear el error real `{timestamp, status, error, message, validations?}` (test con MockWebServer).
+- [x] `MainDispatcherRule` para tests de ViewModel.
+- [x] 🔴🟢 `ApiError`: parsear el error real `{timestamp, status, error, message, validations?}` (test con MockWebServer).
 
 ### 11. Cierre
 - [ ] `./gradlew testDebugUnitTest` y `./gradlew assembleDebug` en verde.
