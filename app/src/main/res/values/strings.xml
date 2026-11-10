@@ -8,6 +8,18 @@
     <string name="top_bar_notifications">Notificaciones</string>
     <string name="top_bar_unread_notifications">Notificaciones sin leer</string>
 
+    <!-- Barra inferior -->
+    <string name="nav_feed">Inicio</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_report">Reportar</string>
+    <string name="nav_messages">Mensajes</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="nav_unread_messages">Mensajes sin leer</string>
+
+    <!-- Pantallas en construcción (S0) -->
+    <string name="placeholder_coming_soon">%1$s · en construcción</string>
+    <string name="placeholder_pet">Perfil de la mascota %1$d · en construcción</string>
+
     <!-- Estados genéricos -->
     <string name="state_loading">Cargando…</string>
     <string name="state_error_title">Algo salió mal</string>

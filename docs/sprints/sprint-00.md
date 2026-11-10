@@ -38,8 +38,8 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] `LoadingState`, `EmptyState`, `ErrorState`.
 
 ### 9. Navegación
-- [ ] 🔴🟢 NAV_CA01: test de la lógica de pestañas (pestaña activa según ruta).
-- [ ] Rutas `feed`, `map`, `report`, `messages`, `profile`, `pet/{petId}`; `BottomNavBar` con botón central "Reportar"; pantallas placeholder.
+- [x] 🔴🟢 NAV_CA01: test de la lógica de pestañas (pestaña activa según ruta).
+- [x] Rutas `feed`, `map`, `report`, `messages`, `profile`, `pet/{petId}`; `BottomNavBar` con botón central "Reportar"; pantallas placeholder.
 
 ### 10. Tests e infraestructura de red
 - [ ] `MainDispatcherRule` para tests de ViewModel.
