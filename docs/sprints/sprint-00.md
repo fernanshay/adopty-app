@@ -46,8 +46,8 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] 🔴🟢 `ApiError`: parsear el error real `{timestamp, status, error, message, validations?}` (test con MockWebServer).
 
 ### 11. Cierre
-- [ ] `./gradlew testDebugUnitTest` y `./gradlew assembleDebug` en verde.
-- [ ] Commit y revisión con Fernando antes de S1.
+- [x] `./gradlew testDebugUnitTest` y `./gradlew assembleDebug` en verde. Verificado también en emulador (API 37): navegación por las 5 pestañas.
+- [ ] Revisión del sprint antes de empezar S1.
 
 ### Coordinación con backend (en paralelo)
 - [ ] Enviar a Stefany las preguntas de `api-contract.md` → "Preguntas para Stefany".
