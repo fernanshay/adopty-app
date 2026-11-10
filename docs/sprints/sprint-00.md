@@ -18,16 +18,16 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] Reemplazar los tests de ejemplo en Java por tests en Kotlin. `assembleDebug` en verde.
 
 ### 3. Inyección de dependencias
-- [ ] KSP + Hilt (verificar compatibilidad con AGP 9.5; si falla, proponer alternativa antes de cambiar nada).
-- [ ] `AdoptyApp` con `@HiltAndroidApp`, `MainActivity` con `@AndroidEntryPoint`.
+- [x] KSP + Hilt (verificar compatibilidad con AGP 9.5; si falla, proponer alternativa antes de cambiar nada).
+- [x] `AdoptyApp` con `@HiltAndroidApp`, `MainActivity` con `@AndroidEntryPoint`.
 
 ### 4. Dependencias
-- [ ] Catálogo: Navigation Compose, hilt-navigation-compose, Retrofit, OkHttp + logging, kotlinx.serialization, Coil, DataStore.
-- [ ] Tests: MockK, Turbine, kotlinx-coroutines-test, MockWebServer.
+- [x] Catálogo: Navigation Compose, hilt-navigation-compose, Retrofit, OkHttp + logging, kotlinx.serialization, Coil, DataStore.
+- [x] Tests: MockK, Turbine, kotlinx-coroutines-test, MockWebServer.
 
 ### 5. Red y configuración
-- [ ] `BuildConfig.BASE_URL` por tipo de build (debug → `http://10.0.2.2:8080/`).
-- [ ] Permiso `INTERNET`; `network_security_config` con cleartext solo en debug.
+- [x] `BuildConfig.BASE_URL` por tipo de build (debug → `http://10.0.2.2:8080/`).
+- [x] Permiso `INTERNET`; `network_security_config` con cleartext solo en debug.
 
 ### 6. Tema visual
 - [ ] Extraer colores, tipografía y radios de los nodos de Figma (no hay variables definidas).
