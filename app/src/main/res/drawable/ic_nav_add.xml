@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono exportado del Figma de Adopty. El color se aplica con tint al usarlo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16.3333dp"
+    android:height="16.3333dp"
+    android:viewportWidth="16.3333"
+    android:viewportHeight="16.3333">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M7 9.33333H0V7H7V0H9.33333V7H16.3333V9.33333H9.33333V16.3333H7V9.33333V9.33333" />
+</vector>

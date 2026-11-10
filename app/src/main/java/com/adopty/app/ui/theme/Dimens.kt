@@ -24,6 +24,9 @@ object Sizes {
     val statusDot = 8.dp
     val icon = 18.dp
     val iconSmall = 14.dp
+    val hairline = 1.dp
+    val stateIcon = 48.dp
+    val stateMaxWidth = 320.dp
 }
 
 /** Radios de esquina. */

@@ -34,8 +34,8 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 - [x] `ui/theme`: `Color.kt`, `Type.kt`, `Theme.kt`, `Dimens.kt`.
 
 ### 7–8. Componentes base (`core/ui`), con previews
-- [ ] `AdoptyTopBar`, `StatusChip`, `FilterChipRow`, `PrimaryGradientButton`.
-- [ ] `LoadingState`, `EmptyState`, `ErrorState`.
+- [x] `AdoptyTopBar`, `StatusChip`, `FilterChipRow`, `PrimaryGradientButton`.
+- [x] `LoadingState`, `EmptyState`, `ErrorState`.
 
 ### 9. Navegación
 - [ ] 🔴🟢 NAV_CA01: test de la lógica de pestañas (pestaña activa según ruta).
