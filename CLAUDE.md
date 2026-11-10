@@ -44,7 +44,7 @@ Sigue `docs/workflow-sdd-tdd.md`. Resumen:
 - Nada de secretos ni URLs fijas en el código: la URL base va en `BuildConfig.BASE_URL`.
 
 ## Backend durante el desarrollo
-- Emulador → `http://10.0.2.2:8080/` · Celular físico → `http://<IP-de-la-PC>:8080/`
+- Emulador → `http://10.0.2.2:8081/` · Celular físico → `http://<IP-de-la-PC>:8081/` (puerto del backend desde el commit `eb0e697`; se configura con `adopty.baseUrl` en `local.properties`)
 - Si el endpoint aún no existe en el backend, usa el repositorio falso (`FakeXxxRepository`) y marca el endpoint como `PENDIENTE` en `docs/api-contract.md`.
 - Si encuentras diferencias entre `docs/api-contract.md` y el backend real, **no inventes**: anota la diferencia en la sección "Diferencias detectadas" del contrato y avisa.
 

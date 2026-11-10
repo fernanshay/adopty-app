@@ -8,7 +8,7 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 ## Tareas
 
 ### 1. Documentación
-- [x] Revisar `api-contract.md` contra el backend (commit `53f39f5`) y llenar "Diferencias detectadas".
+- [x] Revisar `api-contract.md` contra el backend (commit `4675fbd`; actualizado con `eb0e697` el 10 nov) y llenar "Diferencias detectadas".
 - [x] Anotar en las specs las diferencias con Figma y con el backend.
 - [x] Versionar `CLAUDE.md` y `docs/` en el repo.
 
@@ -51,7 +51,7 @@ Rama: `feature/s0-base`. Cada tarea ≤ medio día.
 
 ### Coordinación con backend (en paralelo)
 - [ ] Enviar a Stefany las preguntas de `api-contract.md` → "Preguntas para Stefany".
-- [ ] Confirmar que la copia local del backend está al día y cómo levantarlo (README: Docker + `mvn spring-boot:run`, puerto 8080).
+- [ ] Confirmar que la copia local del backend está al día y cómo levantarlo (README: Docker + `mvn spring-boot:run`, puerto 8081 desde `eb0e697`).
 - [ ] Pedir Swagger (springdoc-openapi) si es posible.
 
 ## Demo del sprint

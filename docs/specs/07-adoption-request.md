@@ -32,3 +32,4 @@ Enviar una solicitud formal de adopción con la información del hogar que el al
 - Encabezado: "Solicitud para Canela • Paso 1 de 3 • Albergue"; tarjeta de la mascota con sexo e insignia "96% Match".
 - ADP_CA01 se ajusta: "Siguiente" se habilita cuando el paso actual está completo; "Enviar solicitud" en el paso 3.
 - Backend real: `POST /api/adoption-requests` solo recibe `{idPet}`. Las respuestas no se envían hasta que Stefany lo defina.
+- Backend `eb0e697` (10 nov): el 409 de ADP_CA04 ya existe ("Ya existe una solicitud de adopción para esta mascota y publicación"). Nuevo caso: 404 si la mascota no tiene publicación activa → mostrar "Esta mascota ya no está disponible".

@@ -5,6 +5,9 @@ El Feed (spec 01) y el Perfil de mascota (spec 02) se ven como en Figma, funcion
 
 Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 
+## Antes de empezar
+- [ ] Aprobar specs 01 y 02 (ajustes del 10 nov) y decidir el tipo de reporte (`LOST/FOUND` del backend vs. "Avistado" del Figma).
+
 ## Historias y tareas
 
 ### H1 — Modelos y datos falsos
@@ -17,11 +20,11 @@ Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 - [ ] 🔴🟢 FEED_CA06 (like optimista con reversión).
 - [ ] UI `PostCard` variante adopción + preview.
 - [ ] UI `PostCard` variante reporte + UI test FEED_CA08.
-- [ ] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil.
+- [ ] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil y a `ReportDetailRoute` (provisional).
 
 ### H3 — Perfil de mascota (TDD)
 - [ ] 🔴 `PetProfileViewModelTest` PET_CA01, CA03, CA06 → 🟢 `PetProfileUiState` + `PetProfileViewModel`.
-- [ ] 🔴🟢 PET_CA02 (compatibilidad en paralelo, caso 409 "Haz el test") y PET_CA04 (favorito optimista).
+- [ ] 🔴🟢 PET_CA02 (compatibilidad en paralelo, caso 409 "Haz el test" → `AdoptionTestRoute` provisional) y PET_CA04 (favorito optimista).
 - [ ] UI (1/2): carrusel de fotos, cabecera, chips de características, `CompatibilityCard`.
 - [ ] UI (2/2): descripción, tarjeta del albergue (imagen estática), similares (PET_CA07), barra inferior fija; PET_CA05 abre modales vacíos; previews de los 4 estados.
 

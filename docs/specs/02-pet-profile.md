@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador |
+| Estado | Borrador — ajustada el 10 nov, **pendiente de aprobación** |
 | Sprint | S1 (falso) · S2 (API) |
 | Figma | node-id `71:2` |
 | Endpoints | P1, P2, P3, P4, S1 |
@@ -32,19 +32,19 @@ Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mas
 
 ## Criterios de aceptación
 - **PET_CA01** — Dado un `petId` válido, cuando se abre la pantalla, entonces se muestran los datos de P1.
-- **PET_CA02** — La compatibilidad se carga en paralelo; si responde 409, se muestra la invitación al test con botón que lleva al test (spec 05).
+- **PET_CA02** — La compatibilidad se carga en paralelo; si responde 409, se muestra la invitación al test con un botón que navega a `AdoptionTestRoute` (pantalla provisional hasta S5, spec 05).
 - **PET_CA03** — El puntaje y cada fila de compatibilidad muestran `puntos/máximo` tal como vienen de la API (la app no calcula nada).
 - **PET_CA04** — Al pulsar ♥, se agrega o quita de favoritos con actualización optimista.
 - **PET_CA05** — "Solicitar adopción" abre el modal 07 y "Contactar" el modal 08, ambos con el `petId`.
-- **PET_CA06** — Si `status` no es `AVAILABLE`, el botón "Solicitar adopción" se deshabilita y se muestra "Ya adoptada" o "En proceso".
+- **PET_CA06** — Si `status` es `ADOPTED`, el botón "Solicitar adopción" se deshabilita y se muestra "Ya adoptada". (El backend solo tiene `PetStatus {AVAILABLE, ADOPTED}`; "En proceso" queda fuera hasta que exista.)
 - **PET_CA07** — Al pulsar una mascota similar, se abre su perfil.
 
 ## Tests previstos
 `PetProfileViewModelTest` (CA01–CA04, CA06), `CompatibilityMapperTest`, UI test de CA05.
 
-## Preguntas abiertas
-- ¿El backend calcula la compatibilidad o se calcula en el frontend? (Recomendado: backend.)
-- ¿Existe la entidad "Albergue" separada del usuario?
+## Preguntas resueltas (revisión del backend, 9–10 nov 2026)
+- ~~¿Quién calcula la compatibilidad?~~ Por decidir con Stefany, pero la app **no calcula** (PET_CA03): P2 no existe y en S1–S2 viene del Fake.
+- ~~¿Albergue como entidad?~~ No: el albergue es un usuario con rol `SHELTER` y la mascota no está ligada a él (solo la publicación tiene dueño). Tarjeta del albergue, mapa y similares usan Fake (pregunta 6 a Stefany).
 
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - Coincide con la spec. El backend real no tiene tamaño, distrito, albergue ni compatibilidad: S1 usa Fake.

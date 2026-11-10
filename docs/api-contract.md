@@ -1,7 +1,8 @@
 # Contrato de API — Adopty
 
 > **Estado: BORRADOR propuesto desde el prototipo, revisado contra el backend el 9 nov 2026**
-> (commit `53f39f5` de `StefanyConsuelo/AdoptyBackend`). Ver la sección "Diferencias detectadas":
+> (commit `4675fbd` de `StefanyConsuelo/AdoptyBackend`, rama `master`) y actualizado el 10 nov 2026
+> con el commit `eb0e697` (ver "Cambios del backend tras la revisión"). Ver la sección "Diferencias detectadas":
 > ningún endpoint coincide exactamente con el borrador. Hasta acordar cambios con Stefany, el frontend
 > programa contra **lo que el backend tiene hoy** (columna "Backend tiene") y usa repositorios Fake para el resto.
 > Este documento se escribió antes de poder leer el código del backend. Cada endpoint debe validarse contra el backend real (Swagger o controladores
@@ -9,7 +10,7 @@
 > El frontend programa contra lo que diga este archivo, así que se actualiza **antes** de cambiar código.
 
 ## Convenciones
-- URL base: `BuildConfig.BASE_URL` (emulador: `http://10.0.2.2:8080/`).
+- URL base: `BuildConfig.BASE_URL` (emulador: `http://10.0.2.2:8081/` desde el commit `eb0e697`; se fija con `adopty.baseUrl` en `local.properties`).
 - Prefijo: `/api`.
 - JSON con campos en `camelCase`. Fechas en ISO-8601 (`2026-11-09T14:30:00Z`).
 - Autenticación: `Authorization: Bearer <jwt>` en todos los endpoints salvo los de `/api/auth`.
@@ -201,7 +202,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | R2 | `POST /api/reports` multipart con lat/lng y rasgos | `POST /api/reports` **JSON** `{title, description, location (texto ≤200), type LOST\|FOUND}` → luego `POST /api/reports/{id}/photos` (multipart, campo `file`). Solo rol `USER`/`ADMIN` | DIFERENTE | Usar el del backend (2 llamadas). Pedir lat/lng, especie, tamaño, colores, condición, urgencia. |
 | R3 | `GET /api/users/me/reports` | No existe | PENDIENTE | Fake. |
 | T1, T2 | Test de adopción | No existe (el estilo de vida va en el registro y en `PUT /api/users/me`) | PENDIENTE | Fake / usar datos de U1. |
-| AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN` | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. |
+| AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN`. Desde `eb0e697`: 409 si el usuario ya pidió esa mascota en la publicación vigente; 404 si la mascota no tiene publicación activa | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. |
 | AD2 | `GET /api/users/me/adoption-requests` | `GET /api/adoption-requests/mine` | DIFERENTE | Usar el del backend. |
 | C1–C4 | Conversaciones y mensajes | No existe | PENDIENTE | Fake. |
 
@@ -216,6 +217,15 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | Enums | — | `Specie {DOG, CAT}`, `Gender {MALE, FEMALE}`, `PetStatus {AVAILABLE, ADOPTED}`, `ActivityLevel {LOW, MEDIUM, HIGH}`, `HousingType {APARTMENT, HOUSE, HOUSE_WITH_GARDEN, FARM, SHELTER, OTHER}`, `ReportType {LOST, FOUND}`, `AdoptionRequestStatus {PENDING, APPROVED, REJECTED, NOT_SELECTED}` |
 | Subida de archivos | Máx. no definido | 10 MB por archivo, 11 MB por petición |
 
+### Cambios del backend tras la revisión (commit `eb0e697`, 9 nov 2026 23:19)
+| Cambio | Impacto en el frontend |
+|---|---|
+| `server.port=8081` en `application.properties` (antes 8080 por defecto) | El valor por defecto de `BASE_URL` en debug (`:8080`) ya no apunta al backend. Mientras se confirma (pregunta 7), usar `adopty.baseUrl=http://10.0.2.2:8081/` en `local.properties`. |
+| La solicitud de adopción ahora se liga a la **publicación activa** de la mascota, no a la mascota | AD1: nuevo 404 "La mascota no tiene una publicación activa" y 409 "Ya existe una solicitud de adopción para esta mascota y publicación" (cubre ADP_CA04). El body sigue siendo `{idPet}`. |
+| `PATCH /api/adoption-requests/{id}/status` se reemplaza por `PATCH …/{id}/approve` y `PATCH …/{id}/reject` (sin body), solo `SHELTER`/`ADMIN` dueño de la publicación | Sin impacto: la app del adoptante no resuelve solicitudes. |
+| Una mascota solo puede tener una publicación activa (`POST /api/publications` → 409 si ya existe) | En el feed real no debería haber publicaciones duplicadas de la misma mascota. |
+| Al aprobar una solicitud: la mascota pasa a `ADOPTED`, las demás pendientes a `NOT_SELECTED` y la publicación se cierra | Coherente con PET_CA06 y con el seguimiento de solicitudes (AD2). |
+
 ### Preguntas para Stefany
 1. Feed: agregar `idPublication`, mascota embebida (nombre, foto principal) y paginación; implementar `GET /api/publications`.
 2. Token: ¿alargar a 24 h en desarrollo o agregar refresh token?
@@ -223,3 +233,5 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 4. Reportes: ¿lat/lng, especie, tamaño, colores, condición, urgencia? ¿Análisis IA (R1)?
 5. Solicitud de adopción: ¿guardar las respuestas del formulario o tomarlas del perfil?
 6. ¿Albergue como entidad ligada a la mascota, compatibilidad, favoritos y mensajería? ¿Orden y fechas?
+7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.)
+8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
