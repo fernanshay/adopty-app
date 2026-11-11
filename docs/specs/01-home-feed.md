@@ -53,6 +53,8 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 | FEED_CA01–05, 07, 10 | `FeedViewModelTest` | ViewModel |
 | FEED_CA06 | `FeedViewModelTest.FEED_CA06_likeOptimistaSeRevierteSiFalla` | ViewModel |
 | FEED_CA08 | `PostCardLogicTest` (regla) y `PostCardTest` (Compose UI) | Mapper / UI |
+| FEED_CA09 | `FeedNavigationTest` | Unitario |
+| FEED_CA01, 03–05, 10 | `FeedScreenTest` | Compose UI |
 | — | `FeedMapperTest` (DTO → FeedPost) | Mapper |
 | — | `RemoteFeedRepositoryTest` con MockWebServer | Datos |
 
@@ -69,5 +71,5 @@ Pantalla de comentarios completa (solo contador en S1), notificaciones, filtros 
 
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - El 4.º chip es "Rescatados" (cortado por el scroll horizontal).
-- En la tarjeta de adopción (Canela) la acción de la derecha es 💬 con contador; en la de reporte (Pelusa) es 🔖 guardar. Se respeta el Figma por tipo de tarjeta.
+- En la tarjeta de adopción (Canela) el Figma muestra a la derecha 💬 con contador (capa "Guardar publicación"), y en la de reporte 🔖 guardar. **Decisión (10 nov 2026):** se usa 🔖 Guardar en ambas; el 💬 de adopción se considera un error del prototipo.
 - Backend real: no hay feed unificado, likes ni comentarios (ver `api-contract.md`). S1 usa Fake.

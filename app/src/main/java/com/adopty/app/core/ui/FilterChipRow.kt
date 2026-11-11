@@ -76,10 +76,10 @@ private fun FilterChipRowPreview() {
     AdoptyTheme {
         FilterChipRow(
             items = listOf(
-                FilterChipItem(stringResource(R.string.preview_filter_all), R.drawable.ic_chip_all),
-                FilterChipItem(stringResource(R.string.preview_filter_adoption), R.drawable.ic_chip_adoption),
-                FilterChipItem(stringResource(R.string.preview_filter_lost), R.drawable.ic_chip_lost),
-                FilterChipItem(stringResource(R.string.preview_filter_rescued), R.drawable.ic_chip_rescued),
+                FilterChipItem(stringResource(R.string.feed_filter_all), R.drawable.ic_chip_all),
+                FilterChipItem(stringResource(R.string.feed_filter_adoption), R.drawable.ic_chip_adoption),
+                FilterChipItem(stringResource(R.string.feed_filter_lost), R.drawable.ic_chip_lost),
+                FilterChipItem(stringResource(R.string.feed_filter_rescued), R.drawable.ic_chip_rescued),
             ),
             selectedIndex = 0,
             onSelect = {},

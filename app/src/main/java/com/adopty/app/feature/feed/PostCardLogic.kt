@@ -40,3 +40,10 @@ fun relativeTime(from: LocalDateTime, now: LocalDateTime): RelativeTime {
         else -> RelativeTime.Weeks((minutes / (60 * 24 * 7)).toInt())
     }
 }
+
+/**
+ * FEED_CA07: pedir la página siguiente cuando falten [threshold] publicaciones o menos por mostrar.
+ * [lastVisibleIndex] es -1 si todavía no hay nada visible.
+ */
+fun shouldLoadMore(lastVisibleIndex: Int, totalItems: Int, threshold: Int = 2): Boolean =
+    lastVisibleIndex >= 0 && lastVisibleIndex >= totalItems - 1 - threshold

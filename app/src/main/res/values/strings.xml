@@ -27,6 +27,16 @@
     <string name="state_retry">Reintentar</string>
     <string name="state_empty_default">Aún no hay nada por aquí</string>
 
+    <!-- Feed (spec 01) -->
+    <string name="feed_search_placeholder">Buscar mascotas, reportes o refugios…</string>
+    <string name="feed_filter_all">Todos</string>
+    <string name="feed_filter_adoption">En adopción</string>
+    <string name="feed_filter_lost">Perdidos</string>
+    <string name="feed_filter_rescued">Rescatados</string>
+    <string name="feed_empty">No hay publicaciones con este filtro</string>
+    <string name="feed_load_more_error">No pudimos cargar más publicaciones</string>
+    <string name="placeholder_report">Reporte %1$d · en construcción</string>
+
     <!-- Tarjeta de publicación (spec 01) -->
     <string name="post_status_adoption">En adopción</string>
     <string name="post_status_lost">Reporte: Perdido</string>
@@ -74,10 +84,5 @@
     </plurals>
 
     <!-- Textos de ejemplo para @Preview -->
-    <string name="preview_filter_all">Todos</string>
-    <string name="preview_filter_adoption">En adopción</string>
-    <string name="preview_filter_lost">Perdidos</string>
-    <string name="preview_filter_rescued">Rescatados</string>
     <string name="preview_button">Solicitar adopción</string>
-    <string name="preview_empty">No hay publicaciones con este filtro</string>
 </resources>

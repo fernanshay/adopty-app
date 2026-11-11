@@ -20,7 +20,7 @@ Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 - [x] 🔴🟢 FEED_CA06 (like optimista con reversión).
 - [x] UI `PostCard` variante adopción + preview.
 - [x] UI `PostCard` variante reporte + UI test FEED_CA08.
-- [ ] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil y a `ReportDetailRoute` (provisional).
+- [x] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil y a `ReportDetailRoute` (provisional).
 
 ### H3 — Perfil de mascota (TDD)
 - [ ] 🔴 `PetProfileViewModelTest` PET_CA01, CA03, CA06 → 🟢 `PetProfileUiState` + `PetProfileViewModel`.

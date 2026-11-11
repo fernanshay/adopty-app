@@ -123,7 +123,10 @@ object FakeData {
         likeCount = likes, commentCount = comments, likedByMe = false, savedByMe = false,
     )
 
-    /** Publicaciones del feed, de la más reciente a la más antigua. */
+    /**
+     * Publicaciones del feed, de la más reciente a la más antigua. Rocky no aparece: está adoptado y,
+     * como en el backend, su publicación se cerró al aprobar la adopción.
+     */
     val posts: List<FeedPost> = listOf(
         adoptionPost(101, pets[0], 2, listOf("Esterilizada", "Vacunas completas"),
             listOf("AdoptaNoCompres", "Mestiza", "Miraflores"), likes = 48, comments = 12),
@@ -154,7 +157,5 @@ object FakeData {
         ),
         adoptionPost(103, pets[3], 30, listOf("Vacunas completas"),
             listOf("AdoptaNoCompres", "Gatos"), likes = 21, comments = 3),
-        adoptionPost(104, pets[2], 48, listOf("Esterilizado", "Vacunas completas"),
-            listOf("Schnauzer"), likes = 17, comments = 2),
     )
 }

@@ -296,21 +296,12 @@ private fun PostActions(post: FeedPost, onLikeClick: () -> Unit) {
                 tint = iconTint,
             )
         }
-        // Acción de la derecha según el Figma (spec 01, "Diferencias"): 💬 con contador en adopción, 🔖 en reporte.
-        when (post.type) {
-            PostType.ADOPTION -> Counter(
-                icon = R.drawable.ic_post_comment,
-                iconTint = iconTint,
-                count = post.commentCount,
-                countColor = MaterialTheme.colorScheme.primary,
-                contentDescription = stringResource(R.string.post_comments),
-            )
-            PostType.REPORT -> Icon(
-                painter = painterResource(R.drawable.ic_post_bookmark),
-                contentDescription = stringResource(R.string.post_save),
-                tint = iconTint,
-            )
-        }
+        // "Guardar" en ambas variantes (spec 01, Decisiones).
+        Icon(
+            painter = painterResource(R.drawable.ic_post_bookmark),
+            contentDescription = stringResource(R.string.post_save),
+            tint = iconTint,
+        )
     }
 }
 
@@ -321,7 +312,6 @@ private fun Counter(
     count: Int,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    countColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Row(
         modifier = modifier,
@@ -329,7 +319,7 @@ private fun Counter(
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Icon(painter = painterResource(icon), contentDescription = contentDescription, tint = iconTint)
-        Text(text = count.toString(), style = AdoptyTextStyles.counter, color = countColor)
+        Text(text = count.toString(), style = AdoptyTextStyles.counter, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

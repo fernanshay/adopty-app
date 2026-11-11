@@ -45,3 +45,18 @@ class PostCardLogicTest {
         assertEquals(RelativeTime.JustNow, relativeTime(now.plusMinutes(3), now))
     }
 }
+
+class ShouldLoadMoreTest {
+    @Test
+    fun FEED_CA07_pideMasCercaDelFinal() {
+        assertFalse(shouldLoadMore(lastVisibleIndex = 2, totalItems = 10))
+        assertTrue(shouldLoadMore(lastVisibleIndex = 7, totalItems = 10))
+        assertTrue(shouldLoadMore(lastVisibleIndex = 9, totalItems = 10))
+    }
+
+    @Test
+    fun sinElementosVisiblesNoPide() {
+        assertFalse(shouldLoadMore(lastVisibleIndex = -1, totalItems = 0))
+        assertFalse(shouldLoadMore(lastVisibleIndex = -1, totalItems = 3))
+    }
+}

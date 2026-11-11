@@ -1,0 +1,212 @@
+package com.adopty.app.feature.feed
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adopty.app.R
+import com.adopty.app.core.network.ApiError
+import com.adopty.app.core.ui.AdoptyTopBar
+import com.adopty.app.core.ui.EmptyState
+import com.adopty.app.core.ui.ErrorState
+import com.adopty.app.core.ui.FilterChipItem
+import com.adopty.app.core.ui.FilterChipRow
+import com.adopty.app.core.ui.LoadingState
+import com.adopty.app.core.ui.SearchField
+import com.adopty.app.data.repository.FakeData
+import com.adopty.app.domain.model.FeedFilter
+import com.adopty.app.domain.model.FeedPost
+import com.adopty.app.domain.model.PostType
+import com.adopty.app.ui.theme.AdoptyTheme
+import com.adopty.app.ui.theme.Spacing
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+
+/** Pantalla de inicio conectada a su ViewModel (spec 01, Figma 70:2). */
+@Composable
+fun FeedScreen(
+    onOpenPet: (petId: Long) -> Unit,
+    onOpenReport: (reportId: Long) -> Unit,
+    viewModel: FeedViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    FeedScreen(
+        state = state,
+        onFilterSelected = viewModel::onFilterSelected,
+        onRetry = viewModel::retry,
+        onLoadMore = viewModel::loadNextPage,
+        onLikeClick = viewModel::onLikeClick,
+        onOpenPost = { post -> post.openWith(onOpenPet, onOpenReport) },
+    )
+}
+
+/** FEED_CA09: "Ver ficha" abre el perfil de la mascota y "Ver reporte" el detalle del reporte. */
+internal fun FeedPost.openWith(onOpenPet: (Long) -> Unit, onOpenReport: (Long) -> Unit) {
+    when (type) {
+        PostType.ADOPTION -> pet.id?.let(onOpenPet)
+        PostType.REPORT -> onOpenReport(id)
+    }
+}
+
+/** Versión sin lógica: dibuja [state] y avisa los eventos. Es la que usan previews y tests. */
+@Composable
+fun FeedScreen(
+    state: FeedUiState,
+    onFilterSelected: (FeedFilter) -> Unit,
+    onRetry: () -> Unit,
+    onLoadMore: () -> Unit,
+    onLikeClick: (FeedPost) -> Unit,
+    onOpenPost: (FeedPost) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        // Cabecera fija: marca, buscador y chips (no se desplaza con la lista).
+        AdoptyTopBar(
+            hasUnreadNotifications = true, // se conecta con notificaciones más adelante
+            onLocationClick = {},
+            onFiltersClick = {},
+            onNotificationsClick = {},
+        )
+        SearchField(
+            placeholder = stringResource(R.string.feed_search_placeholder),
+            onClick = {},
+            modifier = Modifier.padding(horizontal = Spacing.xl),
+        )
+        FilterChipRow(
+            items = filterChips(),
+            selectedIndex = FeedFilter.entries.indexOf(state.selectedFilter),
+            onSelect = { index -> onFilterSelected(FeedFilter.entries[index]) },
+            modifier = Modifier.padding(vertical = Spacing.m),
+        )
+
+        when (val content = state.content) {
+            FeedContent.Loading -> LoadingState()
+            FeedContent.Empty -> EmptyState(message = stringResource(R.string.feed_empty))
+            is FeedContent.Error -> ErrorState(onRetry = onRetry, message = errorMessage(content.error))
+            is FeedContent.Success -> PostList(content, onLoadMore, onLikeClick, onOpenPost)
+        }
+    }
+}
+
+@Composable
+private fun PostList(
+    content: FeedContent.Success,
+    onLoadMore: () -> Unit,
+    onLikeClick: (FeedPost) -> Unit,
+    onOpenPost: (FeedPost) -> Unit,
+    listState: LazyListState = rememberLazyListState(),
+) {
+    // FEED_CA07 y CA10: al acercarse al final se pide la página siguiente. El ViewModel ignora el pedido
+    // si no hay más páginas o ya hay una carga en curso.
+    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
+    val postCount = content.posts.size
+    LaunchedEffect(listState, postCount) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .distinctUntilChanged()
+            .filter { last -> shouldLoadMore(last, postCount) }
+            .collect { currentOnLoadMore() }
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+    ) {
+        items(content.posts, key = { it.key }) { post ->
+            PostCard(
+                post = post,
+                onLikeClick = { onLikeClick(post) },
+                onDetailClick = { onOpenPost(post) },
+            )
+        }
+        if (content.isLoadingMore) {
+            item(key = "loading-more") {
+                Box(Modifier.fillMaxWidth().padding(Spacing.l), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+        if (content.loadMoreFailed) {
+            // FEED_CA10: se conserva la lista y se ofrece reintentar la página siguiente.
+            item(key = "load-more-error") {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.feed_load_more_error),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = onLoadMore) {
+                        Text(stringResource(R.string.state_retry), style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun filterChips(): List<FilterChipItem> = FeedFilter.entries.map { filter ->
+    when (filter) {
+        FeedFilter.ALL -> FilterChipItem(stringResource(R.string.feed_filter_all), R.drawable.ic_chip_all)
+        FeedFilter.ADOPTION -> FilterChipItem(stringResource(R.string.feed_filter_adoption), R.drawable.ic_chip_adoption)
+        FeedFilter.LOST -> FilterChipItem(stringResource(R.string.feed_filter_lost), R.drawable.ic_chip_lost)
+        FeedFilter.FOUND -> FilterChipItem(stringResource(R.string.feed_filter_rescued), R.drawable.ic_chip_rescued)
+    }
+}
+
+@Composable
+private fun errorMessage(error: ApiError): String = when (error) {
+    is ApiError.Http -> error.message ?: stringResource(R.string.state_error_default)
+    ApiError.Network, ApiError.Unexpected -> stringResource(R.string.state_error_default)
+}
+
+// --- Previews de los 4 estados (DoD) ---
+
+@Composable
+private fun FeedPreview(content: FeedContent) {
+    AdoptyTheme {
+        FeedScreen(
+            state = FeedUiState(content = content),
+            onFilterSelected = {}, onRetry = {}, onLoadMore = {}, onLikeClick = {}, onOpenPost = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844, name = "Éxito")
+@Composable
+private fun FeedSuccessPreview() = FeedPreview(FeedContent.Success(FakeData.posts.take(2), hasMore = true))
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844, name = "Cargando")
+@Composable
+private fun FeedLoadingPreview() = FeedPreview(FeedContent.Loading)
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844, name = "Vacío")
+@Composable
+private fun FeedEmptyPreview() = FeedPreview(FeedContent.Empty)
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844, name = "Error")
+@Composable
+private fun FeedErrorPreview() = FeedPreview(FeedContent.Error(ApiError.Network))
