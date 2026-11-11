@@ -2,11 +2,14 @@ package com.adopty.app.feature.petprofile
 
 import androidx.lifecycle.SavedStateHandle
 import com.adopty.app.core.network.ApiError
+import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.FakeData
 import com.adopty.app.data.repository.FakePetRepository
 import com.adopty.app.testutil.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,5 +86,88 @@ class PetProfileViewModelTest {
         val viewModel = viewModel(FakeData.ROCKY_ID) // Rocky está ADOPTED
         advanceUntilIdle()
         assertFalse(viewModel.petContent().canRequestAdoption)
+    }
+
+    // --- PET_CA02: compatibilidad ---
+
+    @Test
+    fun PET_CA02_laCompatibilidadSeCargaEnParaleloConLaFicha() = runTest {
+        val viewModel = viewModel()
+
+        advanceTimeBy(delayMillis)
+        runCurrent()
+
+        // si fueran en serie, a este tiempo solo habría llegado la ficha
+        assertTrue(viewModel.uiState.value.pet is PetContent.Success)
+        assertTrue(viewModel.uiState.value.compatibility is CompatibilityContent.Success)
+    }
+
+    @Test
+    fun PET_CA02_sinTestDeAdopcionMuestraLaInvitacion() = runTest {
+        repository.testCompleted = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(CompatibilityContent.TestRequired, viewModel.uiState.value.compatibility)
+        assertTrue("la ficha se muestra igual", viewModel.uiState.value.pet is PetContent.Success)
+    }
+
+    @Test
+    fun PET_CA02_otroErrorDeCompatibilidadEsDiscretoYNoTapaLaFicha() = runTest {
+        val noCompatibility = FakePetRepository(delayMillis = delayMillis, compatibility = emptyMap()) // responde 404
+        val viewModel = PetProfileViewModel(SavedStateHandle(mapOf("petId" to FakeData.CANELA_ID)), noCompatibility)
+        advanceUntilIdle()
+
+        assertEquals(CompatibilityContent.Error, viewModel.uiState.value.compatibility)
+        assertTrue(viewModel.uiState.value.pet is PetContent.Success)
+    }
+
+    // --- PET_CA04: favorito optimista ---
+
+    @Test
+    fun PET_CA04_alPulsarElCorazonSeMarcaAlInstanteYSeGuarda() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onFavoriteClick()
+        assertTrue(viewModel.petContent().pet.isFavorite)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.petContent().pet.isFavorite)
+        val saved = repository.getPet(FakeData.CANELA_ID) as ApiResult.Success
+        assertTrue(saved.data.isFavorite)
+    }
+
+    @Test
+    fun PET_CA04_siLaApiFallaElFavoritoSeRevierte() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        repository.forcedError = ApiError.Network
+
+        viewModel.onFavoriteClick()
+        assertTrue(viewModel.petContent().pet.isFavorite)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.petContent().pet.isFavorite)
+    }
+
+    @Test
+    fun PET_CA04_sinFichaCargadaNoHaceNada() = runTest {
+        val viewModel = viewModel()
+        viewModel.onFavoriteClick() // todavía cargando
+        advanceUntilIdle()
+        assertFalse(viewModel.petContent().pet.isFavorite)
+    }
+
+    // --- Mascotas similares (sección que se oculta si falla, spec 02) ---
+
+    @Test
+    fun cargaLasMascotasSimilaresSinIncluirALaMisma() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val similar = viewModel.uiState.value.similarPets
+        assertTrue(similar.isNotEmpty())
+        assertTrue(similar.none { it.id == FakeData.CANELA_ID })
     }
 }

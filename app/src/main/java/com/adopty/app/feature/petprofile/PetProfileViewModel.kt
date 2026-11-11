@@ -3,9 +3,11 @@ package com.adopty.app.feature.petprofile
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.PetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +27,8 @@ class PetProfileViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(PetProfileUiState())
     val uiState: StateFlow<PetProfileUiState> = _uiState.asStateFlow()
 
+    private var loadJobs: List<Job> = emptyList()
+
     init {
         load()
     }
@@ -32,21 +36,52 @@ class PetProfileViewModel @Inject constructor(
     /** "Reintentar" del error a pantalla completa (P1). */
     fun retry() = load()
 
-    private fun load() {
-        _uiState.value = PetProfileUiState()
+    /** PET_CA04: el corazón cambia al instante y se revierte si la API falla. */
+    fun onFavoriteClick() {
+        val current = (_uiState.value.pet as? PetContent.Success)?.pet ?: return
+        val favorite = !current.isFavorite
+        setFavorite(favorite)
         viewModelScope.launch {
-            val pet = when (val result = repository.getPet(petId)) {
-                is ApiResult.Success -> PetContent.Success(result.data)
-                is ApiResult.Failure -> PetContent.Error(result.error)
-            }
-            _uiState.update { it.copy(pet = pet) }
-        }
-        viewModelScope.launch {
-            val compatibility = when (val result = repository.getCompatibility(petId)) {
-                is ApiResult.Success -> CompatibilityContent.Success(result.data)
-                is ApiResult.Failure -> CompatibilityContent.Error
-            }
-            _uiState.update { it.copy(compatibility = compatibility) }
+            if (repository.setFavorite(petId, favorite) is ApiResult.Failure) setFavorite(!favorite)
         }
     }
+
+    private fun setFavorite(favorite: Boolean) = _uiState.update { state ->
+        val content = state.pet as? PetContent.Success ?: return@update state
+        state.copy(pet = PetContent.Success(content.pet.copy(isFavorite = favorite)))
+    }
+
+    /** Ficha, compatibilidad y similares se piden a la vez; cada una actualiza su parte (PET_CA02). */
+    private fun load() {
+        loadJobs.forEach { it.cancel() } // una respuesta de la carga anterior ya no sirve
+        _uiState.value = PetProfileUiState()
+        loadJobs = listOf(loadPet(), loadCompatibility(), loadSimilarPets())
+    }
+
+    private fun loadPet() = viewModelScope.launch {
+        val pet = when (val result = repository.getPet(petId)) {
+            is ApiResult.Success -> PetContent.Success(result.data)
+            is ApiResult.Failure -> PetContent.Error(result.error)
+        }
+        _uiState.update { it.copy(pet = pet) }
+    }
+
+    private fun loadCompatibility() = viewModelScope.launch {
+        val compatibility = when (val result = repository.getCompatibility(petId)) {
+            is ApiResult.Success -> CompatibilityContent.Success(result.data)
+            is ApiResult.Failure ->
+                if ((result.error as? ApiError.Http)?.status == HTTP_CONFLICT) CompatibilityContent.TestRequired
+                else CompatibilityContent.Error
+        }
+        _uiState.update { it.copy(compatibility = compatibility) }
+    }
+
+    private fun loadSimilarPets() = viewModelScope.launch {
+        // Si fallan, la sección simplemente no se muestra.
+        val similar = (repository.getSimilarPets(petId) as? ApiResult.Success)?.data.orEmpty()
+        _uiState.update { it.copy(similarPets = similar) }
+    }
 }
+
+/** P2 responde 409 si el usuario no hizo el test de adopción (api-contract.md). */
+private const val HTTP_CONFLICT = 409
