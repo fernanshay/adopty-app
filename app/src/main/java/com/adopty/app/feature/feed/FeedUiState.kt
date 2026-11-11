@@ -17,8 +17,15 @@ sealed interface FeedContent {
     data object Loading : FeedContent
     data object Empty : FeedContent
     data class Error(val error: ApiError) : FeedContent
+    /**
+     * Lista cargada. [page] es la última página recibida; [isLoadingMore] muestra el indicador al final
+     * de la lista y [loadMoreFailed] permite mostrar "Reintentar" ahí sin perder lo ya cargado (FEED_CA07).
+     */
     data class Success(
         val posts: List<FeedPost>,
         val hasMore: Boolean,
+        val page: Int = 0,
+        val isLoadingMore: Boolean = false,
+        val loadMoreFailed: Boolean = false,
     ) : FeedContent
 }

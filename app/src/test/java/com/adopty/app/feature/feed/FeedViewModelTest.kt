@@ -3,13 +3,18 @@ package com.adopty.app.feature.feed
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.data.repository.FakeData
 import com.adopty.app.data.repository.FakeFeedRepository
+import com.adopty.app.domain.model.FeedFilter
 import com.adopty.app.domain.model.FeedPost
+import com.adopty.app.domain.model.PostType
+import com.adopty.app.domain.model.ReportType
 import com.adopty.app.testutil.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -69,5 +74,130 @@ class FeedViewModelTest {
 
         advanceUntilIdle()
         assertEquals(FeedContent.Success::class, viewModel.uiState.value.content::class)
+    }
+
+    private fun FeedViewModel.successContent() = uiState.value.content as FeedContent.Success
+
+    // --- FEED_CA05: filtros ---
+
+    @Test
+    fun FEED_CA05_alElegirEnAdopcionSePideElFeedFiltradoYElChipQuedaMarcado() = runTest {
+        val viewModel = FeedViewModel(repository())
+        advanceUntilIdle()
+
+        viewModel.onFilterSelected(FeedFilter.ADOPTION)
+
+        assertEquals(FeedFilter.ADOPTION, viewModel.uiState.value.selectedFilter)
+        assertEquals(FeedContent.Loading, viewModel.uiState.value.content)
+        advanceUntilIdle()
+        val posts = viewModel.successContent().posts
+        assertTrue(posts.isNotEmpty())
+        assertTrue(posts.all { it.type == PostType.ADOPTION })
+    }
+
+    @Test
+    fun FEED_CA05_losChipsPerdidosYRescatadosFiltranReportes() = runTest {
+        val viewModel = FeedViewModel(repository())
+
+        viewModel.onFilterSelected(FeedFilter.LOST)
+        advanceUntilIdle()
+        assertTrue(viewModel.successContent().posts.all { it.reportType == ReportType.LOST })
+
+        viewModel.onFilterSelected(FeedFilter.FOUND)
+        advanceUntilIdle()
+        assertTrue(viewModel.successContent().posts.all { it.reportType == ReportType.FOUND })
+    }
+
+    @Test
+    fun FEED_CA05_siCambiaElFiltroAntesDeResponderSeIgnoraLaRespuestaAnterior() = runTest {
+        val viewModel = FeedViewModel(repository())
+
+        viewModel.onFilterSelected(FeedFilter.LOST) // la carga inicial (ALL) sigue en curso
+        advanceUntilIdle()
+
+        assertEquals(FeedFilter.LOST, viewModel.uiState.value.selectedFilter)
+        assertTrue(viewModel.successContent().posts.all { it.reportType == ReportType.LOST })
+    }
+
+    @Test
+    fun FEED_CA05_reintentarUsaElFiltroElegido() = runTest {
+        val repository = repository().apply { forcedError = ApiError.Network }
+        val viewModel = FeedViewModel(repository)
+        viewModel.onFilterSelected(FeedFilter.ADOPTION)
+        advanceUntilIdle()
+
+        repository.forcedError = null
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.successContent().posts.all { it.type == PostType.ADOPTION })
+    }
+
+    // --- FEED_CA07: paginación ---
+
+    private fun pagedRepository() =
+        FakeFeedRepository(delayMillis = delayMillis, pageSize = 3, posts = FakeData.posts)
+
+    @Test
+    fun FEED_CA07_alLlegarAlFinalSePideLaPaginaSiguienteYSeAgregaAlFinal() = runTest {
+        val viewModel = FeedViewModel(pagedRepository())
+        advanceUntilIdle()
+        assertTrue(viewModel.successContent().hasMore)
+
+        viewModel.loadNextPage()
+        assertTrue(viewModel.successContent().isLoadingMore)
+        advanceUntilIdle()
+
+        val content = viewModel.successContent()
+        assertEquals(FakeData.posts.map { it.key }, content.posts.map { it.key })
+        assertFalse(content.hasMore)
+        assertFalse(content.isLoadingMore)
+    }
+
+    @Test
+    fun FEED_CA07_sinMasPaginasNoSePideNada() = runTest {
+        val viewModel = FeedViewModel(repository()) // una sola página
+        advanceUntilIdle()
+        val before = viewModel.uiState.value
+
+        viewModel.loadNextPage()
+
+        assertEquals(before, viewModel.uiState.value)
+    }
+
+    @Test
+    fun FEED_CA07_variasLlamadasSeguidasPidenUnaSolaPagina() = runTest {
+        val viewModel = FeedViewModel(pagedRepository())
+        advanceUntilIdle()
+
+        viewModel.loadNextPage()
+        viewModel.loadNextPage()
+        advanceUntilIdle()
+
+        val keys = viewModel.successContent().posts.map { it.key }
+        assertEquals(FakeData.posts.size, keys.size)
+        assertEquals(keys.size, keys.toSet().size)
+    }
+
+    @Test
+    fun FEED_CA07_siFallaLaPaginaSiguienteSeConservaLaListaYSePuedeReintentar() = runTest {
+        val repository = pagedRepository()
+        val viewModel = FeedViewModel(repository)
+        advanceUntilIdle()
+        val firstPage = viewModel.successContent().posts
+
+        repository.forcedError = ApiError.Network
+        viewModel.loadNextPage()
+        advanceUntilIdle()
+        val failed = viewModel.successContent()
+        assertEquals(firstPage, failed.posts)
+        assertTrue(failed.hasMore)
+        assertTrue(failed.loadMoreFailed)
+
+        repository.forcedError = null
+        viewModel.loadNextPage()
+        advanceUntilIdle()
+        assertEquals(FakeData.posts.size, viewModel.successContent().posts.size)
+        assertFalse(viewModel.successContent().loadMoreFailed)
     }
 }
