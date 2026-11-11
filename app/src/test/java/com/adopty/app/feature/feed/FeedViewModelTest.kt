@@ -180,7 +180,7 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun FEED_CA07_siFallaLaPaginaSiguienteSeConservaLaListaYSePuedeReintentar() = runTest {
+    fun FEED_CA10_siFallaLaPaginaSiguienteSeConservaLaListaYSePuedeReintentar() = runTest {
         val repository = pagedRepository()
         val viewModel = FeedViewModel(repository)
         advanceUntilIdle()
@@ -199,5 +199,80 @@ class FeedViewModelTest {
         advanceUntilIdle()
         assertEquals(FakeData.posts.size, viewModel.successContent().posts.size)
         assertFalse(viewModel.successContent().loadMoreFailed)
+    }
+
+    // --- FEED_CA06: "me gusta" optimista ---
+
+    private fun FeedViewModel.post(key: String) = successContent().posts.single { it.key == key }
+
+    private val canela = FakeData.posts.first() // likedByMe = false, likeCount = 48
+
+    @Test
+    fun FEED_CA06_alPulsarCorazonSeMarcaYSubeElContadorAlInstante() = runTest {
+        val viewModel = FeedViewModel(repository())
+        advanceUntilIdle()
+
+        viewModel.onLikeClick(viewModel.post(canela.key))
+
+        // sin avanzar el tiempo: la API todavía no respondió
+        assertTrue(viewModel.post(canela.key).likedByMe)
+        assertEquals(canela.likeCount + 1, viewModel.post(canela.key).likeCount)
+    }
+
+    @Test
+    fun FEED_CA06_siLaApiRespondeBienElLikeSeMantiene() = runTest {
+        val viewModel = FeedViewModel(repository())
+        advanceUntilIdle()
+
+        viewModel.onLikeClick(viewModel.post(canela.key))
+        advanceUntilIdle()
+
+        assertTrue(viewModel.post(canela.key).likedByMe)
+        assertEquals(canela.likeCount + 1, viewModel.post(canela.key).likeCount)
+    }
+
+    @Test
+    fun FEED_CA06_likeOptimistaSeRevierteSiFalla() = runTest {
+        val repository = repository()
+        val viewModel = FeedViewModel(repository)
+        advanceUntilIdle()
+        repository.forcedError = ApiError.Network
+
+        viewModel.onLikeClick(viewModel.post(canela.key))
+        assertTrue(viewModel.post(canela.key).likedByMe)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.post(canela.key).likedByMe)
+        assertEquals(canela.likeCount, viewModel.post(canela.key).likeCount)
+    }
+
+    @Test
+    fun FEED_CA06_quitarElLikeBajaElContadorYTambienSeRevierte() = runTest {
+        val liked = canela.copy(likedByMe = true)
+        val repository = repository(posts = listOf(liked))
+        val viewModel = FeedViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onLikeClick(viewModel.post(liked.key))
+        assertFalse(viewModel.post(liked.key).likedByMe)
+        assertEquals(liked.likeCount - 1, viewModel.post(liked.key).likeCount)
+
+        repository.forcedError = ApiError.Network
+        viewModel.onLikeClick(viewModel.post(liked.key)) // vuelve a marcar, y esta vez falla
+        advanceUntilIdle()
+        assertFalse(viewModel.post(liked.key).likedByMe)
+        assertEquals(liked.likeCount - 1, viewModel.post(liked.key).likeCount)
+    }
+
+    @Test
+    fun FEED_CA06_soloCambiaLaPublicacionPulsada() = runTest {
+        val viewModel = FeedViewModel(repository())
+        advanceUntilIdle()
+        val others = viewModel.successContent().posts.drop(1)
+
+        viewModel.onLikeClick(viewModel.post(canela.key))
+        advanceUntilIdle()
+
+        assertEquals(others, viewModel.successContent().posts.drop(1))
     }
 }

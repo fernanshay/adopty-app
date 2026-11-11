@@ -44,12 +44,13 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 - **FEED_CA07** — Cuando se llega al final de la lista y hay más páginas, entonces se pide la página siguiente y se agrega al final.
 - **FEED_CA08** — La insignia de compatibilidad solo aparece en publicaciones de tipo `ADOPTION` con `compatibilityScore` no nulo.
 - **FEED_CA09** — Al pulsar "Ver ficha", se navega al perfil de mascota con su `petId`. Al pulsar "Ver reporte", se navega a `ReportDetailRoute(reportId)`, que en S1 es una pantalla provisional (el detalle del reporte no tiene spec todavía).
+- **FEED_CA10** — Si falla la carga de la página siguiente, entonces se conservan las publicaciones ya cargadas, se muestra "Reintentar" al final de la lista y al volver a llegar al final (o pulsar "Reintentar") se vuelve a pedir esa página. *(Agregado el 10 nov 2026.)*
 - **NAV_CA01** — La barra inferior permite ir a Inicio, Mapa, Reportar, Mensajes y Perfil, y marca la pestaña activa.
 
 ## Tests previstos
 | ID | Test | Capa |
 |---|---|---|
-| FEED_CA01–05, 07 | `FeedViewModelTest` | ViewModel |
+| FEED_CA01–05, 07, 10 | `FeedViewModelTest` | ViewModel |
 | FEED_CA06 | `FeedViewModelTest.FEED_CA06_likeOptimistaSeRevierteSiFalla` | ViewModel |
 | FEED_CA08 | `PostCardTest` | Compose UI |
 | — | `FeedMapperTest` (DTO → FeedPost) | Mapper |

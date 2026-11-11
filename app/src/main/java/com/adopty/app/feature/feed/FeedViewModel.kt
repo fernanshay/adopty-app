@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.FeedRepository
 import com.adopty.app.domain.model.FeedFilter
+import com.adopty.app.domain.model.FeedPost
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,6 +61,33 @@ class FeedViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Corazón de una publicación (FEED_CA06): se marca o desmarca al instante y, si la API falla,
+     * se deshace solo ese cambio (aunque el usuario haya tocado otras publicaciones mientras tanto).
+     */
+    fun onLikeClick(post: FeedPost) {
+        val liked = !post.likedByMe
+        setLiked(post.key, liked)
+        viewModelScope.launch {
+            if (repository.setLiked(post, liked) is ApiResult.Failure) {
+                setLiked(post.key, !liked)
+            }
+        }
+    }
+
+    /** Aplica el estado de "me gusta" a la publicación [key] si no lo tiene ya, ajustando el contador. */
+    private fun setLiked(key: String, liked: Boolean) = updateSuccess { content ->
+        content.copy(
+            posts = content.posts.map { post ->
+                if (post.key != key || post.likedByMe == liked) {
+                    post
+                } else {
+                    post.copy(likedByMe = liked, likeCount = post.likeCount + if (liked) 1 else -1)
+                }
+            },
+        )
     }
 
     private fun loadFirstPage() {
