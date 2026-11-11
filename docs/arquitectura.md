@@ -78,6 +78,6 @@ Valores leídos de los nodos del prototipo (Figma no define variables). Fuente d
 - Tarjetas blancas con borde suave y esquinas de 24 dp; chips y botones en forma de píldora; etiquetas con esquinas de 6 dp.
 - Tipografía: **Quicksand** (títulos, chips, botones) y **Plus Jakarta Sans** (texto), incluidas en `res/font`.
 - Solo modo claro (el prototipo no tiene modo oscuro).
-- Chips de estado: "En adopción" (verde `#D1FAE5`/`#065F46`), "Reporte: Avistado" (ámbar `#FEF3C7`/`#78350F`).
+- Chips de estado: "En adopción" (verde `#D1FAE5`/`#065F46`), "Reporte: Encontrado/Perdido" (ámbar `#FEF3C7`/`#78350F`; en Figma dice "Avistado", ver spec 01 → Decisiones).
 - Barra inferior: Inicio · Mapa · **Reportar** (botón central flotante) · Mensajes · Perfil.
 - Ancho base de diseño: 390 px.

@@ -105,7 +105,7 @@ private fun LoadingStatePreview() {
 @Preview(showBackground = true, widthDp = 390, heightDp = 400)
 @Composable
 private fun EmptyStatePreview() {
-    AdoptyTheme { EmptyState(message = stringResource(R.string.preview_empty)) }
+    AdoptyTheme { EmptyState(message = stringResource(R.string.feed_empty)) }
 }
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 400)

@@ -6,21 +6,21 @@ El Feed (spec 01) y el Perfil de mascota (spec 02) se ven como en Figma, funcion
 Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 
 ## Antes de empezar
-- [ ] Aprobar specs 01 y 02 (ajustes del 10 nov) y decidir el tipo de reporte (`LOST/FOUND` del backend vs. "Avistado" del Figma).
+- [x] Aprobar specs 01 y 02 (ajustes del 10 nov) y decidir el tipo de reporte (`LOST/FOUND` del backend vs. "Avistado" del Figma). → Se usa `LOST/FOUND`.
 
 ## Historias y tareas
 
 ### H1 — Modelos y datos falsos
-- [ ] Modelos de dominio: `FeedPost`, `Pet`, `Shelter`, `Compatibility`, `CompatibilityItem` + enums alineados al backend real (`Specie`, `Gender`, `PetStatus`, `ActivityLevel`, `HousingType`, `ReportType`).
-- [ ] Interfaces `FeedRepository` y `PetRepository`; `FakeFeedRepository` y `FakePetRepository` (Canela, Pelusa, Buddy, Rocky) con retardo simulado y error forzable. Binding de Hilt a Fake.
+- [x] Modelos de dominio: `FeedPost`, `Pet`, `Shelter`, `Compatibility`, `CompatibilityItem` + enums alineados al backend real (`Specie`, `Gender`, `PetStatus`, `ActivityLevel`, `HousingType`, `ReportType`).
+- [x] Interfaces `FeedRepository` y `PetRepository`; `FakeFeedRepository` y `FakePetRepository` (Canela, Pelusa, Buddy, Rocky) con retardo simulado y error forzable. Binding de Hilt a Fake.
 
 ### H2 — Feed (TDD)
-- [ ] 🔴 `FeedViewModelTest` FEED_CA01–CA04 → 🟢 `FeedUiState` + `FeedViewModel` (carga inicial, reintentar).
-- [ ] 🔴🟢 FEED_CA05 (filtros) y FEED_CA07 (paginación).
-- [ ] 🔴🟢 FEED_CA06 (like optimista con reversión).
-- [ ] UI `PostCard` variante adopción + preview.
-- [ ] UI `PostCard` variante reporte + UI test FEED_CA08.
-- [ ] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil y a `ReportDetailRoute` (provisional).
+- [x] 🔴 `FeedViewModelTest` FEED_CA01–CA04 → 🟢 `FeedUiState` + `FeedViewModel` (carga inicial, reintentar).
+- [x] 🔴🟢 FEED_CA05 (filtros), FEED_CA07 (paginación) y FEED_CA10 (fallo al paginar, criterio agregado el 10 nov).
+- [x] 🔴🟢 FEED_CA06 (like optimista con reversión).
+- [x] UI `PostCard` variante adopción + preview.
+- [x] UI `PostCard` variante reporte + UI test FEED_CA08.
+- [x] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil y a `ReportDetailRoute` (provisional).
 
 ### H3 — Perfil de mascota (TDD)
 - [ ] 🔴 `PetProfileViewModelTest` PET_CA01, CA03, CA06 → 🟢 `PetProfileUiState` + `PetProfileViewModel`.

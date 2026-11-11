@@ -56,3 +56,13 @@ val AdoptyTypography = Typography(
     // Chips de estado, etiquetas y barra inferior
     labelSmall = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 15.sp),
 )
+
+/** Estilos del prototipo que no tienen un lugar en la escala de Material 3. */
+object AdoptyTextStyles {
+    // Insignia sobre la foto: "96% compatible contigo", "IA: Con collar detectado"
+    val photoBadge = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 16.5.sp)
+    // Contadores de me gusta y comentarios
+    val counter = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp)
+    // Etiquetas al pie de la tarjeta ("Esterilizada", "Collar celeste")
+    val tag = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 16.sp)
+}

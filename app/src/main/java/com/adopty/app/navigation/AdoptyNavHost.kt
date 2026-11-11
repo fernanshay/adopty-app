@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.adopty.app.R
 import com.adopty.app.core.ui.PlaceholderScreen
+import com.adopty.app.feature.feed.FeedScreen
 
 /** Raíz de la app: barra inferior + grafo de navegación. */
 @Composable
@@ -40,7 +41,12 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             startDestination = FeedRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<FeedRoute> { TabPlaceholder(TopLevelDestination.FEED) }
+            composable<FeedRoute> {
+                FeedScreen(
+                    onOpenPet = { petId -> navController.navigate(PetRoute(petId)) },
+                    onOpenReport = { reportId -> navController.navigate(ReportDetailRoute(reportId)) },
+                )
+            }
             composable<MapRoute> { TabPlaceholder(TopLevelDestination.MAP) }
             composable<ReportRoute> { TabPlaceholder(TopLevelDestination.REPORT) }
             composable<MessagesRoute> { TabPlaceholder(TopLevelDestination.MESSAGES) }
@@ -48,6 +54,10 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             composable<PetRoute> { entry ->
                 val pet = entry.toRoute<PetRoute>()
                 PlaceholderScreen(text = stringResource(R.string.placeholder_pet, pet.petId))
+            }
+            composable<ReportDetailRoute> { entry ->
+                val report = entry.toRoute<ReportDetailRoute>()
+                PlaceholderScreen(text = stringResource(R.string.placeholder_report, report.reportId))
             }
         }
     }

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador — ajustada el 10 nov, **pendiente de aprobación** |
+| Estado | Aprobada (10 nov 2026) |
 | Sprint | S1 (con datos falsos) · S2 (con API) |
 | Figma | node-id `70:2` |
 | Endpoints | F1, F2, P4 (`api-contract.md`) |
@@ -32,7 +32,7 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 - **Error:** mensaje + botón "Reintentar".
 
 ## Datos necesarios
-`FeedPost(id, type, author, pet, district, createdAt, description, tags, hashtags, compatibilityScore?, aiBadge?, lastSeenText?, reportStatus?, likeCount, commentCount, likedByMe, savedByMe)`
+`FeedPost(id, type, author, pet, district, createdAt, description, tags, hashtags, compatibilityScore?, aiBadge?, lastSeenText?, reportType?, likeCount, commentCount, likedByMe, savedByMe)`. Para `ADOPTION`, `id` es el id de la publicación; para `REPORT`, el del reporte (tablas distintas en el backend: la clave única en la lista es `tipo + id`).
 
 ## Criterios de aceptación
 - **FEED_CA01** — Dado que el repositorio devuelve publicaciones, cuando se abre la pantalla, entonces se muestra la lista en el orden recibido.
@@ -44,14 +44,17 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 - **FEED_CA07** — Cuando se llega al final de la lista y hay más páginas, entonces se pide la página siguiente y se agrega al final.
 - **FEED_CA08** — La insignia de compatibilidad solo aparece en publicaciones de tipo `ADOPTION` con `compatibilityScore` no nulo.
 - **FEED_CA09** — Al pulsar "Ver ficha", se navega al perfil de mascota con su `petId`. Al pulsar "Ver reporte", se navega a `ReportDetailRoute(reportId)`, que en S1 es una pantalla provisional (el detalle del reporte no tiene spec todavía).
+- **FEED_CA10** — Si falla la carga de la página siguiente, entonces se conservan las publicaciones ya cargadas, se muestra "Reintentar" al final de la lista y al volver a llegar al final (o pulsar "Reintentar") se vuelve a pedir esa página. *(Agregado el 10 nov 2026.)*
 - **NAV_CA01** — La barra inferior permite ir a Inicio, Mapa, Reportar, Mensajes y Perfil, y marca la pestaña activa.
 
 ## Tests previstos
 | ID | Test | Capa |
 |---|---|---|
-| FEED_CA01–05, 07 | `FeedViewModelTest` | ViewModel |
+| FEED_CA01–05, 07, 10 | `FeedViewModelTest` | ViewModel |
 | FEED_CA06 | `FeedViewModelTest.FEED_CA06_likeOptimistaSeRevierteSiFalla` | ViewModel |
-| FEED_CA08 | `PostCardTest` | Compose UI |
+| FEED_CA08 | `PostCardLogicTest` (regla) y `PostCardTest` (Compose UI) | Mapper / UI |
+| FEED_CA09 | `FeedNavigationTest` | Unitario |
+| FEED_CA01, 03–05, 10 | `FeedScreenTest` | Compose UI |
 | — | `FeedMapperTest` (DTO → FeedPost) | Mapper |
 | — | `RemoteFeedRepositoryTest` con MockWebServer | Datos |
 
@@ -63,10 +66,10 @@ Pantalla de comentarios completa (solo contador en S1), notificaciones, filtros 
 - ~~¿Likes y comentarios?~~ No existen en el backend. Se mantienen con Fake; FEED_CA06 se prueba contra el Fake.
 - Paginación (FEED_CA07): el backend devuelve listas sin paginar. El Fake sí pagina para dejar lista la UI; en S2 el remoto entrega una sola página hasta que Stefany agregue paginación.
 
-## Decisión pendiente
-- **Tipo de reporte:** el Figma muestra "Reporte: Avistado" (Pelusa), pero el backend solo tiene `ReportType {LOST, FOUND}`. Propuesta: usar el enum del backend; Pelusa en el Fake pasa a `FOUND` con la etiqueta "Reporte: Encontrado", y se pregunta a Stefany si agregará `SIGHTED`.
+## Decisiones
+- **Tipo de reporte (10 nov 2026):** se usa el enum del backend `ReportType {LOST, FOUND}`. El "Reporte: Avistado" del Figma se muestra como "Reporte: Encontrado" (Pelusa en el Fake es `FOUND`) y "Reporte: Perdido" para `LOST`. Si Stefany agrega `SIGHTED` (pregunta 8), se suma al enum.
 
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - El 4.º chip es "Rescatados" (cortado por el scroll horizontal).
-- En la tarjeta de adopción (Canela) la acción de la derecha es 💬 con contador; en la de reporte (Pelusa) es 🔖 guardar. Se respeta el Figma por tipo de tarjeta.
+- En la tarjeta de adopción (Canela) el Figma muestra a la derecha 💬 con contador (capa "Guardar publicación"), y en la de reporte 🔖 guardar. **Decisión (10 nov 2026):** se usa 🔖 Guardar en ambas; el 💬 de adopción se considera un error del prototipo.
 - Backend real: no hay feed unificado, likes ni comentarios (ver `api-contract.md`). S1 usa Fake.
