@@ -15,7 +15,7 @@ Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 - [x] Interfaces `FeedRepository` y `PetRepository`; `FakeFeedRepository` y `FakePetRepository` (Canela, Pelusa, Buddy, Rocky) con retardo simulado y error forzable. Binding de Hilt a Fake.
 
 ### H2 — Feed (TDD)
-- [ ] 🔴 `FeedViewModelTest` FEED_CA01–CA04 → 🟢 `FeedUiState` + `FeedViewModel` (carga inicial, reintentar).
+- [x] 🔴 `FeedViewModelTest` FEED_CA01–CA04 → 🟢 `FeedUiState` + `FeedViewModel` (carga inicial, reintentar).
 - [ ] 🔴🟢 FEED_CA05 (filtros) y FEED_CA07 (paginación).
 - [ ] 🔴🟢 FEED_CA06 (like optimista con reversión).
 - [ ] UI `PostCard` variante adopción + preview.
