@@ -17,6 +17,7 @@ import androidx.navigation.toRoute
 import com.adopty.app.R
 import com.adopty.app.core.ui.PlaceholderScreen
 import com.adopty.app.feature.feed.FeedScreen
+import com.adopty.app.feature.petprofile.PetProfileScreen
 
 /** Raíz de la app: barra inferior + grafo de navegación. */
 @Composable
@@ -51,9 +52,15 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             composable<ReportRoute> { TabPlaceholder(TopLevelDestination.REPORT) }
             composable<MessagesRoute> { TabPlaceholder(TopLevelDestination.MESSAGES) }
             composable<ProfileRoute> { TabPlaceholder(TopLevelDestination.PROFILE) }
-            composable<PetRoute> { entry ->
-                val pet = entry.toRoute<PetRoute>()
-                PlaceholderScreen(text = stringResource(R.string.placeholder_pet, pet.petId))
+            composable<PetRoute> {
+                // El ViewModel lee el petId de la ruta (SavedStateHandle).
+                PetProfileScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAdoptionTest = { navController.navigate(AdoptionTestRoute) },
+                )
+            }
+            composable<AdoptionTestRoute> {
+                PlaceholderScreen(text = stringResource(R.string.placeholder_adoption_test))
             }
             composable<ReportDetailRoute> { entry ->
                 val report = entry.toRoute<ReportDetailRoute>()

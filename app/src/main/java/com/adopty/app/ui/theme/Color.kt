@@ -24,3 +24,14 @@ val AdoptionContainer = Color(0xFFD1FAE5)   // chip "En adopción"
 val OnAdoptionContainer = Color(0xFF065F46)
 val ReportContainer = Color(0xFFFEF3C7)    // chip "Reporte: Encontrado/Perdido" y etiquetas de reporte
 val OnReportContainer = Color(0xFF78350F)
+
+// Perfil de mascota (Figma 71:2)
+val Peach = Color(0xFFFDAA90)               // chip de sexo (fondo al 35 %, borde) y tarjeta de compatibilidad (25 %)
+val OnPeach = Color(0xFF783C28)             // texto del chip de sexo
+val Blush = Color(0xFFFFDBCE)               // fondo del botón de favorito (50 %)
+val WarmBorder = Color(0xFFE0BFB6)          // bordes cálidos (se usa con alfa)
+val Taupe = Color(0xFF8D7169)               // viñetas "•" y texto apagado
+val Rust = Color(0xFF8D4D38)                // distrito en el perfil
+val Mist = Color(0xFFE3E3DE)                // fondo de la galería y borde de chips de rasgos
+val AdoptionBorder = Color(0xFFA7F3D0)      // borde del chip "En adopción" del perfil
+val Scrim = Color(0xFF000000)               // velos sobre fotos (se usa con alfa)

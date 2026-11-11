@@ -40,7 +40,7 @@ Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mas
 - **PET_CA07** — Al pulsar una mascota similar, se abre su perfil.
 
 ## Tests previstos
-`PetProfileViewModelTest` (CA01–CA04, CA06), `CompatibilityMapperTest`, UI test de CA05.
+`PetProfileViewModelTest` (CA01–CA04, CA06), `PetProfileLogicTest` (chips y peso), `PetProfileScreenTest` (CA01–CA04, CA06 en Compose UI), `CompatibilityMapperTest` (S2), UI test de CA05 y CA07.
 
 ## Preguntas resueltas (revisión del backend, 9–10 nov 2026)
 - ~~¿Quién calcula la compatibilidad?~~ Por decidir con Stefany, pero la app **no calcula** (PET_CA03): P2 no existe y en S1–S2 viene del Fake.
@@ -49,3 +49,6 @@ Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mas
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - Coincide con la spec. El backend real no tiene tamaño, distrito, albergue ni compatibilidad: S1 usa Fake.
 - Backend real: `age` es un entero (años) y `energyLevel` es `LOW | MEDIUM | HIGH`; el texto "2 años" y "Energía moderada" lo arma la app desde `strings.xml`.
+- Textos con género: "Esterilizada/o", "Apta/o", "Mediana/o", "Verificada/o", "Adoptada/o" concuerdan con el sexo de la mascota (el Figma solo muestra la versión femenina de Canela).
+- "Sociable con otras mascotas" se agrega como chip cuando `goodWithOtherPets` es verdadero (el Figma no lo muestra, pero el backend tiene el dato).
+- El peso usa el separador decimal de es-PE (punto): "3.5 kg".
