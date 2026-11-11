@@ -27,9 +27,53 @@
     <string name="state_retry">Reintentar</string>
     <string name="state_empty_default">Aún no hay nada por aquí</string>
 
+    <!-- Tarjeta de publicación (spec 01) -->
+    <string name="post_status_adoption">En adopción</string>
+    <string name="post_status_lost">Reporte: Perdido</string>
+    <string name="post_status_found">Reporte: Encontrado</string>
+    <string name="post_location_time">%1$s • %2$s</string>
+    <string name="post_compatibility">%1$d%% compatible contigo</string>
+    <string name="post_ai_badge">IA: %1$s</string>
+    <string name="post_age_breed_separator">" • "</string>
+    <string name="post_view_pet">Ver ficha</string>
+    <string name="post_view_report">Ver reporte</string>
+    <string name="post_options">Opciones de publicación</string>
+    <string name="post_like">Me gusta</string>
+    <string name="post_liked">Te gusta</string>
+    <string name="post_comments">Comentarios</string>
+    <string name="post_share">Compartir</string>
+    <string name="post_save">Guardar</string>
+    <string name="post_photo">Foto de %1$s</string>
+    <string name="post_hashtag">#%1$s</string>
+    <string name="time_just_now">Recién</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">Hace %d minuto</item>
+        <item quantity="many">Hace %d minutos</item>
+        <item quantity="other">Hace %d minutos</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">Hace %d hora</item>
+        <item quantity="many">Hace %d horas</item>
+        <item quantity="other">Hace %d horas</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">Hace %d día</item>
+        <item quantity="many">Hace %d días</item>
+        <item quantity="other">Hace %d días</item>
+    </plurals>
+    <plurals name="time_weeks_ago">
+        <item quantity="one">Hace %d semana</item>
+        <item quantity="many">Hace %d semanas</item>
+        <item quantity="other">Hace %d semanas</item>
+    </plurals>
+    <string name="pet_age_under_one_year">Menos de 1 año</string>
+    <plurals name="pet_age_years">
+        <item quantity="one">%d año</item>
+        <item quantity="many">%d años</item>
+        <item quantity="other">%d años</item>
+    </plurals>
+
     <!-- Textos de ejemplo para @Preview -->
-    <string name="preview_status_adoption">En adopción</string>
-    <string name="preview_status_sighted">Reporte: Avistado</string>
     <string name="preview_filter_all">Todos</string>
     <string name="preview_filter_adoption">En adopción</string>
     <string name="preview_filter_lost">Perdidos</string>

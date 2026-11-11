@@ -16,15 +16,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 
 /** Variantes de color del chip de estado (Figma 70:110 y 70:179). */
-enum class StatusChipStyle { Adoption, Sighted }
+enum class StatusChipStyle { Adoption, Report }
 
-/** Chip pequeño junto al nombre de la publicación: "En adopción", "Reporte: Avistado". */
+/** Chip pequeño junto al nombre de la publicación: "En adopción", "Reporte: Encontrado". */
 @Composable
 fun StatusChip(text: String, style: StatusChipStyle, modifier: Modifier = Modifier) {
     val colors = AdoptyTheme.colors
     val (container, content) = when (style) {
         StatusChipStyle.Adoption -> colors.adoptionContainer to colors.onAdoptionContainer
-        StatusChipStyle.Sighted -> colors.sightedContainer to colors.onSightedContainer
+        StatusChipStyle.Report -> colors.reportContainer to colors.onReportContainer
     }
     Text(
         text = text,
@@ -41,8 +41,8 @@ fun StatusChip(text: String, style: StatusChipStyle, modifier: Modifier = Modifi
 private fun StatusChipPreview() {
     AdoptyTheme {
         Column(modifier = Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            StatusChip(stringResource(R.string.preview_status_adoption), StatusChipStyle.Adoption)
-            StatusChip(stringResource(R.string.preview_status_sighted), StatusChipStyle.Sighted)
+            StatusChip(stringResource(R.string.post_status_adoption), StatusChipStyle.Adoption)
+            StatusChip(stringResource(R.string.post_status_found), StatusChipStyle.Report)
         }
     }
 }

@@ -22,5 +22,5 @@ val White = Color(0xFFFFFFFF)
 // Estados de publicación
 val AdoptionContainer = Color(0xFFD1FAE5)   // chip "En adopción"
 val OnAdoptionContainer = Color(0xFF065F46)
-val SightedContainer = Color(0xFFFEF3C7)    // chip "Reporte: Avistado" y etiquetas de reporte
-val OnSightedContainer = Color(0xFF78350F)
+val ReportContainer = Color(0xFFFEF3C7)    // chip "Reporte: Encontrado/Perdido" y etiquetas de reporte
+val OnReportContainer = Color(0xFF78350F)

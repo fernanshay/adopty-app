@@ -34,8 +34,8 @@ private val AdoptyColorScheme = lightColorScheme(
 data class AdoptyExtraColors(
     val adoptionContainer: Color,
     val onAdoptionContainer: Color,
-    val sightedContainer: Color,
-    val onSightedContainer: Color,
+    val reportContainer: Color,
+    val onReportContainer: Color,
     val brandGradientStart: Color,
     val brandGradientEnd: Color,
 ) {
@@ -51,8 +51,8 @@ data class AdoptyExtraColors(
 private val DefaultExtraColors = AdoptyExtraColors(
     adoptionContainer = AdoptionContainer,
     onAdoptionContainer = OnAdoptionContainer,
-    sightedContainer = SightedContainer,
-    onSightedContainer = OnSightedContainer,
+    reportContainer = ReportContainer,
+    onReportContainer = OnReportContainer,
     brandGradientStart = Terracotta,
     brandGradientEnd = Coral,
 )

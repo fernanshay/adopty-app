@@ -1,5 +1,8 @@
 package com.adopty.app.data.repository
 
+import androidx.annotation.DrawableRes
+import com.adopty.app.BuildConfig
+import com.adopty.app.R
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.Compatibility
 import com.adopty.app.domain.model.CompatibilityCategory
@@ -21,9 +24,13 @@ import java.time.LocalDateTime
 /**
  * Datos de ejemplo tomados del prototipo de Figma (Canela, Pelusa, Buddy, Rocky) más dos extra
  * para que el feed tenga más de una página. Simulan respuestas del backend, por eso los textos
- * están aquí y no en strings.xml. Las fotos se agregan con la UI de PostCard (exportadas del Figma).
+ * están aquí y no en strings.xml. Las fotos de Canela y Pelusa vienen del Figma (res/drawable-nodpi);
+ * las demás mascotas no tienen foto en el prototipo y muestran el marcador de posición.
  */
 object FakeData {
+    // Coil 3 solo acepta android.resource con el id numérico, no con el nombre del recurso.
+    private fun photo(@DrawableRes id: Int) = "android.resource://${BuildConfig.APPLICATION_ID}/$id"
+
     const val CANELA_ID = 1L
     const val BUDDY_ID = 2L
     const val ROCKY_ID = 3L
@@ -43,10 +50,11 @@ object FakeData {
             id = CANELA_ID, name = "Canela", specie = Specie.DOG, breed = "Mestiza (Golden Retriever mix)",
             ageYears = 2, weightKg = 14.0, gender = Gender.FEMALE, status = PetStatus.AVAILABLE,
             energyLevel = ActivityLevel.MEDIUM,
-            description = "Canela es una perrita súper cariñosa, obediente y juguetona. Le encanta pasear " +
-                "y se lleva muy bien con niños y otros perros.",
+            description = "Canela es una perrita super cariñosa y tranquila. Le encantan los paseos por el " +
+                "Malecón de Miraflores y se lleva excelente con niños y otros perritos. Cuenta con vacunas " +
+                "completas y esterilización al día. 🐾",
             vaccinated = true, sterilized = true, goodWithChildren = true, goodWithOtherPets = true,
-            idealHousing = HousingType.APARTMENT, healthCondition = null, photoUrls = emptyList(),
+            idealHousing = HousingType.APARTMENT, healthCondition = null, photoUrls = listOf(photo(R.drawable.fake_canela)),
             size = PetSize.MEDIUM, district = "Miraflores, Lima", shelter = huellitas,
         ),
         Pet(
@@ -118,14 +126,15 @@ object FakeData {
     /** Publicaciones del feed, de la más reciente a la más antigua. */
     val posts: List<FeedPost> = listOf(
         adoptionPost(101, pets[0], 2, listOf("Esterilizada", "Vacunas completas"),
-            listOf("AdoptaNoCompres", "Mestiza"), likes = 48, comments = 12),
+            listOf("AdoptaNoCompres", "Mestiza", "Miraflores"), likes = 48, comments = 12),
         FeedPost(
             id = 201, type = PostType.REPORT,
             author = PostAuthor(id = 9, name = "Pelusa", avatarUrl = null, verified = false),
-            pet = PostPet(null, "Pelusa", Specie.CAT, "Siamés mix", null, emptyList()),
-            district = "Surco, Lima", createdAt = LocalDateTime.now().minusHours(5),
-            description = "Gato siamés mix avistado merodeando cerca del parque. Parece dócil y lleva collar celeste.",
-            tags = listOf("Collar celeste", "Siamés mix"), hashtags = listOf("Encontrado", "Surco"),
+            pet = PostPet(null, "Pelusa", Specie.CAT, "Siamés mix", null, listOf(photo(R.drawable.fake_pelusa))),
+            district = "Surco, Lima", createdAt = LocalDateTime.now().minusHours(3),
+            description = "Gato siamés mix avistado merodeando por el parque con collar celeste. Parece " +
+                "desorientado pero en buen estado de salud.",
+            tags = listOf("Collar celeste", "Siamés mix"), hashtags = listOf("GatoPerdido", "Surco", "LomaAmarilla"),
             compatibilityScore = null, aiBadge = "Con collar detectado",
             lastSeenText = "Avistado cerca al Parque Loma Amarilla", reportType = ReportType.FOUND,
             likeCount = 29, commentCount = 6, likedByMe = false, savedByMe = false,

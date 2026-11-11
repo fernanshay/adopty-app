@@ -18,6 +18,7 @@ object Spacing {
 /** Tamaños fijos de componentes. */
 object Sizes {
     val iconButton = 36.dp
+    val optionsButton = 32.dp
     val avatar = 44.dp
     val reportButton = 56.dp
     val searchHeight = 34.dp

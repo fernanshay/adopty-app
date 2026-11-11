@@ -52,7 +52,7 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 |---|---|---|
 | FEED_CA01–05, 07, 10 | `FeedViewModelTest` | ViewModel |
 | FEED_CA06 | `FeedViewModelTest.FEED_CA06_likeOptimistaSeRevierteSiFalla` | ViewModel |
-| FEED_CA08 | `PostCardTest` | Compose UI |
+| FEED_CA08 | `PostCardLogicTest` (regla) y `PostCardTest` (Compose UI) | Mapper / UI |
 | — | `FeedMapperTest` (DTO → FeedPost) | Mapper |
 | — | `RemoteFeedRepositoryTest` con MockWebServer | Datos |
 
