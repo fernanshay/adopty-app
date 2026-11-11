@@ -23,7 +23,7 @@ Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 - [x] `FeedScreen` (cabecera, buscador, chips, lista) con previews de los 4 estados; FEED_CA09 navegación al perfil y a `ReportDetailRoute` (provisional).
 
 ### H3 — Perfil de mascota (TDD)
-- [ ] 🔴 `PetProfileViewModelTest` PET_CA01, CA03, CA06 → 🟢 `PetProfileUiState` + `PetProfileViewModel`.
+- [x] 🔴 `PetProfileViewModelTest` PET_CA01, CA03, CA06 → 🟢 `PetProfileUiState` + `PetProfileViewModel`.
 - [ ] 🔴🟢 PET_CA02 (compatibilidad en paralelo, caso 409 "Haz el test" → `AdoptionTestRoute` provisional) y PET_CA04 (favorito optimista).
 - [ ] UI (1/2): carrusel de fotos, cabecera, chips de características, `CompatibilityCard`.
 - [ ] UI (2/2): descripción, tarjeta del albergue (imagen estática), similares (PET_CA07), barra inferior fija; PET_CA05 abre modales vacíos; previews de los 4 estados.
