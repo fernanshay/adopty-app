@@ -69,4 +69,29 @@ class FakeFeedRepositoryTest {
         assertEquals(ApiResult.Failure(ApiError.Network), repository.getFeed(FeedFilter.ALL, 0))
         assertEquals(ApiResult.Failure(ApiError.Network), repository.setLiked(post, true))
     }
+
+    @Test
+    fun recuerdaLosLikesAlVolverAPedirElFeed() = runTest {
+        val canela = page(FeedFilter.ALL).posts.first()
+
+        repository.setLiked(canela, true)
+        val liked = page(FeedFilter.ADOPTION).posts.single { it.key == canela.key }
+        assertTrue(liked.likedByMe)
+        assertEquals(canela.likeCount + 1, liked.likeCount)
+
+        repository.setLiked(liked, false)
+        val unliked = page(FeedFilter.ALL).posts.single { it.key == canela.key }
+        assertFalse(unliked.likedByMe)
+        assertEquals(canela.likeCount, unliked.likeCount)
+    }
+
+    @Test
+    fun unLikeFallidoNoSeRecuerda() = runTest {
+        val canela = page(FeedFilter.ALL).posts.first()
+        repository.forcedError = ApiError.Network
+        repository.setLiked(canela, true)
+        repository.forcedError = null
+
+        assertFalse(page(FeedFilter.ALL).posts.first().likedByMe)
+    }
 }
