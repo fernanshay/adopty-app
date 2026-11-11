@@ -1,0 +1,237 @@
+# Contrato de API — Adopty
+
+> **Estado: BORRADOR propuesto desde el prototipo, revisado contra el backend el 9 nov 2026**
+> (commit `4675fbd` de `StefanyConsuelo/AdoptyBackend`, rama `master`) y actualizado el 10 nov 2026
+> con el commit `eb0e697` (ver "Cambios del backend tras la revisión"). Ver la sección "Diferencias detectadas":
+> ningún endpoint coincide exactamente con el borrador. Hasta acordar cambios con Stefany, el frontend
+> programa contra **lo que el backend tiene hoy** (columna "Backend tiene") y usa repositorios Fake para el resto.
+> Este documento se escribió antes de poder leer el código del backend. Cada endpoint debe validarse contra el backend real (Swagger o controladores
+> de Spring Boot) y marcarse como `CONFIRMADO`, `DIFERENTE` o `PENDIENTE`.
+> El frontend programa contra lo que diga este archivo, así que se actualiza **antes** de cambiar código.
+
+## Convenciones
+- URL base: `BuildConfig.BASE_URL` (emulador: `http://10.0.2.2:8081/` desde el commit `eb0e697`; se fija con `adopty.baseUrl` en `local.properties`).
+- Prefijo: `/api`.
+- JSON con campos en `camelCase`. Fechas en ISO-8601 (`2026-11-09T14:30:00Z`).
+- Autenticación: `Authorization: Bearer <jwt>` en todos los endpoints salvo los de `/api/auth`.
+- Paginación: `?page=0&size=20` → respuesta `{ "content": [...], "page": 0, "totalPages": 5 }` (formato `Page` de Spring).
+- Errores: código HTTP + cuerpo `{ "status": 400, "message": "Texto legible", "errors": { "campo": "detalle" } }`.
+- Imágenes: el backend devuelve URLs absolutas; la subida es `multipart/form-data`.
+
+## Resumen de endpoints
+
+| # | Método y ruta | Uso en la app | Spec | Estado |
+|---|---|---|---|---|
+| A1 | `POST /api/auth/register` | Registro | 00 | DIFERENTE |
+| A2 | `POST /api/auth/login` | Inicio de sesión → token | 00 | DIFERENTE |
+| U1 | `GET /api/users/me` | Mi perfil | 05 | DIFERENTE |
+| U2 | `PUT /api/users/me/lifestyle` | Editar perfil de compatibilidad | 05 | DIFERENTE |
+| F1 | `GET /api/feed?filter=ALL\|ADOPTION\|LOST\|FOUND&q=&page=&size=` | Feed principal | 01 | DIFERENTE |
+| F2 | `POST /api/posts/{id}/like` · `DELETE /api/posts/{id}/like` | Me gusta | 01 | PENDIENTE |
+| F3 | `GET /api/posts/{id}/comments` · `POST /api/posts/{id}/comments` | Comentarios | 01 | PENDIENTE |
+| P1 | `GET /api/pets/{id}` | Perfil de mascota | 02 | DIFERENTE |
+| P2 | `GET /api/pets/{id}/compatibility` | Desglose de compatibilidad | 02 | PENDIENTE |
+| P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE |
+| P4 | `POST /api/pets/{id}/favorite` · `DELETE …` | Guardar en favoritos | 02, 05 | PENDIENTE |
+| P5 | `GET /api/users/me/favorites` | Pestaña Favoritos | 05 | PENDIENTE |
+| M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE |
+| S1 | `GET /api/shelters/{id}` | Datos del albergue | 02, 08 | PENDIENTE |
+| R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE |
+| R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE |
+| R3 | `GET /api/users/me/reports` | Pestaña Mis reportes | 05 | PENDIENTE |
+| T1 | `GET /api/adoption-test/questions` | Test de adopción | 05 | PENDIENTE |
+| T2 | `POST /api/adoption-test/answers` | Enviar test | 05 | PENDIENTE |
+| AD1 | `POST /api/adoption-requests` | Solicitud de adopción | 07 | DIFERENTE |
+| AD2 | `GET /api/users/me/adoption-requests` | Seguimiento de solicitudes | 05 | DIFERENTE |
+| C1 | `GET /api/conversations` | Lista de conversaciones | 04 | PENDIENTE |
+| C2 | `POST /api/conversations` | Iniciar chat con albergue (modal de contacto) | 08 | PENDIENTE |
+| C3 | `GET /api/conversations/{id}/messages?page=` | Hilo de chat | 04 | PENDIENTE |
+| C4 | `POST /api/conversations/{id}/messages` | Enviar mensaje | 04 | PENDIENTE |
+
+## Detalle de los endpoints principales
+
+### A2 — Login
+`POST /api/auth/login`
+```json
+{ "email": "mariana@mail.com", "password": "********" }
+```
+200:
+```json
+{ "token": "eyJhbGciOi...", "user": { "id": 7, "fullName": "Mariana Gómez", "email": "mariana@mail.com", "avatarUrl": null, "role": "ADOPTER" } }
+```
+401: credenciales inválidas.
+
+### A1 — Registro
+`POST /api/auth/register` → `{ "fullName", "email", "password", "phone", "district" }` → misma respuesta que login (201).
+
+### F1 — Feed
+`GET /api/feed?filter=ALL&page=0&size=10`
+```json
+{
+  "content": [
+    {
+      "id": 101,
+      "type": "ADOPTION",
+      "author": { "id": 3, "name": "Albergue Huellitas de Amor", "avatarUrl": "https://…", "verified": true },
+      "pet": {
+        "id": 12, "name": "Canela", "species": "DOG", "breed": "Mestiza (Golden Retriever mix)",
+        "ageText": "2 años", "size": "MEDIUM", "photoUrls": ["https://…"]
+      },
+      "district": "Miraflores, Lima",
+      "createdAt": "2026-11-09T12:00:00Z",
+      "description": "Canela es una perrita super cariñosa…",
+      "tags": ["Esterilizada", "Vacunas completas"],
+      "hashtags": ["AdoptaNoCompres", "Mestiza"],
+      "compatibilityScore": 96,
+      "aiBadge": null,
+      "likeCount": 48, "commentCount": 12, "likedByMe": false, "savedByMe": false
+    },
+    {
+      "id": 102,
+      "type": "REPORT",
+      "reportStatus": "SIGHTED",
+      "author": { "id": 9, "name": "Pelusa", "avatarUrl": "https://…", "verified": false },
+      "pet": { "id": null, "name": "Pelusa", "species": "CAT", "breed": "Siamés mix", "photoUrls": ["https://…"] },
+      "district": "Surco, Lima",
+      "lastSeenText": "Avistado cerca al Parque Loma Amarilla",
+      "aiBadge": "Con collar detectado",
+      "createdAt": "2026-11-09T09:00:00Z",
+      "description": "Gato siamés mix avistado merodeando…",
+      "tags": ["Collar celeste", "Siamés mix"],
+      "likeCount": 29, "commentCount": 6, "likedByMe": false, "savedByMe": false
+    }
+  ],
+  "page": 0, "totalPages": 4
+}
+```
+`type`: `ADOPTION | REPORT`. `reportStatus`: `LOST | SIGHTED | FOUND | INJURED`.
+
+### P1 — Perfil de mascota
+`GET /api/pets/12`
+```json
+{
+  "id": 12, "name": "Canela", "species": "DOG", "breed": "Mestiza (Golden Retriever mix)",
+  "ageText": "2 años", "size": "MEDIUM", "weightKg": 14, "energyLevel": "MODERATE", "sex": "FEMALE",
+  "status": "AVAILABLE", "district": "Miraflores, Lima",
+  "photoUrls": ["https://…", "https://…"],
+  "traits": ["Esterilizado", "Vacunas completas", "Apto para departamento", "Sociable con niños"],
+  "description": "Canela es una perrita super cariñosa, obediente…",
+  "shelter": { "id": 3, "name": "Albergue Huellitas de Amor", "district": "Miraflores, Lima", "verified": true, "lat": -12.12, "lng": -77.03 }
+}
+```
+
+### P2 — Compatibilidad
+`GET /api/pets/12/compatibility`
+```json
+{
+  "score": 96, "maxScore": 100,
+  "summary": "Según tu estilo de vida y hogar",
+  "items": [
+    { "key": "HOUSING", "label": "Vivienda y espacio", "points": 30, "max": 30, "detail": "Departamento con paseos diarios cubiertos." },
+    { "key": "FAMILY",  "label": "Convivencia familiar", "points": 28, "max": 30, "detail": "Excelente con niños y amigable con otros perros." },
+    { "key": "TIME",    "label": "Energía y tiempo disponible", "points": 25, "max": 25, "detail": "Coincide con tus 4h fuera de casa." },
+    { "key": "PREFS",   "label": "Preferencias de adopción", "points": 13, "max": 15, "detail": "Tamaño mediano y pelaje corto-medio deseado." }
+  ]
+}
+```
+Si el usuario no hizo el test de adopción → 409 con `message` explicativo; la app muestra "Haz el test para ver tu compatibilidad".
+
+### R1 — Análisis IA de la foto
+`POST /api/reports/analyze-image` · multipart, campo `image`
+```json
+{ "species": "DOG", "breed": "Mestizo", "size": "MEDIUM", "colors": ["Marrón", "Blanco"], "condition": "HEALTHY", "features": ["Collar rojo"], "confidence": 0.91 }
+```
+
+### R2 — Crear reporte
+`POST /api/reports` · multipart: `image` + parte `data` (JSON):
+```json
+{
+  "status": "FOUND", "condition": "HEALTHY", "urgency": "MEDIUM",
+  "species": "DOG", "size": "MEDIUM", "colors": ["Marrón", "Blanco"],
+  "description": "Perrito dócil y tranquilo esperando cerca de los juegos infantiles…",
+  "lat": -12.135, "lng": -77.02, "addressText": "Parque Loma Amarilla, Surco"
+}
+```
+201 → el reporte creado con `id`.
+
+### AD1 — Solicitud de adopción
+`POST /api/adoption-requests`
+```json
+{
+  "petId": 12,
+  "housingType": "APARTMENT",
+  "hasSafetyNets": true,
+  "hasOtherPets": false,
+  "hoursAlonePerDay": "FOUR_TO_SIX",
+  "previousExperience": true,
+  "message": "Opcional"
+}
+```
+201 → `{ "id": 55, "status": "PENDING", "createdAt": "…" }`.
+
+### C2 — Iniciar conversación (contacto rápido)
+`POST /api/conversations` → `{ "shelterId": 3, "petId": 12, "message": "¡Hola! Me encantó Canela. ¿Sigue disponible?" }` → la conversación creada (o la existente) con `id`.
+
+### C1 / C3 / C4 — Mensajes
+```json
+// C1 item
+{ "id": 4, "title": "Albergue Huellitas de Amor", "avatarUrl": "…", "verified": true, "petName": "Buddy",
+  "lastMessage": "Buddy fue evaluado por el veterinario y ya…", "lastMessageAt": "…", "unreadCount": 2 }
+// C3 item
+{ "id": 901, "senderId": 3, "mine": false, "text": "…", "sentAt": "…" }
+```
+Para el MVP los mensajes se actualizan consultando cada X segundos (polling). WebSocket queda como mejora.
+
+## Diferencias detectadas con el backend real
+Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y manejador de errores).
+
+### Por endpoint
+| # | Contrato dice | Backend tiene | Estado | Decisión |
+|---|---|---|---|---|
+| A1 | `POST /api/auth/register` `{fullName,email,password,phone,district}` → token + user | `POST /api/users` (público) `{firstName, lastName, email, phone?, password (8+), hoursAwayPerDay, hasChildren, hasOtherPets, housingType, activityLevel}` → 201 `UserResponseDTO` (sin token). Siempre rol `USER` | DIFERENTE | Usar el del backend; tras registrar, hacer login. Pregunta a Stefany: ¿distrito? |
+| A2 | `POST /api/auth/login` → `{token, user}` | Misma ruta → `{tokenType, accessToken, expiresIn}` (sin user). Token de **15 min, sin refresh** | DIFERENTE | Usar el del backend; luego `GET /api/users/me`. Pedir token más largo o refresh. |
+| U1 | `GET /api/users/me` | Existe → `{firstName, lastName, email, phone, hoursAwayPerDay, hasChildren, hasOtherPets, housingType, activityLevel, registrationDate}` (sin id, rol, distrito ni avatar) | DIFERENTE | Usar el del backend; pedir `idUser`, `role`, `district`. |
+| U2 | `PUT /api/users/me/lifestyle` | `PUT /api/users/me` con el perfil completo (incluye estilo de vida). Extra: `PATCH /api/users/me/password` | DIFERENTE | Usar el del backend. |
+| F1 | `GET /api/feed?filter&page&size` mixto y paginado | Solo `GET /api/publications/type?publicationType=ADOPTION` → lista sin paginar `{title, detail, publicationDate, publicationType, petId}` (sin id de publicación ni datos de la mascota). Reportes aparte: `GET /api/reports`, `GET /api/reports/type?type=LOST\|FOUND`. `GET /api/publications` está permitido en seguridad pero no existe en el controlador | DIFERENTE | Fake en S1. En S2, combinar publicaciones + `/api/pets/{id}` + reportes. Pedir id, mascota embebida y paginación. |
+| F2, F3 | Likes y comentarios | No existe | PENDIENTE | Fake. |
+| P1 | `GET /api/pets/{id}` | Existe (público) → `{idPet, name, breed, age (int), weight, description, vaccinated, sterilized, goodWithChildren, goodWithOtherPets, healthCondition, specie, gender, petStatus, idealHousing, energyLevel, createdAt, photos[{idPhotoPet, imageUrl, primaryPhoto, displayOrder}]}`. Sin tamaño, distrito ni albergue | DIFERENTE | Usar el del backend; tamaño y albergue quedan Fake/ocultos. |
+| P2–P5 | Compatibilidad, similares, favoritos | No existen. Extras: `GET /api/pets/search?name=`, `GET /api/pets/status?petStatus=` | PENDIENTE | Fake. |
+| M1 | Marcadores del mapa | No existe | PENDIENTE | Fake. |
+| S1 | `GET /api/shelters/{id}` | No existe (albergue es solo un rol de usuario) | PENDIENTE | Fake. |
+| R1 | Análisis IA de la foto | No existe (`GeminiService` vacío) | PENDIENTE | Fake; la app permite llenar a mano (REP_CA03). |
+| R2 | `POST /api/reports` multipart con lat/lng y rasgos | `POST /api/reports` **JSON** `{title, description, location (texto ≤200), type LOST\|FOUND}` → luego `POST /api/reports/{id}/photos` (multipart, campo `file`). Solo rol `USER`/`ADMIN` | DIFERENTE | Usar el del backend (2 llamadas). Pedir lat/lng, especie, tamaño, colores, condición, urgencia. |
+| R3 | `GET /api/users/me/reports` | No existe | PENDIENTE | Fake. |
+| T1, T2 | Test de adopción | No existe (el estilo de vida va en el registro y en `PUT /api/users/me`) | PENDIENTE | Fake / usar datos de U1. |
+| AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN`. Desde `eb0e697`: 409 si el usuario ya pidió esa mascota en la publicación vigente; 404 si la mascota no tiene publicación activa | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. |
+| AD2 | `GET /api/users/me/adoption-requests` | `GET /api/adoption-requests/mine` | DIFERENTE | Usar el del backend. |
+| C1–C4 | Conversaciones y mensajes | No existe | PENDIENTE | Fake. |
+
+### Diferencias transversales
+| Tema | Contrato dice | Backend tiene |
+|---|---|---|
+| Fechas | ISO-8601 con zona (`…Z`) | `LocalDateTime` sin zona (`2026-11-09T14:30:00`) |
+| Errores | `{status, message, errors}` | `{timestamp, status, error, message, validations?}` (también en 401/403) |
+| IDs | `id` | `idPet`, `idAdoptionRequest`, `idReport`, `idPhotoPet`… |
+| Paginación | `Page` de Spring | Listas simples, sin paginación |
+| Roles | `ADOPTER`… | `ADMIN`, `SHELTER`, `USER` |
+| Enums | — | `Specie {DOG, CAT}`, `Gender {MALE, FEMALE}`, `PetStatus {AVAILABLE, ADOPTED}`, `ActivityLevel {LOW, MEDIUM, HIGH}`, `HousingType {APARTMENT, HOUSE, HOUSE_WITH_GARDEN, FARM, SHELTER, OTHER}`, `ReportType {LOST, FOUND}`, `AdoptionRequestStatus {PENDING, APPROVED, REJECTED, NOT_SELECTED}` |
+| Subida de archivos | Máx. no definido | 10 MB por archivo, 11 MB por petición |
+
+### Cambios del backend tras la revisión (commit `eb0e697`, 9 nov 2026 23:19)
+| Cambio | Impacto en el frontend |
+|---|---|
+| `server.port=8081` en `application.properties` (antes 8080 por defecto) | El valor por defecto de `BASE_URL` en debug (`:8080`) ya no apunta al backend. Mientras se confirma (pregunta 7), usar `adopty.baseUrl=http://10.0.2.2:8081/` en `local.properties`. |
+| La solicitud de adopción ahora se liga a la **publicación activa** de la mascota, no a la mascota | AD1: nuevo 404 "La mascota no tiene una publicación activa" y 409 "Ya existe una solicitud de adopción para esta mascota y publicación" (cubre ADP_CA04). El body sigue siendo `{idPet}`. |
+| `PATCH /api/adoption-requests/{id}/status` se reemplaza por `PATCH …/{id}/approve` y `PATCH …/{id}/reject` (sin body), solo `SHELTER`/`ADMIN` dueño de la publicación | Sin impacto: la app del adoptante no resuelve solicitudes. |
+| Una mascota solo puede tener una publicación activa (`POST /api/publications` → 409 si ya existe) | En el feed real no debería haber publicaciones duplicadas de la misma mascota. |
+| Al aprobar una solicitud: la mascota pasa a `ADOPTED`, las demás pendientes a `NOT_SELECTED` y la publicación se cierra | Coherente con PET_CA06 y con el seguimiento de solicitudes (AD2). |
+
+### Preguntas para Stefany
+1. Feed: agregar `idPublication`, mascota embebida (nombre, foto principal) y paginación; implementar `GET /api/publications`.
+2. Token: ¿alargar a 24 h en desarrollo o agregar refresh token?
+3. `GET /users/me` y login: agregar `idUser`, `role`, `district`.
+4. Reportes: ¿lat/lng, especie, tamaño, colores, condición, urgencia? ¿Análisis IA (R1)?
+5. Solicitud de adopción: ¿guardar las respuestas del formulario o tomarlas del perfil?
+6. ¿Albergue como entidad ligada a la mascota, compatibilidad, favoritos y mensajería? ¿Orden y fechas?
+7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.)
+8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
