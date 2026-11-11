@@ -1,6 +1,29 @@
 package com.adopty.app.feature.petprofile
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import com.adopty.app.core.ui.PrimaryGradientButton
+import com.adopty.app.domain.model.Shelter
+import com.adopty.app.feature.adoption.AdoptionRequestSheet
+import com.adopty.app.feature.contact.ContactShelterSheet
+import com.adopty.app.ui.theme.MapLand
+import com.adopty.app.ui.theme.MapWater
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -85,6 +109,7 @@ import kotlinx.coroutines.launch
 fun PetProfileScreen(
     onBack: () -> Unit,
     onOpenAdoptionTest: () -> Unit,
+    onOpenPet: (petId: Long) -> Unit,
     viewModel: PetProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -94,10 +119,15 @@ fun PetProfileScreen(
         onFavoriteClick = viewModel::onFavoriteClick,
         onRetry = viewModel::retry,
         onOpenAdoptionTest = onOpenAdoptionTest,
+        onOpenPet = onOpenPet,
     )
 }
 
+/** Modales que se abren desde la barra inferior (PET_CA05). */
+enum class ProfileSheet { ADOPTION_REQUEST, CONTACT }
+
 /** Versión sin lógica: dibuja [state] y avisa los eventos. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetProfileScreen(
     state: PetProfileUiState,
@@ -105,9 +135,11 @@ fun PetProfileScreen(
     onFavoriteClick: () -> Unit,
     onRetry: () -> Unit,
     onOpenAdoptionTest: () -> Unit,
+    onOpenPet: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val loaded = state.pet as? PetContent.Success
+    var openSheet by rememberSaveable { mutableStateOf<ProfileSheet?>(null) }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -118,6 +150,16 @@ fun PetProfileScreen(
                 onBack = onBack,
                 onFavoriteClick = onFavoriteClick,
             )
+        },
+        bottomBar = {
+            if (loaded != null) {
+                ProfileActions(
+                    canRequestAdoption = loaded.canRequestAdoption,
+                    gender = loaded.pet.gender,
+                    onContact = { openSheet = ProfileSheet.CONTACT },
+                    onRequestAdoption = { openSheet = ProfileSheet.ADOPTION_REQUEST },
+                )
+            }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
@@ -133,9 +175,270 @@ fun PetProfileScreen(
                         onOpenAdoptionTest = onOpenAdoptionTest,
                         modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xl * 2),
                     )
+                    AboutSection(content.pet)
+                    if (state.similarPets.isNotEmpty()) {
+                        SimilarPets(state.similarPets, onOpenPet, Modifier.padding(top = Spacing.xxl))
+                    }
                 }
             }
         }
+    }
+
+    val sheet = openSheet
+    if (sheet != null && loaded != null) {
+        // PET_CA05: modales 07 y 08 con el petId (provisionales hasta el sprint 4).
+        ModalBottomSheet(
+            onDismissRequest = { openSheet = null },
+            shape = Shapes.bottomSheet,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            when (sheet) {
+                ProfileSheet.ADOPTION_REQUEST -> AdoptionRequestSheet(petId = loaded.pet.id)
+                ProfileSheet.CONTACT -> ContactShelterSheet(petId = loaded.pet.id)
+            }
+        }
+    }
+}
+
+// --- Conoce a … y albergue (71:132) ---
+
+@Composable
+private fun AboutSection(pet: Pet) {
+    Column(
+        modifier = Modifier.padding(horizontal = Spacing.screen),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Text(stringResource(R.string.pet_about, pet.name), style = AdoptyTextStyles.sectionTitle, color = MaterialTheme.colorScheme.onSurface)
+        Text(pet.description, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        pet.shelter?.let { ShelterCard(it) }
+    }
+}
+
+@Composable
+private fun ShelterCard(shelter: Shelter) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Shapes.panel)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(Sizes.hairline, WarmBorder.copy(alpha = 0.4f), Shapes.panel),
+    ) {
+        MiniMap(shelter.name)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.cardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        ) {
+            Box(
+                Modifier
+                    .size(Sizes.headerButton)
+                    .clip(CircleShape)
+                    .background(Peach.copy(alpha = 0.3f))
+                    .border(Sizes.hairline, WarmBorder.copy(alpha = 0.5f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_shelter), null, tint = MaterialTheme.colorScheme.primary)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                Text(shelter.name, style = AdoptyTextStyles.itemTitle, color = MaterialTheme.colorScheme.onSurface)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(shelter.district, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.pet_separator).trim(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.shelter_view_profile), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            Icon(painterResource(R.drawable.ic_pet_photo_next), null, tint = Taupe)
+        }
+    }
+}
+
+/**
+ * Mapa decorativo del Figma (71:138): no es un mapa real. El mapa interactivo llega con la spec 03
+ * (Google Maps o osmdroid). Agua, dos calles y el marcador del albergue.
+ */
+@Composable
+private fun MiniMap(shelterName: String) {
+    val grid = WarmBorder.copy(alpha = 0.25f)
+    val road = MaterialTheme.colorScheme.surface
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Sizes.miniMapHeight)
+            .background(MapLand)
+            .drawBehind {
+                val step = Spacing.xxl.toPx() * 2
+                var x = 0f
+                while (x < size.width) { drawLine(grid, Offset(x, 0f), Offset(x, size.height), Sizes.hairline.toPx()); x += step }
+                var y = 0f
+                while (y < size.height) { drawLine(grid, Offset(0f, y), Offset(size.width, y), Sizes.hairline.toPx()); y += step }
+                drawOval(MapWater.copy(alpha = 0.85f), topLeft = Offset(-Spacing.screen.toPx(), -Spacing.screen.toPx()),
+                    size = Size(Sizes.similarCardWidth.toPx() * 0.83f, size.height * 1.4f))
+                rotate(-4f) { drawRect(road, topLeft = Offset(-size.width * 0.05f, size.height * 0.5f), size = Size(size.width * 1.1f, Spacing.xxl.toPx() * 0.9f)) }
+                rotate(12f, pivot = Offset(size.width * 0.63f, size.height / 2)) {
+                    drawRect(road, topLeft = Offset(size.width * 0.59f, -size.height * 0.2f), size = Size(Spacing.xxl.toPx() * 1.2f, size.height * 1.4f))
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(Spacing.m)
+                .clip(Shapes.small)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
+                .padding(Spacing.s),
+        ) {
+            Icon(painterResource(R.drawable.ic_map_expand), stringResource(R.string.shelter_open_map), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .border(Spacing.xs, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), CircleShape)
+                    .padding(Spacing.xs)
+                    .size(Sizes.mapPin)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_map_pin), null, tint = MaterialTheme.colorScheme.onPrimary)
+            }
+            Text(
+                shelterName,
+                style = AdoptyTextStyles.mapLabel,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .padding(top = Spacing.xs)
+                    .clip(Shapes.tag)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
+                    .border(Sizes.hairline, WarmBorder.copy(alpha = 0.4f), Shapes.tag)
+                    .padding(horizontal = Spacing.m + Sizes.hairline, vertical = Spacing.xxs + Sizes.hairline),
+            )
+        }
+    }
+}
+
+// --- Mascotas similares (71:170) ---
+
+@Composable
+private fun SimilarPets(pets: List<Pet>, onOpenPet: (Long) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.padding(bottom = Spacing.xxl), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screen),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.similar_title), style = AdoptyTextStyles.cardTitle, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.similar_see_all), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = Spacing.screen),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        ) {
+            items(pets, key = { it.id }) { pet -> SimilarPetCard(pet, onClick = { onOpenPet(pet.id) }) }
+        }
+    }
+}
+
+/** PET_CA07: al pulsar una mascota similar se abre su perfil. */
+@Composable
+private fun SimilarPetCard(pet: Pet, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .width(Sizes.similarCardWidth)
+            .clip(Shapes.panel)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(Sizes.hairline, WarmBorder.copy(alpha = 0.4f), Shapes.panel)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(Spacing.l - Sizes.hairline),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Box(
+            Modifier.fillMaxWidth().height(Sizes.similarPhotoHeight).clip(Shapes.item).background(Mist),
+            contentAlignment = Alignment.Center,
+        ) {
+            val photo = pet.photoUrls.firstOrNull()
+            if (photo != null) {
+                AsyncImage(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Icon(painterResource(R.drawable.ic_brand_paw), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
+                stringResource(R.string.similar_badge),
+                style = AdoptyTextStyles.miniBadge,
+                color = AdoptyTheme.colors.onAdoptionContainer,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Spacing.s)
+                    .background(AdoptyTheme.colors.adoptionContainer, Shapes.pill)
+                    .padding(horizontal = Spacing.s, vertical = Spacing.xxs),
+            )
+        }
+        Column {
+            Text(pet.name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Text(
+                ageAndBreed(pet),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ageAndBreed(pet: Pet): String {
+    val age = if (pet.ageYears < 1) stringResource(R.string.pet_age_under_one_year)
+    else pluralStringResource(R.plurals.pet_age_years, pet.ageYears, pet.ageYears)
+    return age + stringResource(R.string.pet_separator) + pet.breed
+}
+
+// --- Barra inferior fija (71:230) ---
+
+@Composable
+private fun ProfileActions(
+    canRequestAdoption: Boolean,
+    gender: Gender,
+    onContact: () -> Unit,
+    onRequestAdoption: () -> Unit,
+) {
+    val divider = WarmBorder.copy(alpha = 0.4f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Shapes.bottomSheet)
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.95f))
+            .drawBehind { drawLine(divider, Offset.Zero, Offset(size.width, 0f), Sizes.hairline.toPx()) }
+            .navigationBarsPadding()
+            .padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xl + Sizes.hairline, bottom = Spacing.xl),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(
+            onClick = onContact,
+            modifier = Modifier.weight(1f).height(Sizes.bottomActionHeight),
+            shape = Shapes.pill,
+            border = BorderStroke(Spacing.xxs, WarmBorder),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+            contentPadding = PaddingValues(horizontal = Spacing.m),
+        ) {
+            Icon(painterResource(R.drawable.ic_contact_chat), null, tint = MaterialTheme.colorScheme.primary)
+            Text(
+                stringResource(R.string.pet_contact),
+                style = AdoptyTextStyles.itemTitle,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = Spacing.s),
+            )
+        }
+        // PET_CA06: si la mascota ya fue adoptada, el botón se deshabilita y lo dice.
+        PrimaryGradientButton(
+            text = stringResource(
+                if (canRequestAdoption) R.string.pet_request_adoption
+                else gendered(gender, R.string.pet_already_adopted_female, R.string.pet_already_adopted_male),
+            ),
+            onClick = onRequestAdoption,
+            enabled = canRequestAdoption,
+            icon = R.drawable.ic_adoption_heart,
+            modifier = Modifier.weight(1.6f).height(Sizes.bottomActionHeight),
+        )
     }
 }
 
@@ -594,18 +897,19 @@ private fun energyRes(level: ActivityLevel) = when (level) {
 @Composable
 private fun PetProfilePreview(state: PetProfileUiState) {
     AdoptyTheme {
-        PetProfileScreen(state = state, onBack = {}, onFavoriteClick = {}, onRetry = {}, onOpenAdoptionTest = {})
+        PetProfileScreen(state = state, onBack = {}, onFavoriteClick = {}, onRetry = {}, onOpenAdoptionTest = {}, onOpenPet = {})
     }
 }
 
 private val previewPet = FakeData.pets.first { it.id == FakeData.CANELA_ID }
 
-@Preview(showBackground = true, widthDp = 390, heightDp = 1400, name = "Éxito")
+@Preview(showBackground = true, widthDp = 390, heightDp = 2100, name = "Éxito")
 @Composable
 private fun PetProfileSuccessPreview() = PetProfilePreview(
     PetProfileUiState(
         pet = PetContent.Success(previewPet),
         compatibility = CompatibilityContent.Success(FakeData.compatibility.getValue(FakeData.CANELA_ID)),
+        similarPets = FakeData.pets.filter { it.id != FakeData.CANELA_ID },
     ),
 )
 

@@ -4,6 +4,7 @@ import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.domain.model.Compatibility
 import com.adopty.app.domain.model.Pet
+import com.adopty.app.domain.model.PetStatus
 import kotlinx.coroutines.delay
 
 /**
@@ -34,7 +35,7 @@ class FakePetRepository(
     }
 
     override suspend fun getSimilarPets(petId: Long): ApiResult<List<Pet>> = respond {
-        ApiResult.Success(pets.filter { it.id != petId })
+        ApiResult.Success(pets.filter { it.id != petId && it.status == PetStatus.AVAILABLE })
     }
 
     override suspend fun setFavorite(petId: Long, favorite: Boolean): ApiResult<Unit> = respond {

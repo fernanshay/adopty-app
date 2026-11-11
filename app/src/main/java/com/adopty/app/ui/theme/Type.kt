@@ -69,6 +69,14 @@ object AdoptyTextStyles {
     val petAttributes = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 17.5.sp)
     // Título de tarjetas del perfil ("96% compatible contigo") y puntaje del círculo
     val cardTitle = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp)
+    // Títulos de sección del perfil ("Conoce a Canela")
+    val sectionTitle = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 28.sp)
+    // Nombre del albergue y texto de botones grandes ("Contactar", "Solicitar adopción")
+    val itemTitle = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp)
+    // Etiqueta del marcador en el mini mapa
+    val mapLabel = TextStyle(fontFamily = Quicksand, fontWeight = FontWeight.Bold, fontSize = 10.sp, lineHeight = 15.sp)
+    // Insignia "Adopción" en las tarjetas de mascotas similares
+    val miniBadge = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Bold, fontSize = 9.sp, lineHeight = 13.5.sp)
     // Etiquetas al pie de la tarjeta ("Esterilizada", "Collar celeste")
     val tag = TextStyle(fontFamily = PlusJakartaSans, fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 16.sp)
 }

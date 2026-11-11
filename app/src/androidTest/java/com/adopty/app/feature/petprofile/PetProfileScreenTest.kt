@@ -1,6 +1,9 @@
 package com.adopty.app.feature.petprofile
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +30,7 @@ class PetProfileScreenTest {
 
     private var testOpened = 0
     private var favoriteClicks = 0
+    private var openedPet: Long? = null
 
     private fun show(state: PetProfileUiState) {
         composeRule.setContent {
@@ -37,6 +41,7 @@ class PetProfileScreenTest {
                     onFavoriteClick = { favoriteClicks++ },
                     onRetry = {},
                     onOpenAdoptionTest = { testOpened++ },
+                    onOpenPet = { openedPet = it },
                 )
             }
         }
@@ -74,8 +79,36 @@ class PetProfileScreenTest {
     }
 
     @Test
-    fun PET_CA06_mascotaAdoptadaMuestraElEstado() {
+    fun PET_CA05_solicitarAdopcionAbreElModalConElPetId() {
+        show(PetProfileUiState(pet = PetContent.Success(canela)))
+        composeRule.onNodeWithText(context.getString(R.string.pet_request_adoption)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.adoption_request_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.sheet_coming_soon, canela.id)).assertIsDisplayed()
+    }
+
+    @Test
+    fun PET_CA05_contactarAbreElModalDelAlbergueConElPetId() {
+        show(PetProfileUiState(pet = PetContent.Success(canela)))
+        composeRule.onNodeWithText(context.getString(R.string.pet_contact)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.contact_shelter_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.sheet_coming_soon, canela.id)).assertIsDisplayed()
+    }
+
+    @Test
+    fun PET_CA06_mascotaAdoptadaDeshabilitaLaSolicitudYLoDice() {
         show(PetProfileUiState(pet = PetContent.Success(canela.copy(status = PetStatus.ADOPTED))))
         composeRule.onNodeWithText(context.getString(R.string.pet_status_adopted_female)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.pet_already_adopted_female)).assertIsNotEnabled()
+        composeRule.onNodeWithText(context.getString(R.string.pet_request_adoption)).assertDoesNotExist()
+    }
+
+    @Test
+    fun PET_CA07_alPulsarUnaMascotaSimilarSeAbreSuPerfil() {
+        val buddy = FakeData.pets.first { it.id == FakeData.BUDDY_ID }
+        show(PetProfileUiState(pet = PetContent.Success(canela), similarPets = listOf(buddy)))
+        // performScrollTo solo desplaza la fila horizontal (no el scroll vertical del perfil), así que la
+        // tarjeta puede quedar fuera de pantalla: se dispara directamente su acción de clic.
+        composeRule.onNodeWithText(buddy.name).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(buddy.id, openedPet)
     }
 }

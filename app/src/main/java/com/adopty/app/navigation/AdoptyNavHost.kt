@@ -57,6 +57,7 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 PetProfileScreen(
                     onBack = { navController.popBackStack() },
                     onOpenAdoptionTest = { navController.navigate(AdoptionTestRoute) },
+                    onOpenPet = { petId -> navController.navigate(PetRoute(petId)) },
                 )
             }
             composable<AdoptionTestRoute> {

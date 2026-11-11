@@ -1,6 +1,10 @@
 package com.adopty.app.core.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -30,7 +34,7 @@ private const val DisabledAlpha = 0.5f
 
 /**
  * Botón principal con degradado terracota → coral (Figma: "Solicitar adopción", "Publicar Reporte").
- * Con [loading] muestra un indicador y no acepta clics (evita envíos dobles).
+ * Con [loading] muestra un indicador y no acepta clics (evita envíos dobles). [icon] es opcional.
  */
 @Composable
 fun PrimaryGradientButton(
@@ -39,6 +43,7 @@ fun PrimaryGradientButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    @DrawableRes icon: Int? = null,
 ) {
     val clickable = enabled && !loading
     Button(
@@ -65,7 +70,10 @@ fun PrimaryGradientButton(
                     strokeWidth = Spacing.xxs,
                 )
             } else {
-                Text(text = text, style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    if (icon != null) Icon(painterResource(icon), contentDescription = null)
+                    Text(text = text, style = MaterialTheme.typography.titleSmall)
+                }
             }
         }
     }

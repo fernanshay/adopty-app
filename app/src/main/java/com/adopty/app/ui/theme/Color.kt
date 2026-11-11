@@ -35,3 +35,5 @@ val Rust = Color(0xFF8D4D38)                // distrito en el perfil
 val Mist = Color(0xFFE3E3DE)                // fondo de la galería y borde de chips de rasgos
 val AdoptionBorder = Color(0xFFA7F3D0)      // borde del chip "En adopción" del perfil
 val Scrim = Color(0xFF000000)               // velos sobre fotos (se usa con alfa)
+val MapLand = Color(0xFFF7F3EC)              // fondo del mini mapa del albergue
+val MapWater = Color(0xFFE2F1F8)             // agua en el mini mapa

@@ -124,6 +124,22 @@
     <string name="compat_test_button">Hacer el test</string>
     <string name="compat_error">No pudimos calcular tu compatibilidad por ahora.</string>
 
+    <string name="pet_about">Conoce a %1$s</string>
+    <string name="shelter_view_profile">Ver perfil de rescate</string>
+    <string name="shelter_open_map">Ver en Google Maps</string>
+    <string name="similar_title">Mascotas similares</string>
+    <string name="similar_see_all">Ver todas</string>
+    <string name="similar_badge">Adopción</string>
+    <string name="pet_contact">Contactar</string>
+    <string name="pet_request_adoption">Solicitar adopción</string>
+    <string name="pet_already_adopted_female">Ya adoptada</string>
+    <string name="pet_already_adopted_male">Ya adoptado</string>
+
+    <!-- Modales provisionales (specs 07 y 08, sprint 4) -->
+    <string name="adoption_request_title">Solicitud de adopción</string>
+    <string name="contact_shelter_title">Contactar al albergue</string>
+    <string name="sheet_coming_soon">Formulario para la mascota %1$d · en construcción</string>
+
     <!-- Textos de ejemplo para @Preview -->
     <string name="preview_button">Solicitar adopción</string>
 </resources>
