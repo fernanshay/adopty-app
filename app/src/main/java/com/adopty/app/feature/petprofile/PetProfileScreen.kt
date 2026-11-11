@@ -1,5 +1,6 @@
 package com.adopty.app.feature.petprofile
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -704,14 +705,19 @@ private fun LocationLine(pet: Pet) {
 
 @Composable
 private fun TraitChip(trait: PetTrait, gender: Gender) {
-    val (icon, text) = when (trait) {
-        PetTrait.STERILIZED -> R.drawable.ic_pet_trait_sterilized to
-            gendered(gender, R.string.pet_trait_sterilized_female, R.string.pet_trait_sterilized_male)
-        PetTrait.VACCINATED -> R.drawable.ic_pet_trait_vaccinated to R.string.pet_trait_vaccinated
-        PetTrait.APARTMENT_FRIENDLY -> R.drawable.ic_pet_trait_apartment to
-            gendered(gender, R.string.pet_trait_apartment_female, R.string.pet_trait_apartment_male)
-        PetTrait.GOOD_WITH_CHILDREN -> R.drawable.ic_pet_trait_children to R.string.pet_trait_children
-        PetTrait.GOOD_WITH_PETS -> R.drawable.ic_compat_family to R.string.pet_trait_pets
+    @DrawableRes val icon = when (trait) {
+        PetTrait.STERILIZED -> R.drawable.ic_pet_trait_sterilized
+        PetTrait.VACCINATED -> R.drawable.ic_pet_trait_vaccinated
+        PetTrait.APARTMENT_FRIENDLY -> R.drawable.ic_pet_trait_apartment
+        PetTrait.GOOD_WITH_CHILDREN -> R.drawable.ic_pet_trait_children
+        PetTrait.GOOD_WITH_PETS -> R.drawable.ic_compat_family
+    }
+    @StringRes val text = when (trait) {
+        PetTrait.STERILIZED -> gendered(gender, R.string.pet_trait_sterilized_female, R.string.pet_trait_sterilized_male)
+        PetTrait.VACCINATED -> R.string.pet_trait_vaccinated
+        PetTrait.APARTMENT_FRIENDLY -> gendered(gender, R.string.pet_trait_apartment_female, R.string.pet_trait_apartment_male)
+        PetTrait.GOOD_WITH_CHILDREN -> R.string.pet_trait_children
+        PetTrait.GOOD_WITH_PETS -> R.string.pet_trait_pets
     }
     Row(
         modifier = Modifier

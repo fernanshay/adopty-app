@@ -30,7 +30,7 @@ Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 
 ### Cierre
 - [ ] Revisión visual contra Figma (nodes `70:2` y `71:2`).
-- [ ] `./gradlew testDebugUnitTest` y `assembleDebug` en verde.
+- [x] `./gradlew testDebugUnitTest` y `assembleDebug` en verde (también `lint` sin errores y 19 tests de UI en emulador).
 - [ ] Actualizar estado de specs 01 y 02 a "Hecha (falso)".
 
 ## Demo del sprint
