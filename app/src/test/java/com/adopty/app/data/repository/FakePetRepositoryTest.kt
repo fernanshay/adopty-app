@@ -3,6 +3,7 @@ package com.adopty.app.data.repository
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.domain.model.Pet
+import com.adopty.app.domain.model.PetStatus
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,6 +46,12 @@ class FakePetRepositoryTest {
         val similar = (repository.getSimilarPets(FakeData.CANELA_ID) as ApiResult.Success).data
         assertTrue(similar.isNotEmpty())
         assertTrue(similar.none { it.id == FakeData.CANELA_ID })
+    }
+
+    @Test
+    fun similaresSoloIncluyenMascotasDisponibles() = runTest {
+        val similar = (repository.getSimilarPets(FakeData.CANELA_ID) as ApiResult.Success).data
+        assertTrue(similar.all { it.status == PetStatus.AVAILABLE })
     }
 
     @Test

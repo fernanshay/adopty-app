@@ -18,7 +18,7 @@
 
     <!-- Pantallas en construcción (S0) -->
     <string name="placeholder_coming_soon">%1$s · en construcción</string>
-    <string name="placeholder_pet">Perfil de la mascota %1$d · en construcción</string>
+    <string name="placeholder_adoption_test">Test de adopción · en construcción</string>
 
     <!-- Estados genéricos -->
     <string name="state_loading">Cargando…</string>
@@ -82,6 +82,63 @@
         <item quantity="many">%d años</item>
         <item quantity="other">%d años</item>
     </plurals>
+
+    <!-- Perfil de mascota (spec 02). Los pares _female/_male concuerdan con el sexo de la mascota. -->
+    <string name="pet_back">Volver</string>
+    <string name="pet_favorite_add">Agregar a favoritos</string>
+    <string name="pet_favorite_remove">Quitar de favoritos</string>
+    <string name="pet_gender_female">Hembra</string>
+    <string name="pet_gender_male">Macho</string>
+    <string name="pet_status_available">En adopción</string>
+    <string name="pet_status_adopted_female">Adoptada</string>
+    <string name="pet_status_adopted_male">Adoptado</string>
+    <string name="pet_verified_female">Verificada por Albergue</string>
+    <string name="pet_verified_male">Verificado por Albergue</string>
+    <string name="pet_photo_previous">Foto anterior</string>
+    <string name="pet_photo_next">Siguiente foto</string>
+    <string name="pet_photo_page">Foto %1$d de %2$d</string>
+    <string name="pet_separator">" • "</string>
+    <string name="pet_size_small_female">Pequeña</string>
+    <string name="pet_size_small_male">Pequeño</string>
+    <string name="pet_size_medium_female">Mediana</string>
+    <string name="pet_size_medium_male">Mediano</string>
+    <string name="pet_size_large">Grande</string>
+    <string name="pet_size_with_weight">%1$s (%2$s kg)</string>
+    <string name="pet_weight">%1$s kg</string>
+    <string name="pet_energy_low">Energía baja</string>
+    <string name="pet_energy_medium">Energía moderada</string>
+    <string name="pet_energy_high">Energía alta</string>
+    <string name="pet_trait_sterilized_female">Esterilizada</string>
+    <string name="pet_trait_sterilized_male">Esterilizado</string>
+    <string name="pet_trait_vaccinated">Vacunas completas</string>
+    <string name="pet_trait_apartment_female">Apta para departamento</string>
+    <string name="pet_trait_apartment_male">Apto para departamento</string>
+    <string name="pet_trait_children">Sociable con niños</string>
+    <string name="pet_trait_pets">Sociable con otras mascotas</string>
+    <string name="compat_score">%1$d%%</string>
+    <string name="compat_summary">%1$s (%2$d/%3$d pts)</string>
+    <string name="compat_points">%1$d/%2$d pts</string>
+    <string name="compat_disclaimer">La compatibilidad es una sugerencia basada en IA y no reemplaza la evaluación del rescatista responsable.</string>
+    <string name="compat_test_title">Descubre tu compatibilidad</string>
+    <string name="compat_test_body">Haz el test de adopción para saber qué tan compatible eres con %1$s.</string>
+    <string name="compat_test_button">Hacer el test</string>
+    <string name="compat_error">No pudimos calcular tu compatibilidad por ahora.</string>
+
+    <string name="pet_about">Conoce a %1$s</string>
+    <string name="shelter_view_profile">Ver perfil de rescate</string>
+    <string name="shelter_open_map">Ver en Google Maps</string>
+    <string name="similar_title">Mascotas similares</string>
+    <string name="similar_see_all">Ver todas</string>
+    <string name="similar_badge">Adopción</string>
+    <string name="pet_contact">Contactar</string>
+    <string name="pet_request_adoption">Solicitar adopción</string>
+    <string name="pet_already_adopted_female">Ya adoptada</string>
+    <string name="pet_already_adopted_male">Ya adoptado</string>
+
+    <!-- Modales provisionales (specs 07 y 08, sprint 4) -->
+    <string name="adoption_request_title">Solicitud de adopción</string>
+    <string name="contact_shelter_title">Contactar al albergue</string>
+    <string name="sheet_coming_soon">Formulario para la mascota %1$d · en construcción</string>
 
     <!-- Textos de ejemplo para @Preview -->
     <string name="preview_button">Solicitar adopción</string>

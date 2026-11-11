@@ -12,6 +12,7 @@ object Spacing {
     val l = 12.dp
     val cardPadding = 14.dp
     val xl = 16.dp
+    val screen = 20.dp
     val xxl = 24.dp
 }
 
@@ -19,6 +20,15 @@ object Spacing {
 object Sizes {
     val iconButton = 36.dp
     val optionsButton = 32.dp
+    val headerButton = 40.dp
+    val scoreCircle = 48.dp
+    val pageDot = 8.dp
+    val pageDotActive = 24.dp
+    val miniMapHeight = 112.dp
+    val mapPin = 32.dp
+    val similarCardWidth = 144.dp
+    val similarPhotoHeight = 112.dp
+    val bottomActionHeight = 48.dp
     val avatar = 44.dp
     val reportButton = 56.dp
     val searchHeight = 34.dp
@@ -34,5 +44,10 @@ object Sizes {
 object Shapes {
     val card = RoundedCornerShape(24.dp)
     val tag = RoundedCornerShape(6.dp)
+    val small = RoundedCornerShape(8.dp)
+    val bottomSheet = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val item = RoundedCornerShape(12.dp)
+    val panel = RoundedCornerShape(16.dp)
+    val gallery = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
     val pill = RoundedCornerShape(percent = 50)
 }
