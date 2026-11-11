@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador — ajustada el 10 nov, **pendiente de aprobación** |
+| Estado | Aprobada (10 nov 2026) |
 | Sprint | S1 (falso) · S2 (API) |
 | Figma | node-id `71:2` |
 | Endpoints | P1, P2, P3, P4, S1 |

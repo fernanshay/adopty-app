@@ -6,13 +6,13 @@ El Feed (spec 01) y el Perfil de mascota (spec 02) se ven como en Figma, funcion
 Ramas: `feature/s1-feed`, `feature/s1-pet-profile`. Cada tarea ≤ medio día.
 
 ## Antes de empezar
-- [ ] Aprobar specs 01 y 02 (ajustes del 10 nov) y decidir el tipo de reporte (`LOST/FOUND` del backend vs. "Avistado" del Figma).
+- [x] Aprobar specs 01 y 02 (ajustes del 10 nov) y decidir el tipo de reporte (`LOST/FOUND` del backend vs. "Avistado" del Figma). → Se usa `LOST/FOUND`.
 
 ## Historias y tareas
 
 ### H1 — Modelos y datos falsos
-- [ ] Modelos de dominio: `FeedPost`, `Pet`, `Shelter`, `Compatibility`, `CompatibilityItem` + enums alineados al backend real (`Specie`, `Gender`, `PetStatus`, `ActivityLevel`, `HousingType`, `ReportType`).
-- [ ] Interfaces `FeedRepository` y `PetRepository`; `FakeFeedRepository` y `FakePetRepository` (Canela, Pelusa, Buddy, Rocky) con retardo simulado y error forzable. Binding de Hilt a Fake.
+- [x] Modelos de dominio: `FeedPost`, `Pet`, `Shelter`, `Compatibility`, `CompatibilityItem` + enums alineados al backend real (`Specie`, `Gender`, `PetStatus`, `ActivityLevel`, `HousingType`, `ReportType`).
+- [x] Interfaces `FeedRepository` y `PetRepository`; `FakeFeedRepository` y `FakePetRepository` (Canela, Pelusa, Buddy, Rocky) con retardo simulado y error forzable. Binding de Hilt a Fake.
 
 ### H2 — Feed (TDD)
 - [ ] 🔴 `FeedViewModelTest` FEED_CA01–CA04 → 🟢 `FeedUiState` + `FeedViewModel` (carga inicial, reintentar).

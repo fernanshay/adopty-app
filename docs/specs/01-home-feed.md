@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador — ajustada el 10 nov, **pendiente de aprobación** |
+| Estado | Aprobada (10 nov 2026) |
 | Sprint | S1 (con datos falsos) · S2 (con API) |
 | Figma | node-id `70:2` |
 | Endpoints | F1, F2, P4 (`api-contract.md`) |
@@ -32,7 +32,7 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 - **Error:** mensaje + botón "Reintentar".
 
 ## Datos necesarios
-`FeedPost(id, type, author, pet, district, createdAt, description, tags, hashtags, compatibilityScore?, aiBadge?, lastSeenText?, reportStatus?, likeCount, commentCount, likedByMe, savedByMe)`
+`FeedPost(id, type, author, pet, district, createdAt, description, tags, hashtags, compatibilityScore?, aiBadge?, lastSeenText?, reportType?, likeCount, commentCount, likedByMe, savedByMe)`. Para `ADOPTION`, `id` es el id de la publicación; para `REPORT`, el del reporte (tablas distintas en el backend: la clave única en la lista es `tipo + id`).
 
 ## Criterios de aceptación
 - **FEED_CA01** — Dado que el repositorio devuelve publicaciones, cuando se abre la pantalla, entonces se muestra la lista en el orden recibido.
@@ -63,8 +63,8 @@ Pantalla de comentarios completa (solo contador en S1), notificaciones, filtros 
 - ~~¿Likes y comentarios?~~ No existen en el backend. Se mantienen con Fake; FEED_CA06 se prueba contra el Fake.
 - Paginación (FEED_CA07): el backend devuelve listas sin paginar. El Fake sí pagina para dejar lista la UI; en S2 el remoto entrega una sola página hasta que Stefany agregue paginación.
 
-## Decisión pendiente
-- **Tipo de reporte:** el Figma muestra "Reporte: Avistado" (Pelusa), pero el backend solo tiene `ReportType {LOST, FOUND}`. Propuesta: usar el enum del backend; Pelusa en el Fake pasa a `FOUND` con la etiqueta "Reporte: Encontrado", y se pregunta a Stefany si agregará `SIGHTED`.
+## Decisiones
+- **Tipo de reporte (10 nov 2026):** se usa el enum del backend `ReportType {LOST, FOUND}`. El "Reporte: Avistado" del Figma se muestra como "Reporte: Encontrado" (Pelusa en el Fake es `FOUND`) y "Reporte: Perdido" para `LOST`. Si Stefany agrega `SIGHTED` (pregunta 8), se suma al enum.
 
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - El 4.º chip es "Rescatados" (cortado por el scroll horizontal).
