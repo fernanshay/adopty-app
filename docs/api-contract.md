@@ -36,6 +36,7 @@
 | P5 | `GET /api/users/me/favorites` | Pestaña Favoritos | 05 | PENDIENTE |
 | M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE |
 | S1 | `GET /api/shelters/{id}` | Datos del albergue | 02, 08 | PENDIENTE |
+| PC1 | `POST /api/publications/creation` (multipart: `data` JSON + `photos[]`) | Crear mascota + fotos + publicación en una llamada (rol `SHELTER`) | 09 | CONFIRMADO (existe en backend; no estaba en el borrador) |
 | R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE |
 | R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE |
 | R3 | `GET /api/users/me/reports` | Pestaña Mis reportes | 05 | PENDIENTE |
@@ -201,6 +202,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | R1 | Análisis IA de la foto | No existe (`GeminiService` vacío) | PENDIENTE | Fake; la app permite llenar a mano (REP_CA03). |
 | R2 | `POST /api/reports` multipart con lat/lng y rasgos | `POST /api/reports` **JSON** `{title, description, location (texto ≤200), type LOST\|FOUND}` → luego `POST /api/reports/{id}/photos` (multipart, campo `file`). Solo rol `USER`/`ADMIN` | DIFERENTE | Usar el del backend (2 llamadas). Pedir lat/lng, especie, tamaño, colores, condición, urgencia. |
 | R3 | `GET /api/users/me/reports` | No existe | PENDIENTE | Fake. |
+| PC1 | (no estaba en el borrador) | `POST /api/publications/creation` multipart: parte `data` = `{title (≤150), detail (≤500), pet: PetRequestDTO}` y parte `photos` (1..n archivos, obligatoria). Solo rol `SHELTER`. Crea la mascota, **sube cada foto a Cloudinary en serie dentro de la misma petición** y crea la publicación; si algo falla borra las fotos subidas. → 201 `PublicationResponseDTO`. Visto en la copia local (commit `53f39f5`, código del 3 nov) | CONFIRMADO | Medido: **2,46 s** por creación. El frontend comprime cada foto antes de enviarla (spec 09). Ver pregunta 9. |
 | T1, T2 | Test de adopción | No existe (el estilo de vida va en el registro y en `PUT /api/users/me`) | PENDIENTE | Fake / usar datos de U1. |
 | AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN`. Desde `eb0e697`: 409 si el usuario ya pidió esa mascota en la publicación vigente; 404 si la mascota no tiene publicación activa | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. |
 | AD2 | `GET /api/users/me/adoption-requests` | `GET /api/adoption-requests/mine` | DIFERENTE | Usar el del backend. |
@@ -235,3 +237,4 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 6. ¿Albergue como entidad ligada a la mascota, compatibilidad, favoritos y mensajería? ¿Orden y fechas?
 7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.)
 8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
+9. Creación de publicación (PC1, 2,46 s): el frontend enviará fotos JPEG de máx. 1080 px y ~500 KB (spec 09). En el backend, ¿se pueden subir las fotos a Cloudinary en paralelo, agregar una transformación entrante (`width: 1080, crop: limit, quality: auto`) y bajar `max-file-size` a ~2 MB?

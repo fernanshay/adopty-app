@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | **S0** | 9–15 nov | Migrar plantilla a Compose; proyecto base listo: dependencias, tema visual, navegación con barra inferior, tests configurados, contrato de API validado con Stefany | — | Revisar endpoints existentes |
 | **S1** | 16–22 nov | Feed y Perfil de mascota **con datos falsos**, completos y testeados | 01, 02 | No |
-| **S2** | 23–29 nov | Login/registro y conexión real: Feed (publicaciones + mascotas + reportes) y Perfil consumiendo la API | 00, 01, 02 | A1, A2, U1, F1, P1 (lo demás sigue en Fake) |
+| **S2** | 23–29 nov | Login/registro y conexión real: Feed (publicaciones + mascotas + reportes) y Perfil consumiendo la API. **Nuevo (17 nov):** compresor de fotos compartido (`core/image`) para bajar los 2,46 s de PC1 | 00, 01, 02, 09 | A1, A2, U1, F1, P1, PC1 (lo demás sigue en Fake) |
 | **S3** | 30 nov–6 dic | Reportar (asistente + formulario con IA) y Mapa | 06, 03 | R1, R2, M1 |
 | **S4** | 7–13 dic | Solicitud de adopción, contacto con albergue y mensajería | 07, 08, 04 | AD1, C1–C4 |
 | **S5** | 14–20 dic | Perfil de usuario y test de adopción; pulido, pruebas en celular real y APK final | 05 | U1, U2, T1, T2 |
