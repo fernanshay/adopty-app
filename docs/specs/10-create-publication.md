@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador (pendiente de aprobación) |
+| Estado | Aprobada (17 nov 2026) |
 | Sprint | S3 (propuesto: necesita el login y el `NetworkModule` de S2) |
-| Figma | Sin pantalla propia. Entrada: botón central de la barra inferior ("Crear nuevo reporte o publicar mascota", nodo `70:3`). Estilo del formulario: 6B "Crear Reporte" (`71:1459`) |
+| Figma | Sin pantalla propia: **se aprueba con las previews de Compose** (decisión del 17 nov). Entrada: botón central de la barra inferior ("Crear nuevo reporte o publicar mascota", nodo `70:3`). Estilo del formulario: 6B "Crear Reporte" (`71:1459`) |
 | Endpoints | PC1 `POST /api/publications/creation` (ver `api-contract.md`) |
 
 ## Objetivo
@@ -119,15 +119,14 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 - Análisis de la foto con IA (como R1 en Reportar).
 - Recortar o editar las fotos dentro de la app.
 
-## Preguntas abiertas
-1. **Rol en la sesión:** ¿leer el claim `role` del JWT (propuesto, no requiere cambios en el backend) o
-   esperar a que `GET /api/users/me` lo devuelva (pregunta 3 a Stefany)?
-2. **Límite de fotos:** se propone 5 (5 × ~500 KB ≈ 2,5 MB, debajo del límite de 11 MB por petición).
-   ¿Stefany quiere un máximo en el backend?
-3. **Borrador (PUB_CA10):** con un token de 15 min y sin refresh, un formulario largo puede vencer el token.
-   Se propone guardar el borrador en DataStore (texto + `Uri` de las fotos con permiso persistente).
-   Alternativa más simple: pedir a Stefany un token más largo (pregunta 2) y no guardar borrador.
-4. **Feed:** `POST /api/publications/creation` responde sin id de publicación. Tras publicar, ¿basta con
-   recargar el Feed, o se agrega la publicación localmente arriba de la lista?
-5. **Diseño:** no hay pantalla en Figma. ¿Se diseña primero en Figma con el estilo de 6B, o se aprueba
-   con las previews de Compose?
+## Decisiones (17 nov 2026)
+1. **Rol en la sesión:** se lee del claim `role` del JWT al iniciar sesión; no se espera a `GET /api/users/me`.
+2. **Límite de fotos:** máximo 5 en la app (≈2,5 MB comprimidas). Se avisa a Stefany por si quiere el mismo
+   límite en el backend.
+3. **Borrador (PUB_CA10):** se guarda en DataStore (textos + `Uri` de las fotos con permiso persistente
+   `takePersistableUriPermission`). Sigue en pie pedir a Stefany un token más largo (pregunta 2).
+4. **Feed tras publicar:** se recarga el Feed (opción más simple; la respuesta no trae id de publicación).
+   Si luego se quiere agregar la tarjeta localmente, se cambia en esta spec.
+5. **Diseño:** no se diseña en Figma. La pantalla se aprueba con previews de Compose de todos los estados:
+   vacío, completo, con errores de validación, "Preparando fotos…", "Publicando…" y error de envío,
+   además de la hoja de opciones del botón central. Deben seguir el estilo de 6B y usar solo `ui/theme`.
