@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador (pendiente de aprobación) |
+| Estado | Hecha (aprobada el 17 nov 2026; falta solo la medición manual IMG_CA10) |
 | Sprint | S2 (componente compartido; lo usan la creación de publicación y Reportar, spec 06) |
 | Figma | — (sin pantalla propia; solo el texto de progreso "Preparando fotos…") |
 | Endpoints | PC1 y R2 (ver `api-contract.md`) |
@@ -90,15 +90,28 @@ core/image/
   al catálogo y a `docs/arquitectura.md` (tabla de librerías).
 - Las clases puras (`ImageResizeCalculator`, `JpegQualityStrategy`) se prueban en JVM sin Robolectric.
 
+## Implementación (17 nov 2026)
+| Pieza | Archivo | Tests |
+|---|---|---|
+| Lógica de tamaños | `core/image/ImageResizeCalculator.kt` | `ImageResizeCalculatorTest` (7) |
+| Calidad JPEG | `core/image/JpegQualityStrategy.kt` | `JpegQualityStrategyTest` (4) |
+| Compresor Android | `core/image/AndroidImageCompressor.kt` (+ `ImageModule` de Hilt) | `AndroidImageCompressorTest` (6, emulador API 37) |
+| PC1 | `data/remote/PublicationApi.kt`, `data/repository/RemotePublicationRepository.kt`, `data/mapper/PublicationMapper.kt` | `RemotePublicationRepositoryTest` (3), `PublicationMapperTest` (2) |
+
+- Nuevo error `ApiError.InvalidImage` → texto `photo_error_unreadable`.
+- `RemotePublicationRepository` aún **no está enlazado en Hilt**: falta el `NetworkModule` (Retrofit +
+  token) que llega con el login de S2.
+- IMG_CA10 (medición en celular) queda pendiente hasta que exista la pantalla de creación (spec 10).
+
 ## Fuera de alcance
 - Cambios en el backend. Se le sugieren a Stefany aparte (ver "Preguntas abiertas").
-- Pantalla de creación de publicación (rol `SHELTER`): `docs/vision.md` la deja fuera de la app móvil
-  "salvo que el equipo decida lo contrario". Si se decide incluirla, necesita su propia spec (10).
+- Pantalla de creación de publicación (rol `SHELTER`): se decidió incluirla en la app (17 nov 2026),
+  pero va en su propia spec (10). Esta spec solo entrega el compresor y el repositorio de PC1.
 - Compresión de video.
 
 ## Preguntas abiertas
-1. ¿La app móvil va a crear publicaciones (rol `SHELTER`)? Si no, esta spec se aplica primero a Reportar
-   (REP_CA07, `/api/reports/{id}/photos`) y queda lista para cuando exista la pantalla del albergue.
+1. ~~¿La app móvil va a crear publicaciones (rol `SHELTER`)?~~ **Sí** (decisión del 17 nov 2026). La pantalla
+   de creación necesita su propia spec (10). El compresor también se usará en Reportar (REP_CA07).
 2. ¿1080 px es suficiente para el carrusel del perfil de mascota? (El ancho de un celular típico es
    1080 px; si se quiere zoom, subir a 1440 px y ~700 KB.)
 3. Para Stefany (backend), mejoras complementarias que también bajan el tiempo:

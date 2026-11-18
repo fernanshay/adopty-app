@@ -19,7 +19,7 @@ Una red social móvil enfocada en adopción responsable:
 |---|---|
 | Adoptante | Explora mascotas, guarda favoritas, hace el test de adopción, solicita adopciones, chatea con albergues. |
 | Rescatista / ciudadano | Reporta animales encontrados o perdidos. |
-| Albergue (verificado) | Publica mascotas, responde mensajes, evalúa solicitudes. *(Su panel de gestión queda fuera del alcance de la app móvil salvo que el equipo decida lo contrario.)* |
+| Albergue (verificado) | Publica mascotas desde la app (decisión del 17 nov 2026: mascota + fotos + publicación, spec 09/10), responde mensajes, evalúa solicitudes. *(El resto de su panel de gestión queda fuera del alcance de la app móvil.)* |
 
 ## Alcance del MVP (frontend)
 Pantallas del prototipo de Figma:
