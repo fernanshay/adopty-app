@@ -1,0 +1,22 @@
+package com.adopty.app.data.remote.dto
+
+import kotlinx.serialization.Serializable
+
+/** ReportResponseDTO del backend (`GET /api/reports`, `GET /api/reports/type?type=`). */
+@Serializable
+data class ReportResponseDto(
+    val idReport: Long,
+    val title: String = "",
+    val description: String? = null,
+    val location: String? = null,
+    val type: String? = null,
+    val reportDate: String? = null,
+    val photos: List<ReportPhotoDto> = emptyList(),
+)
+
+/** ReportPhotoResponseDTO del backend. */
+@Serializable
+data class ReportPhotoDto(
+    val idReportPhoto: Long,
+    val imageUrl: String,
+)

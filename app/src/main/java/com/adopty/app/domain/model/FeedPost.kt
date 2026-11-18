@@ -18,7 +18,8 @@ data class PostAuthor(
 data class PostPet(
     val id: Long?,
     val name: String,
-    val specie: Specie,
+    /** Nulo en reportes del backend real (el reporte no indica especie). */
+    val specie: Specie?,
     val breed: String,
     val ageYears: Int?,
     val photoUrls: List<String>,
@@ -32,9 +33,11 @@ data class PostPet(
 data class FeedPost(
     val id: Long,
     val type: PostType,
-    val author: PostAuthor,
+    /** Nulo con el backend real: la publicación no trae autor (ver api-contract.md → F1). */
+    val author: PostAuthor?,
     val pet: PostPet,
-    val district: String,
+    /** Nulo con el backend real: ni la mascota ni la publicación tienen distrito. */
+    val district: String?,
     val createdAt: LocalDateTime,
     val description: String,
     val tags: List<String>,
