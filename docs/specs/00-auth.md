@@ -2,37 +2,94 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador — **sin diseño en Figma** |
+| Estado | Borrador v2 (17 nov 2026), alineada al backend real; **pendiente de aprobación** |
 | Sprint | S2 |
-| Figma | No existe. Diseñar con el mismo estilo (tarjetas blancas, botón degradado naranja). |
-| Endpoints | A1, A2, U1 |
+| Figma | No existe. Se aprueba con previews de Compose (mismo criterio que la spec 10), con el estilo del prototipo: tarjetas blancas, botón degradado naranja (`PrimaryGradientButton`), solo colores de `ui/theme`. |
+| Endpoints | A1 `POST /api/users`, A2 `POST /api/auth/login`, U1 `GET /api/users/me` |
 
 ## Objetivo
-Permitir crear una cuenta e iniciar sesión para obtener el token que exigen los demás endpoints.
+Permitir crear una cuenta e iniciar sesión para obtener el token que exigen los endpoints protegidos
+(solicitar adopción, publicar, reportar, perfil).
 
-## Elementos
-- **Login:** logo, correo, contraseña (con mostrar/ocultar), botón "Ingresar", enlace "Crear cuenta".
-- **Registro:** nombre completo, correo, teléfono, distrito, contraseña, confirmar contraseña, botón "Crear cuenta".
-- Splash inicial que decide: si hay token guardado → Feed; si no → Login.
+## Historia de usuario
+Como **persona que quiere adoptar o ayudar** quiero **crear mi cuenta e iniciar sesión** para **solicitar
+adopciones, reportar animales y, si soy albergue, publicar mascotas**.
+
+## Backend real (revisión del 17 nov 2026, copia local `53f39f5`)
+- **A2 Login** `POST /api/auth/login` `{email, password}` → 200 `{tokenType, accessToken, expiresIn}`.
+  El JWT dura **15 min** (`PT15M`), no hay refresh y trae el rol en el claim **`role`** (`USER`, `SHELTER`, `ADMIN`).
+- **A1 Registro** `POST /api/users` (público) → 201, **sin token** y siempre con rol `USER`:
+  `firstName` (≤100), `lastName` (≤100), `email` (válido, ≤150), `phone` (opcional, `^[+]?\d{7,20}$`),
+  `password` (8–32), `hoursAwayPerDay` (0–24), `hasChildren`, `hasOtherPets`, `housingType`, `activityLevel`.
+  No pide distrito.
+- **U1** `GET /api/users/me` → datos del perfil (sin id, rol ni distrito).
+- El Feed y el perfil de mascota son públicos; no necesitan token.
+
+## Elementos de la pantalla
+- **Splash:** logo sobre fondo del tema. Decide a dónde ir (AUTH_CA08).
+- **Login:** logo y lema; correo; contraseña con mostrar/ocultar; botón "Ingresar"; enlace "¿No tienes
+  cuenta? Crear cuenta".
+- **Registro, paso 1 de 2 "Tu cuenta":** nombre, apellido, correo, teléfono (opcional), contraseña,
+  confirmar contraseña; botón "Continuar". Indicador "Paso 1 de 2".
+- **Registro, paso 2 de 2 "Tu estilo de vida"** (sirve para la compatibilidad): horas fuera de casa al día
+  (selector 0–24), "¿Hay niños en casa?" (Sí/No), "¿Tienes otras mascotas?" (Sí/No), tipo de vivienda
+  (6 valores de `HousingType`), nivel de actividad (Bajo/Medio/Alto); botón "Crear cuenta".
+  "Atrás" vuelve al paso 1 sin perder datos.
+- **Cerrar sesión:** opción en Perfil (spec 05).
+
+## Estados de UI
+- Cargando: botón con indicador y formulario bloqueado.
+- Éxito: navegación al Feed, borrando Login/Registro de la pila (no se vuelve con atrás).
+- Error: mensaje bajo el botón o bajo cada campo; los datos escritos se conservan.
+- Vacío: no aplica.
+
+## Datos necesarios
+- `Session(token, role, expiresAt)` guardada en DataStore (`core/session`).
+- `NewAccount` (paso 1 + paso 2) → `UserRequestDto`.
+- `Role { USER, SHELTER, ADMIN }` leído del claim `role` del JWT (sin validar la firma: solo se usa para
+  mostrar u ocultar opciones; el backend vuelve a validar en cada petición).
 
 ## Criterios de aceptación
-- **AUTH_CA01** — El botón "Ingresar" está deshabilitado si el correo no es válido o la contraseña está vacía.
-- **AUTH_CA02** — Con credenciales correctas, se guarda el token en DataStore y se navega al Feed sin poder volver atrás al Login.
-- **AUTH_CA03** — Con 401, se muestra "Correo o contraseña incorrectos".
-- **AUTH_CA04** — En registro, las contraseñas deben coincidir y tener mínimo 8 caracteres.
-- **AUTH_CA05** — Todas las peticiones posteriores llevan `Authorization: Bearer <token>` (interceptor).
-- **AUTH_CA06** — Si cualquier endpoint devuelve 401, se borra el token y se vuelve al Login.
-- **AUTH_CA07** — "Cerrar sesión" (en Perfil) borra el token y vuelve al Login.
+- **AUTH_CA01** — "Ingresar" está deshabilitado si el correo no es válido o la contraseña está vacía.
+- **AUTH_CA02** — Con credenciales correctas se guarda la sesión (token, rol y vencimiento =
+  ahora + `expiresIn`) y se navega al Feed sin poder volver al Login.
+- **AUTH_CA03** — Con 401 se muestra "Correo o contraseña incorrectos"; con error de red, el mensaje
+  general de conexión.
+- **AUTH_CA04** — En el paso 1 del registro: nombre y apellido obligatorios (≤100), correo válido (≤150),
+  teléfono vacío o con 7 a 20 dígitos (con `+` opcional), contraseña de 8 a 32 caracteres y ambas contraseñas
+  iguales. "Continuar" se habilita solo si todo es válido.
+- **AUTH_CA05** — Todas las peticiones con sesión llevan `Authorization: Bearer <token>` (interceptor);
+  sin sesión no se agrega la cabecera.
+- **AUTH_CA06** — Si un endpoint protegido responde 401, se borra la sesión y se vuelve al Login con el
+  mensaje "Tu sesión expiró. Vuelve a ingresar." (Publicar guarda su borrador antes, PUB_CA10.)
+- **AUTH_CA07** — "Cerrar sesión" borra la sesión y vuelve al Login.
+- **AUTH_CA08** — Al abrir la app: con sesión guardada y no vencida → Feed; si no hay sesión o ya venció →
+  se borra y va al Login.
+- **AUTH_CA09** — En el paso 2 todos los campos son obligatorios. Al tocar "Crear cuenta" se llama a A1;
+  con 201 se inicia sesión automáticamente con el mismo correo y contraseña (A2) y se va al Feed.
+- **AUTH_CA10** — Si A1 responde 400 con `validations`, cada mensaje se muestra en su campo y, si el campo es
+  del paso 1, se vuelve a ese paso; si el correo ya existe (409 o 400 de correo), se muestra bajo "Correo".
+- **AUTH_CA11** — El rol se obtiene del claim `role` del token; si falta o no se reconoce se toma `USER`.
 
 ## Tests previstos
-`LoginViewModelTest`, `RegisterViewModelTest`, `EmailValidatorTest`, `AuthInterceptorTest` (MockWebServer).
+| ID | Test | Capa |
+|---|---|---|
+| AUTH_CA01, CA04 | `CredentialsValidatorTest` (correo, contraseña, teléfono, nombres) | Unitario |
+| AUTH_CA11 | `JwtRoleParserTest` | Unitario |
+| AUTH_CA02, CA08 | `SessionRepositoryTest` (DataStore en archivo temporal, reloj inyectado) | Datos |
+| AUTH_CA05, CA06 | `AuthInterceptorTest` (MockWebServer) | Datos |
+| — | `RemoteAuthRepositoryTest` (MockWebServer: login y registro) | Datos |
+| AUTH_CA01–CA03 | `LoginViewModelTest` | ViewModel |
+| AUTH_CA04, CA09, CA10 | `RegisterViewModelTest` | ViewModel |
+| AUTH_CA08 | `SplashViewModelTest` | ViewModel |
+| AUTH_CA06, CA07 | `SessionEventsTest` (cierre de sesión → navegación al Login) | ViewModel |
+
+## Fuera de alcance
+- Recuperar contraseña, iniciar sesión con Google y verificar el correo.
+- Refresh token (no existe en el backend; ver pregunta 2 a Stefany).
+- Registrarse como albergue: el backend siempre crea `USER`; un `ADMIN` cambia el rol.
 
 ## Preguntas abiertas
-- ¿El backend usa JWT con Spring Security? ¿Cuánto dura el token? ¿Hay refresh token?
-- ¿Roles: ADOPTER, RESCUER, SHELTER?
-
-## Notas de la revisión del backend (9 nov 2026)
-- No hay diseño. Se propondrá en S2 con el estilo del prototipo y se mostrará antes de programar.
-- Backend real: el registro es `POST /api/users` y además pide `hoursAwayPerDay`, `hasChildren`, `hasOtherPets`, `housingType`, `activityLevel` (propuesta: registro en 2 pasos: cuenta + estilo de vida). No pide distrito. El login devuelve `{tokenType, accessToken, expiresIn}`; el token dura 15 min y no hay refresh.
-- Roles reales: `ADMIN`, `SHELTER`, `USER` (no `ADOPTER`/`RESCUER`).
-- AUTH_CA04 coincide con el backend (mínimo 8 caracteres).
+1. ¿La app obliga a iniciar sesión al abrirla (propuesto, como la v1 de esta spec) o deja ver el Feed sin
+   cuenta y pide login solo al solicitar adopción, reportar o publicar?
+2. ¿Distrito en el registro? El backend no lo tiene (pregunta 3 a Stefany); queda fuera por ahora.
