@@ -24,6 +24,8 @@
     <string name="state_loading">Cargando…</string>
     <string name="state_error_title">Algo salió mal</string>
     <string name="state_error_default">No pudimos cargar la información. Revisa tu conexión.</string>
+    <string name="photo_preparing">Preparando fotos…</string>
+    <string name="photo_error_unreadable">No se pudo leer una de las fotos. Elige otra.</string>
     <string name="state_retry">Reintentar</string>
     <string name="state_empty_default">Aún no hay nada por aquí</string>
 

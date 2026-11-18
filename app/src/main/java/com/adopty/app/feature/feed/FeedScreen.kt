@@ -181,6 +181,7 @@ private fun filterChips(): List<FilterChipItem> = FeedFilter.entries.map { filte
 private fun errorMessage(error: ApiError): String = when (error) {
     is ApiError.Http -> error.message ?: stringResource(R.string.state_error_default)
     ApiError.Network, ApiError.Unexpected -> stringResource(R.string.state_error_default)
+    ApiError.InvalidImage -> stringResource(R.string.photo_error_unreadable)
 }
 
 // --- Previews de los 4 estados (DoD) ---
