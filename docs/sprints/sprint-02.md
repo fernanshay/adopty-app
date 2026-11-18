@@ -13,7 +13,7 @@ Ramas: `feature/s2-compresion-fotos`, …
 - [x] 🔴🟢 `RemotePublicationRepositoryTest` (IMG_CA08, CA09) y `PublicationMapperTest` con MockWebServer.
 - [x] `AndroidImageCompressor` + `ImageModule`; `AndroidImageCompressorTest` en emulador (IMG_CA01, 03, 04, 07, 08).
 - [ ] Enlazar `PublicationRepository` → `RemotePublicationRepository` cuando exista el `NetworkModule` (con login).
-- [ ] Redactar spec 10: pantalla de creación de publicación (albergue), con el estado "Preparando fotos…".
+- [x] Redactar spec 10: pantalla de creación de publicación (albergue), con el estado "Preparando fotos…". → Aprobada el 17 nov (diseño con previews de Compose; se implementa en S3).
 - [ ] IMG_CA10: medir en celular el peso de la petición y el nuevo tiempo del backend; anotarlo en la spec 09.
 - [ ] Enviar a Stefany la pregunta 9 del contrato (subida en paralelo, transformación en Cloudinary, límite de 2 MB).
 
