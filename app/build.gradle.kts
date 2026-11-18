@@ -79,6 +79,9 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.datastore.preferences)
 
+    // Orientación EXIF de las fotos antes de comprimirlas (spec 09)
+    implementation(libs.androidx.exifinterface)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
