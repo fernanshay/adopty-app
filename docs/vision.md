@@ -35,6 +35,8 @@ Pantallas del prototipo de Figma:
 | 6A/6B | Reportar: asistente conversacional / formulario | `specs/06-report.md` |
 | 7 | Modal de solicitud de adopción | `specs/07-adoption-request.md` |
 | 8 | Modal de contacto con albergue | `specs/08-contact-shelter.md` |
+| — | Compresión de fotos antes de subirlas (sin pantalla) | `specs/09-photo-compression.md` |
+| 10 | Publicar mascota en adopción (albergue) — **no está en el prototipo** | `specs/10-create-publication.md` |
 
 ## Fuera de alcance del frontend
 - El cálculo de compatibilidad y el análisis de imágenes con IA: los hace el backend (o un servicio que el backend consume). La app solo muestra el resultado.
