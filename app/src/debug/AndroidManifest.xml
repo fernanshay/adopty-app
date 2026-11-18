@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Solo en debug. Desde Android 17 (API 37, nuestro targetSdk) una app necesita ACCESS_LOCAL_NETWORK
+    para conectarse a IPs de la red local: el backend de desarrollo en 10.0.2.2 (emulador) o en la IP
+    de la PC (celular físico). Sin él, la conexión se queda esperando hasta agotar el tiempo.
+    El servidor de producción estará en internet y no lo necesita.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+</manifest>
