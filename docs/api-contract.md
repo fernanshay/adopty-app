@@ -26,12 +26,12 @@
 | A2 | `POST /api/auth/login` | Inicio de sesión → token | 00 | DIFERENTE |
 | U1 | `GET /api/users/me` | Mi perfil | 05 | DIFERENTE |
 | U2 | `PUT /api/users/me/lifestyle` | Editar perfil de compatibilidad | 05 | DIFERENTE |
-| F1 | `GET /api/feed?filter=ALL\|ADOPTION\|LOST\|FOUND&q=&page=&size=` | Feed principal | 01 | DIFERENTE |
+| F1 | `GET /api/feed?filter=ALL\|ADOPTION\|LOST\|FOUND&q=&page=&size=` | Feed principal | 01 | DIFERENTE (conectado en S2 combinando publicaciones + mascotas + reportes) |
 | F2 | `POST /api/posts/{id}/like` · `DELETE /api/posts/{id}/like` | Me gusta | 01 | PENDIENTE |
 | F3 | `GET /api/posts/{id}/comments` · `POST /api/posts/{id}/comments` | Comentarios | 01 | PENDIENTE |
-| P1 | `GET /api/pets/{id}` | Perfil de mascota | 02 | DIFERENTE |
+| P1 | `GET /api/pets/{id}` | Perfil de mascota | 02 | DIFERENTE (conectado en S2) |
 | P2 | `GET /api/pets/{id}/compatibility` | Desglose de compatibilidad | 02 | PENDIENTE |
-| P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE |
+| P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE (S2: se aproxima con `GET /api/pets/status?petStatus=AVAILABLE`) |
 | P4 | `POST /api/pets/{id}/favorite` · `DELETE …` | Guardar en favoritos | 02, 05 | PENDIENTE |
 | P5 | `GET /api/users/me/favorites` | Pestaña Favoritos | 05 | PENDIENTE |
 | M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE |
@@ -235,6 +235,6 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 4. Reportes: ¿lat/lng, especie, tamaño, colores, condición, urgencia? ¿Análisis IA (R1)?
 5. Solicitud de adopción: ¿guardar las respuestas del formulario o tomarlas del perfil?
 6. ¿Albergue como entidad ligada a la mascota, compatibilidad, favoritos y mensajería? ¿Orden y fechas?
-7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.)
+7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.) **17 nov:** la app usa `8081` por defecto, pero la copia local del backend (rama `chore/entorno-local-errores-postman`, `53f39f5`) arranca en `8080` porque no tiene `server.port`; para probarla se usa `adopty.baseUrl=http://10.0.2.2:8080/` en `local.properties`.
 8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
 9. Creación de publicación (PC1, 2,46 s): el frontend enviará fotos JPEG de máx. 1080 px y ~500 KB (spec 09). En el backend, ¿se pueden subir las fotos a Cloudinary en paralelo, agregar una transformación entrante (`width: 1080, crop: limit, quality: auto`) y bajar `max-file-size` a ~2 MB?

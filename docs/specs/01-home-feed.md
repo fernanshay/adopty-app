@@ -69,6 +69,18 @@ Pantalla de comentarios completa (solo contador en S1), notificaciones, filtros 
 ## Decisiones
 - **Tipo de reporte (10 nov 2026):** se usa el enum del backend `ReportType {LOST, FOUND}`. El "Reporte: Avistado" del Figma se muestra como "Reporte: Encontrado" (Pelusa en el Fake es `FOUND`) y "Reporte: Perdido" para `LOST`. Si Stefany agrega `SIGHTED` (pregunta 8), se suma al enum.
 
+## Conexión real (S2, 17 nov 2026)
+Implementada en `RemoteFeedRepository` (`RemoteFeedRepositoryTest`, `FeedMapperTest`):
+- **Todos:** `GET /api/publications/type?publicationType=ADOPTION` (solo activas) + `GET /api/pets/{id}` de cada
+  una en paralelo + `GET /api/reports`, ordenados por fecha descendente. **En adopción:** solo publicaciones.
+  **Perdidos / Rescatados:** `GET /api/reports/type?type=LOST|FOUND`.
+- Una sola página (`hasMore = false`); si la mascota de una publicación ya no existe (404), se omite.
+- `id` de adopción = id de la mascota (el backend no envía id de publicación; una mascota tiene una sola activa).
+- Sin dato en el backend → campo vacío, sin inventar: autor (`null`), distrito (`null`: la cabecera muestra
+  solo el tiempo), etiquetas, hashtags, compatibilidad e insignia IA. En reportes: el título hace de nombre,
+  la ubicación va en la insignia inferior ("última vez visto") y la especie queda `null`.
+- "Me gusta" se guarda en memoria hasta que exista F2; comentarios en 0.
+
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - El 4.º chip es "Rescatados" (cortado por el scroll horizontal).
 - En la tarjeta de adopción (Canela) el Figma muestra a la derecha 💬 con contador (capa "Guardar publicación"), y en la de reporte 🔖 guardar. **Decisión (10 nov 2026):** se usa 🔖 Guardar en ambas; el 💬 de adopción se considera un error del prototipo.

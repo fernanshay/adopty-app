@@ -46,6 +46,14 @@ Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mas
 - ~~¿Quién calcula la compatibilidad?~~ Por decidir con Stefany, pero la app **no calcula** (PET_CA03): P2 no existe y en S1–S2 viene del Fake.
 - ~~¿Albergue como entidad?~~ No: el albergue es un usuario con rol `SHELTER` y la mascota no está ligada a él (solo la publicación tiene dueño). Tarjeta del albergue, mapa y similares usan Fake (pregunta 6 a Stefany).
 
+## Conexión real (S2, 17 nov 2026)
+Implementada en `RemotePetRepository` (`RemotePetRepositoryTest`, `PetMapperTest`):
+- P1 real. Fotos: la principal primero y luego por `displayOrder`. Tamaño, distrito y albergue quedan vacíos.
+- Similares (P3 no existe): `GET /api/pets/status?petStatus=AVAILABLE`, misma especie, sin la actual, máximo 6.
+- **Compatibilidad (P2) no se toma del Fake**: sus ids se cruzan con los reales y mostraría el porcentaje de
+  otra mascota. La tarjeta muestra "No pudimos calcular tu compatibilidad por ahora." hasta que exista P2.
+- Favorito (P4) sigue en Fake, en memoria.
+
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - Coincide con la spec. El backend real no tiene tamaño, distrito, albergue ni compatibilidad: S1 usa Fake.
 - Backend real: `age` es un entero (años) y `energyLevel` es `LOW | MEDIUM | HIGH`; el texto "2 años" y "Energía moderada" lo arma la app desde `strings.xml`.

@@ -15,25 +15,27 @@ Cada tarea ≤ medio día. Se adelantó al 17 nov.
 - [x] 🔴🟢 `ImageResizeCalculatorTest` (IMG_CA01–03, CA06) y `JpegQualityStrategyTest` (IMG_CA05).
 - [x] 🔴🟢 `RemotePublicationRepositoryTest` (IMG_CA08, CA09) y `PublicationMapperTest` con MockWebServer.
 - [x] `AndroidImageCompressor` + `ImageModule`; `AndroidImageCompressorTest` en emulador (IMG_CA01, 03, 04, 07, 08).
-- [ ] Enlazar `PublicationRepository` → `RemotePublicationRepository` cuando exista el `NetworkModule` (con login).
+- [x] Enlazar `PublicationRepository` → `RemotePublicationRepository` cuando exista el `NetworkModule` (hecho en H1).
 - [x] Redactar spec 10: pantalla de creación de publicación (albergue), con el estado "Preparando fotos…". → Aprobada el 17 nov (diseño con previews de Compose; se implementa en S3).
 - [ ] IMG_CA10: medir en celular el peso de la petición y el nuevo tiempo del backend; anotarlo en la spec 09.
 - [ ] Enviar a Stefany la pregunta 9 del contrato (subida en paralelo, transformación en Cloudinary, límite de 2 MB).
 
 ### H1 — Red base
-- [ ] `NetworkModule` (Hilt): OkHttp con logging solo en debug, Retrofit + kotlinx.serialization (`ignoreUnknownKeys`), timeouts.
-- [ ] `BASE_URL` por defecto en debug → `http://10.0.2.2:8081/` (puerto del backend desde `eb0e697`).
-- [ ] Enlazar `PublicationRepository` → `RemotePublicationRepository` (pendiente de H0).
+- [x] `NetworkModule` (Hilt): OkHttp con logging solo en debug, Retrofit + kotlinx.serialization (`ignoreUnknownKeys`), timeouts.
+- [x] `BASE_URL` por defecto en debug → `http://10.0.2.2:8081/` (puerto del backend desde `eb0e697`).
+- [x] Enlazar `PublicationRepository` → `RemotePublicationRepository` (pendiente de H0).
+
+- [x] Permiso `ACCESS_LOCAL_NETWORK` solo en debug (Android 17 bloquea a las apps el acceso a 10.0.2.2 sin él); se pide al abrir la app.
 
 ### H2 — Feed real (spec 01, F1)
-- [ ] 🔴🟢 DTOs y mappers: publicación + mascota → `FeedPost` (ADOPTION), reporte → `FeedPost` (REPORT); fechas sin zona del backend.
-- [ ] 🔴🟢 `RemoteFeedRepositoryTest` (MockWebServer): `ADOPTION` = `/api/publications/type` + `/api/pets/{id}` en paralelo; `LOST`/`FOUND` = `/api/reports/type`; `ALL` = ambos ordenados por fecha; una sola página (`hasMore = false`); "me gusta" en memoria (F2 PENDIENTE).
-- [ ] Binding de Hilt a `RemoteFeedRepository`.
+- [x] 🔴🟢 DTOs y mappers: publicación + mascota → `FeedPost` (ADOPTION), reporte → `FeedPost` (REPORT); fechas sin zona del backend.
+- [x] 🔴🟢 `RemoteFeedRepositoryTest` (MockWebServer): `ADOPTION` = `/api/publications/type` + `/api/pets/{id}` en paralelo; `LOST`/`FOUND` = `/api/reports/type`; `ALL` = ambos ordenados por fecha; una sola página (`hasMore = false`); "me gusta" en memoria (F2 PENDIENTE).
+- [x] Binding de Hilt a `RemoteFeedRepository`.
 
 ### H3 — Perfil de mascota real (spec 02, P1)
-- [ ] 🔴🟢 `PetMapperTest`: `PetResponseDto` → `Pet` (foto principal primero, luego `displayOrder`).
-- [ ] 🔴🟢 `RemotePetRepositoryTest`: P1 real; similares con `/api/pets/status?petStatus=AVAILABLE` (misma especie, sin la actual); compatibilidad y favorito siguen en Fake.
-- [ ] Binding de Hilt a `RemotePetRepository`; prueba manual con el backend local.
+- [x] 🔴🟢 `PetMapperTest`: `PetResponseDto` → `Pet` (foto principal primero, luego `displayOrder`).
+- [x] 🔴🟢 `RemotePetRepositoryTest`: P1 real; similares con `/api/pets/status?petStatus=AVAILABLE` (misma especie, sin la actual); compatibilidad y favorito siguen en Fake.
+- [x] Binding de Hilt a `RemotePetRepository`; prueba manual con el backend local. → Probado el 17 nov en emulador API 37: el Feed muestra los reportes reales (la base local no tiene mascotas ni publicaciones).
 
 ### H4 — Autenticación (spec 00 v2, **requiere aprobación**)
 - [ ] Aprobar spec 00 v2 (registro en 2 pasos, rol desde el JWT, diseño con previews de Compose).
