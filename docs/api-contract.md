@@ -37,8 +37,8 @@
 | M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE |
 | S1 | `GET /api/shelters/{id}` | Datos del albergue | 02, 08 | PENDIENTE |
 | PC1 | `POST /api/publications/creation` (multipart: `data` JSON + `photos[]`) | Crear mascota + fotos + publicación en una llamada (rol `SHELTER`) | 09, 10 | CONFIRMADO (existe en backend; no estaba en el borrador) |
-| R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE |
-| R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE |
+| R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE (fuera de alcance del MVP, 21 nov) |
+| R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE (S3: JSON + una llamada `POST /api/reports/{id}/photos` con el campo `file` por foto) |
 | R3 | `GET /api/users/me/reports` | Pestaña Mis reportes | 05 | PENDIENTE |
 | T1 | `GET /api/adoption-test/questions` | Test de adopción | 05 | PENDIENTE |
 | T2 | `POST /api/adoption-test/answers` | Enviar test | 05 | PENDIENTE |
@@ -248,3 +248,4 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
 9. Creación de publicación (PC1, 2,46 s): el frontend enviará fotos JPEG de máx. 1080 px y ~500 KB (spec 09). En el backend, ¿se pueden subir las fotos a Cloudinary en paralelo, agregar una transformación entrante (`width: 1080, crop: limit, quality: auto`) y bajar `max-file-size` a ~2 MB?
 10. Contraseña: el mensaje de validación dice "entre 8 y 255 caracteres" pero el límite real es 8–32 (`UserConstant.PASSWORD_MAX_LENGTH`). ¿Corriges el texto, o el límite correcto es 255?
+11. Reportes: hoy solo `USER` y `ADMIN` pueden crear reportes y subir sus fotos (`SHELTER` recibe 403). ¿Puede un albergue reportar un animal? Además, ¿hay un límite de fotos por reporte y se puede agregar `DELETE /api/reports/{id}`?
