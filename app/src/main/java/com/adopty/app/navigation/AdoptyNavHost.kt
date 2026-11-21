@@ -27,6 +27,12 @@ import com.adopty.app.feature.auth.StartScreen
 import com.adopty.app.feature.feed.FeedScreen
 import com.adopty.app.feature.petprofile.PetProfileScreen
 import com.adopty.app.feature.profile.AccountScreen
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adopty.app.feature.feed.FeedNotice
+import com.adopty.app.feature.feed.FeedViewModel
+import com.adopty.app.feature.publication.CreatePublicationScreen
+import kotlinx.coroutines.launch
 
 /** Raíz de la app: barra inferior + grafo de navegación. */
 @Composable
@@ -35,6 +41,8 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
     val currentRoute = backStackEntry?.destination?.route
 
     // AUTH_CA06: si un endpoint responde 401 se vuelve al Login (salvo que ya se esté en una pantalla de acceso).
+    val centerButton: CenterButtonViewModel = hiltViewModel()
+    val scope = rememberCoroutineScope()
     val sessionExpired: SessionExpiredViewModel = hiltViewModel()
     LaunchedEffect(sessionExpired, navController) {
         sessionExpired.expired.collect {
@@ -51,7 +59,17 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 BottomNavBar(
                     selected = selectedTab(currentRoute),
                     hasUnreadMessages = false, // se conecta con mensajería en S4
-                    onTabClick = { navController.navigateToTab(it) },
+                    onTabClick = { tab ->
+                        if (tab == TopLevelDestination.REPORT) {
+                            // PUB_CA01 y REP_CA01: un albergue va a Publicar mascota; el resto, a Reportar.
+                            scope.launch {
+                                val route = centerButtonRoute(centerButton.currentRole())
+                                if (route == ReportRoute) navController.navigateToTab(tab) else navController.navigate(route)
+                            }
+                        } else {
+                            navController.navigateToTab(tab)
+                        }
+                    },
                 )
             }
         },
@@ -88,10 +106,38 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                     onLogin = { navController.popBackStack() },
                 )
             }
-            composable<FeedRoute> {
+            composable<FeedRoute> { entry ->
+                val feedViewModel: FeedViewModel = hiltViewModel()
+                // PUB_CA05: al publicar, la pantalla deja aquí el resultado y el Feed se recarga con un aviso.
+                val handle = entry.savedStateHandle
+                val publishedId by handle.getStateFlow<Long?>(KEY_PUBLISHED_PET_ID, null).collectAsStateWithLifecycle()
+                val publishedName by handle.getStateFlow<String?>(KEY_PUBLISHED_PET_NAME, null).collectAsStateWithLifecycle()
+                LaunchedEffect(publishedId, publishedName) {
+                    val id = publishedId
+                    val name = publishedName
+                    if (id != null && name != null) {
+                        feedViewModel.onPublished(FeedNotice.PetPublished(id, name))
+                        handle.remove<Long>(KEY_PUBLISHED_PET_ID)
+                        handle.remove<String>(KEY_PUBLISHED_PET_NAME)
+                    }
+                }
                 FeedScreen(
                     onOpenPet = { petId -> navController.navigate(PetRoute(petId)) },
                     onOpenReport = { reportId -> navController.navigate(ReportDetailRoute(reportId)) },
+                    viewModel = feedViewModel,
+                )
+            }
+            composable<PublicationNewRoute> {
+                CreatePublicationScreen(
+                    onBack = { navController.popBackStack() },
+                    onPublished = { petId, petName ->
+                        // El Feed siempre está en la base de la pila: se le deja el resultado y se vuelve a él.
+                        navController.getBackStackEntry<FeedRoute>().savedStateHandle.apply {
+                            set(KEY_PUBLISHED_PET_ID, petId)
+                            set(KEY_PUBLISHED_PET_NAME, petName)
+                        }
+                        navController.popBackStack<FeedRoute>(inclusive = false)
+                    },
                 )
             }
             composable<MapRoute> { TabPlaceholder(TopLevelDestination.MAP) }
@@ -124,6 +170,10 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
 private fun TabPlaceholder(destination: TopLevelDestination) {
     PlaceholderScreen(text = stringResource(R.string.placeholder_coming_soon, stringResource(destination.labelRes)))
 }
+
+// Resultado de Publicar mascota que el Feed recoge para mostrar el aviso (PUB_CA05).
+private const val KEY_PUBLISHED_PET_ID = "published_pet_id"
+private const val KEY_PUBLISHED_PET_NAME = "published_pet_name"
 
 /** Navega a [route] vaciando toda la pila: no se puede volver atrás al Login ni a la pantalla inicial. */
 private fun NavHostController.navigateClearingStack(route: Any) {

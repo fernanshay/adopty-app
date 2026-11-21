@@ -13,18 +13,19 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 - [ ] Cuenta `SHELTER` de prueba (pregunta 1 a Stefany); sin ella no se puede probar PC1 de punta a punta.
 
 ## Piezas compartidas
-- [ ] Selector de fotos (Photo Picker) + modelo de fotos elegidas, con máx. 5 y orden (PUB_CA03, REP_CA03).
+- [x] Selector de fotos: `PhotoList` (máx. 5 y orden) y `PhotoPickerSection` compartidos (PUB_CA03, REP_CA03). El Photo Picker se lanza desde cada pantalla.
 - [ ] Borrador en DataStore con permiso persistente de las `Uri` (PUB_CA10, REP_CA09).
-- [ ] Mensaje "Preparando fotos…" / progreso de subida (spec 09).
+- [x] "Preparando fotos…" → "Publicando…" (el repositorio avisa con `onPhotosPrepared`). Falta el progreso "Subiendo foto i de n" de Reportar.
 
 ## H1 — Publicar mascota (spec 10)
-- [ ] 🔴🟢 `PublicationFormValidatorTest` (PUB_CA02) y `JwtRoleParser` ya existe (rol en la sesión).
-- [ ] 🔴🟢 `CreatePublicationViewModelTest` (PUB_CA03–CA09) con `FakePublicationRepository`.
-- [ ] 🔴🟢 `ValidationErrorMapperTest` (`pet.name` → campo Nombre, PUB_CA06).
-- [ ] UI: formulario con previews de los estados (edición, errores, "Preparando fotos…", "Publicando…", error de envío).
-- [ ] Botón central según el rol: `SHELTER` → Publicar mascota; `USER`/`ADMIN` → Reportar (PUB_CA01, REP_CA01).
-- [ ] 🔴🟢 `PublicationDraftStoreTest` (PUB_CA10) y diálogo de descarte (PUB_CA11).
-- [ ] Recargar el Feed al publicar y "Ver ficha".
+- [x] 🔴🟢 `PublicationFormValidatorTest` (PUB_CA02) y `JwtRoleParser` ya existe (rol en la sesión).
+- [x] 🔴🟢 `CreatePublicationViewModelTest` (PUB_CA02–CA09 y CA11) con un repositorio falso de prueba.
+- [x] 🔴🟢 Mapeo de `validations` del backend (`pet.name` → Nombre, PUB_CA06): vive en el ViewModel y se prueba en `CreatePublicationViewModelTest`.
+- [x] UI: formulario con previews de los estados y capturas en `docs/specs/capturas/10-publicacion/`.
+- [x] Botón central según el rol: `SHELTER` → Publicar mascota; `USER`/`ADMIN` → Reportar (PUB_CA01, REP_CA01). Probado en emulador con una cuenta de cada rol.
+- [ ] 🔴🟢 `PublicationDraftStoreTest` (PUB_CA10): **pendiente**. Hoy, si vence la sesión, el formulario se pierde.
+- [x] Diálogo de descarte (PUB_CA11).
+- [x] Recargar el Feed al publicar y "Ver ficha" (`FeedNotice`, probado en `FeedViewModelTest` y `FeedNoticeTest`).
 
 ## H2 — Reportar (spec 06 v2)
 - [ ] 🔴🟢 `ReportFormValidatorTest` (REP_CA02) y `ReportMapperTest`.

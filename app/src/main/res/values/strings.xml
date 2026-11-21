@@ -200,6 +200,51 @@
     <string name="field_error_invalid_age">Ingresa una edad entre 0 y 50</string>
     <string name="field_error_invalid_weight">Ingresa un peso mayor que 0</string>
 
+    <!-- Publicar mascota (spec 10) y fotos compartidas con Reportar (spec 06) -->
+    <string name="publication_title">Publicar mascota</string>
+    <string name="publication_subtitle">Se mostrará en el Feed de adopción</string>
+    <string name="photos_title">Fotos</string>
+    <string name="photos_hint">Agrega de 1 a 5. La primera es la principal.</string>
+    <string name="photos_add">Agregar fotos</string>
+    <string name="photos_remove">Quitar foto</string>
+    <string name="photos_primary">Principal</string>
+    <string name="photos_make_primary">Hacer principal</string>
+    <string name="publication_section_listing">Publicación</string>
+    <string name="publication_field_title">Título</string>
+    <string name="publication_field_detail">Detalle de la publicación</string>
+    <string name="publication_section_pet">Datos de la mascota</string>
+    <string name="publication_field_name">Nombre</string>
+    <string name="publication_field_breed">Raza</string>
+    <string name="publication_field_age">Edad en años</string>
+    <string name="publication_age_hint">0 si tiene menos de un año</string>
+    <string name="publication_field_weight">Peso (kg)</string>
+    <string name="publication_field_description">Descripción de la mascota</string>
+    <string name="publication_specie">Especie</string>
+    <string name="species_dog">Perro</string>
+    <string name="species_cat">Gato</string>
+    <string name="publication_gender">Sexo</string>
+    <string name="publication_section_health">Salud y convivencia</string>
+    <string name="publication_vaccinated">Vacunado</string>
+    <string name="publication_sterilized">Esterilizado</string>
+    <string name="publication_good_with_children">Se lleva bien con niños</string>
+    <string name="publication_good_with_other_pets">Se lleva bien con otras mascotas</string>
+    <string name="publication_field_health">Condición de salud (opcional)</string>
+    <string name="publication_section_home">Hogar ideal</string>
+    <string name="publication_housing">Tipo de vivienda ideal</string>
+    <string name="publication_energy">Nivel de energía</string>
+    <string name="publication_submit">Publicar mascota</string>
+    <string name="publication_preparing">Preparando fotos…</string>
+    <string name="publication_publishing">Publicando…</string>
+    <string name="publication_error_network">No pudimos publicar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="publication_error_forbidden">Solo los albergues pueden publicar mascotas.</string>
+    <string name="publication_error_generic">Algo salió mal al publicar. Revisa los datos e inténtalo de nuevo.</string>
+    <string name="publication_discard_title">¿Descartar publicación?</string>
+    <string name="publication_discard_message">Perderás lo que escribiste y las fotos elegidas.</string>
+    <string name="publication_discard_confirm">Descartar</string>
+    <string name="publication_discard_cancel">Seguir editando</string>
+    <string name="publication_published">¡%1$s ya está publicada!</string>
+    <string name="publication_view_pet">Ver ficha</string>
+
     <!-- Cuenta provisional en Perfil (spec 00, AUTH_CA07; la reemplaza la spec 05) -->
     <string name="account_title">Mi cuenta</string>
     <string name="account_signed_in_as">Sesión iniciada como</string>

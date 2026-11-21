@@ -96,3 +96,18 @@ fun FormCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         ) { content() }
     }
 }
+
+/** Título de una tarjeta del formulario. */
+@Composable
+fun FormSectionTitle(text: String) {
+    Text(text = text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+}
+
+/** Pregunta con sus opciones debajo (chips, interruptores). */
+@Composable
+fun FormQuestion(text: String, content: @Composable () -> Unit) {
+    Column(modifier = Modifier.padding(top = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        content()
+    }
+}

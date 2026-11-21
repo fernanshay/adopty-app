@@ -42,6 +42,9 @@ import com.adopty.app.ui.theme.Spacing
 import com.adopty.app.core.ui.FormCard
 import com.adopty.app.core.ui.FormTextField
 import com.adopty.app.core.ui.asText
+import com.adopty.app.core.ui.FormSectionTitle
+import com.adopty.app.core.ui.FormQuestion
+import com.adopty.app.core.ui.label
 
 private const val MAX_HOURS = 24
 private const val HOURS_MAX_DIGITS = 2
@@ -169,7 +172,7 @@ private fun AccountStep(
     val form = state.form
 
     FormCard {
-        SectionTitle(stringResource(R.string.register_step1_title))
+        FormSectionTitle(stringResource(R.string.register_step1_title))
         FieldWithError(
             state, RegisterField.FIRST_NAME, stringResource(R.string.register_first_name), form.firstName,
             onChange = { value -> onFormChange { it.copy(firstName = value) } },
@@ -236,7 +239,7 @@ private fun LifestyleStep(
     var hoursText by rememberSaveable { mutableStateOf(form.hoursAwayPerDay?.toString().orEmpty()) }
 
     FormCard {
-        SectionTitle(stringResource(R.string.register_step2_title))
+        FormSectionTitle(stringResource(R.string.register_step2_title))
         Text(
             text = stringResource(R.string.register_step2_subtitle),
             style = MaterialTheme.typography.bodyMedium,
@@ -261,13 +264,13 @@ private fun LifestyleStep(
             imeAction = ImeAction.Done,
         )
 
-        Question(stringResource(R.string.register_has_children)) {
+        FormQuestion(stringResource(R.string.register_has_children)) {
             YesNoChips(form.hasChildren) { value -> onFormChange { it.copy(hasChildren = value) } }
         }
-        Question(stringResource(R.string.register_has_other_pets)) {
+        FormQuestion(stringResource(R.string.register_has_other_pets)) {
             YesNoChips(form.hasOtherPets) { value -> onFormChange { it.copy(hasOtherPets = value) } }
         }
-        Question(stringResource(R.string.register_housing)) {
+        FormQuestion(stringResource(R.string.register_housing)) {
             ChoiceChips(
                 options = HousingType.entries,
                 selected = form.housingType,
@@ -275,7 +278,7 @@ private fun LifestyleStep(
                 onSelect = { value -> onFormChange { it.copy(housingType = value) } },
             )
         }
-        Question(stringResource(R.string.register_activity)) {
+        FormQuestion(stringResource(R.string.register_activity)) {
             ChoiceChips(
                 options = ActivityLevel.entries,
                 selected = form.activityLevel,
@@ -283,19 +286,6 @@ private fun LifestyleStep(
                 onSelect = { value -> onFormChange { it.copy(activityLevel = value) } },
             )
         }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-}
-
-@Composable
-private fun Question(text: String, content: @Composable () -> Unit) {
-    Column(modifier = Modifier.padding(top = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        content()
     }
 }
 
@@ -308,27 +298,6 @@ private fun YesNoChips(selected: Boolean?, onSelect: (Boolean) -> Unit) {
         onSelect = onSelect,
     )
 }
-
-@Composable
-private fun HousingType.label(): String = stringResource(
-    when (this) {
-        HousingType.APARTMENT -> R.string.housing_apartment
-        HousingType.HOUSE -> R.string.housing_house
-        HousingType.HOUSE_WITH_GARDEN -> R.string.housing_house_with_garden
-        HousingType.FARM -> R.string.housing_farm
-        HousingType.SHELTER -> R.string.housing_shelter
-        HousingType.OTHER -> R.string.housing_other
-    },
-)
-
-@Composable
-private fun ActivityLevel.label(): String = stringResource(
-    when (this) {
-        ActivityLevel.LOW -> R.string.activity_low
-        ActivityLevel.MEDIUM -> R.string.activity_medium
-        ActivityLevel.HIGH -> R.string.activity_high
-    },
-)
 
 @Composable
 private fun RegisterError.asText(): String = when (this) {

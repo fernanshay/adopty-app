@@ -18,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -43,6 +44,10 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 
 /** Pantalla de inicio conectada a su ViewModel (spec 01, Figma 70:2). */
 @Composable
@@ -59,6 +64,8 @@ fun FeedScreen(
         onLoadMore = viewModel::loadNextPage,
         onLikeClick = viewModel::onLikeClick,
         onOpenPost = { post -> post.openWith(onOpenPet, onOpenReport) },
+        onNoticeShown = viewModel::onNoticeShown,
+        onOpenNoticePet = onOpenPet,
     )
 }
 
@@ -80,8 +87,11 @@ fun FeedScreen(
     onLikeClick: (FeedPost) -> Unit,
     onOpenPost: (FeedPost) -> Unit,
     modifier: Modifier = Modifier,
+    onNoticeShown: () -> Unit = {},
+    onOpenNoticePet: (petId: Long) -> Unit = {},
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         // Cabecera fija: marca, buscador y chips (no se desplaza con la lista).
         AdoptyTopBar(
             hasUnreadNotifications = true, // se conecta con notificaciones más adelante
@@ -108,6 +118,29 @@ fun FeedScreen(
             is FeedContent.Success -> PostList(content, onLoadMore, onLikeClick, onOpenPost)
         }
     }
+    FeedNoticeHost(state.notice, onNoticeShown, onOpenNoticePet, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Aviso al volver de otra pantalla (PUB_CA05): "¡Canela ya está publicada!" con la acción "Ver ficha". */
+@Composable
+private fun FeedNoticeHost(
+    notice: FeedNotice?,
+    onShown: () -> Unit,
+    onOpenPet: (petId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hostState = remember { SnackbarHostState() }
+    val message = (notice as? FeedNotice.PetPublished)?.let { stringResource(R.string.publication_published, it.petName) }
+    val action = stringResource(R.string.publication_view_pet)
+    LaunchedEffect(notice) {
+        if (notice is FeedNotice.PetPublished && message != null) {
+            val result = hostState.showSnackbar(message = message, actionLabel = action, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) onOpenPet(notice.petId)
+            onShown()
+        }
+    }
+    SnackbarHost(hostState = hostState, modifier = modifier)
 }
 
 @Composable

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aprobada (17 nov 2026) |
+| Estado | Aprobada (17 nov 2026). Implementada el 21 nov salvo el borrador por sesión vencida (PUB_CA10) |
 | Sprint | S3 (propuesto: necesita el login y el `NetworkModule` de S2) |
 | Figma | Sin pantalla propia: **se aprueba con las previews de Compose** (decisión del 17 nov). Entrada: botón central de la barra inferior ("Crear nuevo reporte o publicar mascota", nodo `70:3`). Estilo del formulario: 6B "Crear Reporte" (`71:1459`) |
 | Endpoints | PC1 `POST /api/publications/creation` (ver `api-contract.md`) |
@@ -112,6 +112,20 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 | PUB_CA06 | `ValidationErrorMapperTest` (`pet.name` → campo Nombre) | Unitario |
 | PUB_CA10 | `PublicationDraftStoreTest` (guardar y recuperar borrador) | Unitario |
 | PUB_CA03, CA11 | `CreatePublicationScreenTest` (miniaturas, "Principal", diálogo de descarte) | UI (Compose) |
+
+## Implementación (21 nov 2026)
+- `feature/publication`: `PublicationForm` y `PublicationFormValidator`, `CreatePublicationViewModel`,
+  `CreatePublicationScreen` (con y sin estado). Compartidos con Reportar: `core/image/PhotoList`,
+  `core/ui/PhotoPickerSection`, `ChoiceChips`, `FormComponents`, `EnumLabels` y `core/form/FieldError`.
+- `PublicationRepository.createPublication` avisa con `onPhotosPrepared` para pasar de "Preparando fotos…"
+  a "Publicando…".
+- Navegación: `centerButtonRoute(role)` y `CenterButtonViewModel`. Al publicar, el Feed recibe un `FeedNotice`.
+- Capturas de todos los estados: `docs/specs/capturas/10-publicacion/`.
+- Probado en emulador contra el backend: el botón central lleva a Publicar con una cuenta `SHELTER` y a Reportar
+  con una `USER`, y el diálogo de descartar funciona (sin cambios sale directo; con datos pide confirmar).
+- **Sin probar:** publicar de punta a punta (sube fotos a Cloudinary del backend) y medir el tiempo (IMG_CA10).
+- **Pendiente:** PUB_CA10 (borrador). Mientras no exista, un 401 lleva al Login y el formulario se pierde.
+  Se hace junto con el borrador de Reportar (REP_CA09), que usa el mismo mecanismo.
 
 ## Fuera de alcance
 - Editar o cerrar una publicación existente, y ver la lista "Mis publicaciones" del albergue.
