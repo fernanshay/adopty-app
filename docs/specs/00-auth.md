@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador v2 (17 nov 2026), alineada al backend real; **pendiente de aprobación** |
+| Estado | Aprobada (21 nov 2026) |
 | Sprint | S2 |
 | Figma | No existe. Se aprueba con previews de Compose (mismo criterio que la spec 10), con el estilo del prototipo: tarjetas blancas, botón degradado naranja (`PrimaryGradientButton`), solo colores de `ui/theme`. |
 | Endpoints | A1 `POST /api/users`, A2 `POST /api/auth/login`, U1 `GET /api/users/me` |
@@ -89,7 +89,9 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
 - Refresh token (no existe en el backend; ver pregunta 2 a Stefany).
 - Registrarse como albergue: el backend siempre crea `USER`; un `ADMIN` cambia el rol.
 
-## Preguntas abiertas
-1. ¿La app obliga a iniciar sesión al abrirla (propuesto, como la v1 de esta spec) o deja ver el Feed sin
-   cuenta y pide login solo al solicitar adopción, reportar o publicar?
-2. ¿Distrito en el registro? El backend no lo tiene (pregunta 3 a Stefany); queda fuera por ahora.
+## Decisiones (21 nov 2026)
+1. **Login obligatorio al abrir la app** (AUTH_CA08). No hay Feed sin cuenta. Costo conocido: el token dura 15 min
+   sin refresh, así que hay que volver a ingresar seguido hasta que Stefany lo alargue (pregunta 2 del contrato).
+2. **Distrito fuera del registro**: el backend no lo guarda (pregunta 3 a Stefany).
+3. Registro en 2 pasos con inicio de sesión automático (AUTH_CA09) y rol leído del claim `role` del token (AUTH_CA11).
+4. Diseño aprobado con previews de Compose (no hay pantalla en Figma).

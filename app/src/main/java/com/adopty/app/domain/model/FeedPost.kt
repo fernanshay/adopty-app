@@ -26,9 +26,10 @@ data class PostPet(
 )
 
 /**
- * Publicación del feed (spec 01): adopción o reporte.
- * [id] es el id de la publicación (ADOPTION) o del reporte (REPORT); como vienen de tablas distintas,
- * la clave única en la lista es [key].
+ * Tarjeta del Feed (spec 01): una publicación de adopción o un reporte (ver GLOSSARY.md).
+ * [id] es el id de la mascota (ADOPTION, porque el backend no envía id de publicación y una mascota tiene una
+ * sola publicación activa) o el id del reporte (REPORT); como vienen de tablas distintas, la clave única en la
+ * lista es [key].
  */
 data class FeedPost(
     val id: Long,
