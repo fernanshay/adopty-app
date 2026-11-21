@@ -20,13 +20,13 @@ el Feed "Todos" llamaba a `GET /api/reports`, que ya no existe, y el 401 **cerra
 - [x] 🔴🟢 Feed: la `location` de la publicación se muestra como distrito.
 - [x] Puerto por defecto 8080 (el 8081 era de otra rama).
 - [x] La etiqueta "Reporte: Encontrado" no se aplasta con un título largo (`PostCardTest`).
-- [ ] **Reportar:** `latitude` y `longitude` son obligatorias (400 sin ellas). Falta decidir cómo se obtiene la ubicación
-  (spec 06 v3).
-- [ ] **Publicar:** el formulario multipart ahora son campos planos (`pet.name`, …) y exige `location`, `latitude` y
-  `longitude` (spec 10 v3).
+- [x] 🔴🟢 **Reportar:** `latitude` y `longitude` son obligatorias. Botón "Usar mi ubicación actual" con GPS (REP_CA11, spec 06):
+  probado en el emulador contra el backend actual.
+- [x] 🔴🟢 **Publicar:** campos planos (`pet.name`, …) y `location`, `latitude`, `longitude` con GPS (PUB_CA12 y CA13, spec 10).
+  Falta probar la publicación con éxito de punta a punta (Cloudinary real).
 - [x] 🔴🟢 **Compatibilidad (P2) (hecha: puntaje, motivo y recomendación; oculta para albergue):** existe `GET /api/compatibility/{idPet}` → `{score, reason, recommendation}`, generado por una
-  IA externa (Groq). Hay que adaptar la tarjeta (spec 02).
-- [ ] **Roles:** solo `USER` puede reportar. Qué hace el botón central de un `ADMIN`.
+  IA externa (Groq).
+- [x] **Roles:** solo `USER` puede reportar. El botón central de un `ADMIN` se queda como está: el backend responde 403 y se muestra "Tu cuenta no puede crear reportes."
 
 ## H1 — Solicitud de adopción (spec 07 v2, pendiente de reescribir)
 - [ ] Reescribir la spec 07: resumen del perfil (`GET /api/users/me`) y "Enviar solicitud" con `{idPet}`; sin repetir las

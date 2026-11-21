@@ -52,6 +52,8 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Sizes
 import com.adopty.app.ui.theme.Spacing
 import com.adopty.app.core.ui.DraftBanner
+import com.adopty.app.core.location.rememberLocationPermissionRequester
+import com.adopty.app.core.ui.LocationSection
 
 /**
  * Reportar animal con estado (spec 06). Lanza el Photo Picker, pide confirmar antes de descartar (REP_CA10) y avisa
@@ -70,6 +72,10 @@ fun CreateReportScreen(
     LaunchedEffect(viewModel) { viewModel.events.collect { onFinished(it) } }
 
     val openPhotoPicker = rememberPhotoPickerLauncher(state.remainingPhotos) { viewModel.onPhotosPicked(it) }
+    val requestLocation = rememberLocationPermissionRequester(
+        onGranted = viewModel::onLocationRequested,
+        onDenied = viewModel::onLocationPermissionDenied,
+    )
 
     fun requestBack() {
         when {
@@ -107,6 +113,7 @@ fun CreateReportScreen(
         onSubmit = viewModel::submit,
         onRetryPhotos = viewModel::retryPendingPhotos,
         onDismissPending = viewModel::dismissPendingPhotos,
+        onUseLocation = requestLocation,
         onRestoreDraft = viewModel::restoreDraft,
         onDiscardDraft = viewModel::discardDraft,
         onBack = ::requestBack,
@@ -128,6 +135,7 @@ fun CreateReportScreen(
     modifier: Modifier = Modifier,
     onRestoreDraft: () -> Unit = {},
     onDiscardDraft: () -> Unit = {},
+    onUseLocation: () -> Unit = {},
 ) {
     val form = state.form
     val locked = state.isLocked
@@ -191,6 +199,12 @@ fun CreateReportScreen(
                     state, ReportField.LOCATION, stringResource(R.string.report_field_location), form.location,
                     locked = locked, hint = stringResource(R.string.report_location_hint), imeAction = ImeAction.Done,
                     onChange = { value -> onFormChange { it.copy(location = value) } },
+                )
+                LocationSection(
+                    status = state.locationStatus,
+                    point = form.point,
+                    onUseLocation = onUseLocation,
+                    enabled = !locked,
                 )
             }
         }

@@ -8,9 +8,10 @@ import com.adopty.app.domain.model.NewPet
 import com.adopty.app.domain.model.NewPublication
 import com.adopty.app.domain.model.Specie
 import kotlinx.serialization.Serializable
+import com.adopty.app.domain.model.GeoPoint
 
 /** Campos de texto del formulario que pueden mostrar error. */
-enum class PublicationField { TITLE, DETAIL, NAME, BREED, AGE, WEIGHT, DESCRIPTION, HEALTH_CONDITION }
+enum class PublicationField { TITLE, DETAIL, LOCATION, NAME, BREED, AGE, WEIGHT, DESCRIPTION, HEALTH_CONDITION }
 
 /**
  * Lo que el albergue escribe y elige (spec 10). Es serializable porque se guarda como borrador (PUB_CA10).
@@ -27,6 +28,10 @@ data class PublicationForm(
     val weight: String = "",
     val description: String = "",
     val healthCondition: String = "",
+    /** Referencia en texto (barrio o distrito) de la publicación. */
+    val location: String = "",
+    /** Coordenadas obtenidas con "Usar mi ubicación actual" (PUB_CA12); el backend las exige. */
+    val point: GeoPoint? = null,
     val specie: Specie? = null,
     val gender: Gender? = null,
     val idealHousing: HousingType? = null,
@@ -42,6 +47,7 @@ data class PublicationForm(
     fun value(field: PublicationField): String = when (field) {
         PublicationField.TITLE -> title
         PublicationField.DETAIL -> detail
+        PublicationField.LOCATION -> location
         PublicationField.NAME -> name
         PublicationField.BREED -> breed
         PublicationField.AGE -> age
@@ -50,12 +56,17 @@ data class PublicationForm(
         PublicationField.HEALTH_CONDITION -> healthCondition
     }
 
+    /** Lo que se guarda como borrador: sin las coordenadas, que se vuelven a obtener (PUB_CA12). */
+    fun forDraft(): PublicationForm = copy(point = null)
+
     /** Datos limpios para el backend, o `null` si algo falta o es inválido. */
     fun toNewPublicationOrNull(): NewPublication? {
         if (PublicationFormValidator.validate(this).isNotEmpty()) return null
         return NewPublication(
             title = title.trim(),
             detail = detail.trim(),
+            location = location.trim(),
+            point = point ?: return null,
             pet = NewPet(
                 name = name.trim(),
                 breed = breed.trim(),
@@ -81,6 +92,7 @@ object PublicationFormValidator {
 
     const val TITLE_MAX = 150
     const val DETAIL_MAX = 500
+    const val LOCATION_MAX = 200
     const val NAME_MAX = 120
     const val BREED_MAX = 80
     const val DESCRIPTION_MAX = 500
@@ -94,6 +106,7 @@ object PublicationFormValidator {
     fun validate(form: PublicationForm): Map<PublicationField, FieldError> = buildMap {
         text(form.title, TITLE_MAX)?.let { put(PublicationField.TITLE, it) }
         text(form.detail, DETAIL_MAX)?.let { put(PublicationField.DETAIL, it) }
+        text(form.location, LOCATION_MAX)?.let { put(PublicationField.LOCATION, it) }
         text(form.name, NAME_MAX)?.let { put(PublicationField.NAME, it) }
         text(form.breed, BREED_MAX)?.let { put(PublicationField.BREED, it) }
         number(form.age, FieldError.InvalidAge) { parseAge(it) }?.let { put(PublicationField.AGE, it) }
