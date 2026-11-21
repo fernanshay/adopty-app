@@ -49,10 +49,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +86,10 @@ import com.adopty.app.core.ui.ErrorState
 import com.adopty.app.core.ui.LoadingState
 import com.adopty.app.data.repository.FakeData
 import com.adopty.app.domain.model.ActivityLevel
+import com.adopty.app.domain.model.AdoptionStatus
+import com.adopty.app.feature.adoption.AdoptionNotice
+import com.adopty.app.feature.adoption.AdoptionRequestUiState
+import com.adopty.app.feature.adoption.AdoptionRequestViewModel
 import com.adopty.app.domain.model.Compatibility
 import com.adopty.app.domain.model.Gender
 import com.adopty.app.domain.model.Pet
@@ -110,8 +118,10 @@ fun PetProfileScreen(
     onOpenAdoptionTest: () -> Unit,
     onOpenPet: (petId: Long) -> Unit,
     viewModel: PetProfileViewModel = hiltViewModel(),
+    adoptionViewModel: AdoptionRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val adoption by adoptionViewModel.uiState.collectAsStateWithLifecycle()
     PetProfileScreen(
         state = state,
         onBack = onBack,
@@ -119,6 +129,11 @@ fun PetProfileScreen(
         onRetry = viewModel::retry,
         onOpenAdoptionTest = onOpenAdoptionTest,
         onOpenPet = onOpenPet,
+        adoption = adoption,
+        onAdoptionSheetOpened = adoptionViewModel::onSheetOpened,
+        onRetryAdoptionProfile = adoptionViewModel::retryProfile,
+        onSubmitAdoption = adoptionViewModel::submit,
+        onAdoptionNoticeShown = adoptionViewModel::consumeNotice,
     )
 }
 
@@ -136,11 +151,33 @@ fun PetProfileScreen(
     onOpenAdoptionTest: () -> Unit,
     onOpenPet: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    adoption: AdoptionRequestUiState = AdoptionRequestUiState(),
+    onAdoptionSheetOpened: () -> Unit = {},
+    onRetryAdoptionProfile: () -> Unit = {},
+    onSubmitAdoption: () -> Unit = {},
+    onAdoptionNoticeShown: () -> Unit = {},
 ) {
     val loaded = state.pet as? PetContent.Success
     var openSheet by rememberSaveable { mutableStateOf<ProfileSheet?>(null) }
+    val snackbarHost = remember { SnackbarHostState() }
+
+    // ADP_CA01: el resumen del usuario se pide al abrir el modal.
+    LaunchedEffect(openSheet) { if (openSheet == ProfileSheet.ADOPTION_REQUEST) onAdoptionSheetOpened() }
+    // ADP_CA03 y CA05: con la solicitud ya enviada el modal se cierra y el botón del perfil cambia.
+    LaunchedEffect(adoption.status) {
+        if (adoption.status != null && openSheet == ProfileSheet.ADOPTION_REQUEST) openSheet = null
+    }
+    // El aviso se muestra una vez y se limpia.
+    val noticeText = adoption.notice?.let { stringResource(if (it == AdoptionNotice.SENT) R.string.adoption_notice_sent else R.string.adoption_notice_already_sent) }
+    LaunchedEffect(adoption.notice) {
+        if (noticeText != null) {
+            snackbarHost.showSnackbar(noticeText)
+            onAdoptionNoticeShown()
+        }
+    }
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHost) },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             PetTopBar(
@@ -154,6 +191,7 @@ fun PetProfileScreen(
             if (loaded != null) {
                 ProfileActions(
                     canRequestAdoption = loaded.canRequestAdoption,
+                    adoptionStatus = adoption.status,
                     gender = loaded.pet.gender,
                     onContact = { openSheet = ProfileSheet.CONTACT },
                     onRequestAdoption = { openSheet = ProfileSheet.ADOPTION_REQUEST },
@@ -187,14 +225,21 @@ fun PetProfileScreen(
 
     val sheet = openSheet
     if (sheet != null && loaded != null) {
-        // PET_CA05: modales 07 y 08 con el petId (provisionales hasta el sprint 4).
+        // PET_CA05: modal 07 (solicitud, real) y 08 (contacto, provisional hasta el H2 del sprint 4).
         ModalBottomSheet(
             onDismissRequest = { openSheet = null },
             shape = Shapes.bottomSheet,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
             when (sheet) {
-                ProfileSheet.ADOPTION_REQUEST -> AdoptionRequestSheet(petId = loaded.pet.id)
+                ProfileSheet.ADOPTION_REQUEST -> AdoptionRequestSheet(
+                    petName = loaded.pet.name,
+                    petPhotoUrl = loaded.pet.photoUrls.firstOrNull(),
+                    state = adoption,
+                    onRetryProfile = onRetryAdoptionProfile,
+                    onSubmit = onSubmitAdoption,
+                    onCancel = { openSheet = null },
+                )
                 ProfileSheet.CONTACT -> ContactShelterSheet(petId = loaded.pet.id)
             }
         }
@@ -397,6 +442,7 @@ private fun ageAndBreed(pet: Pet): String {
 @Composable
 private fun ProfileActions(
     canRequestAdoption: Boolean,
+    adoptionStatus: AdoptionStatus?,
     gender: Gender,
     onContact: () -> Unit,
     onRequestAdoption: () -> Unit,
@@ -430,17 +476,27 @@ private fun ProfileActions(
             )
         }
         // PET_CA06: si la mascota ya fue adoptada, el botón se deshabilita y lo dice.
+        // ADP_CA07: si ya hay una solicitud para esta mascota, el botón refleja su estado y no deja enviar otra.
         PrimaryGradientButton(
             text = stringResource(
-                if (canRequestAdoption) R.string.pet_request_adoption
-                else gendered(gender, R.string.pet_already_adopted_female, R.string.pet_already_adopted_male),
+                when {
+                    adoptionStatus != null -> adoptionStatus.label()
+                    canRequestAdoption -> R.string.pet_request_adoption
+                    else -> gendered(gender, R.string.pet_already_adopted_female, R.string.pet_already_adopted_male)
+                },
             ),
             onClick = onRequestAdoption,
-            enabled = canRequestAdoption,
+            enabled = canRequestAdoption && adoptionStatus == null,
             icon = R.drawable.ic_adoption_heart,
             modifier = Modifier.weight(1.6f).height(Sizes.bottomActionHeight),
         )
     }
+}
+
+private fun AdoptionStatus.label() = when (this) {
+    AdoptionStatus.PENDING -> R.string.adoption_status_pending
+    AdoptionStatus.APPROVED -> R.string.adoption_status_approved
+    AdoptionStatus.REJECTED -> R.string.adoption_status_rejected
 }
 
 // --- Barra superior (71:210) ---

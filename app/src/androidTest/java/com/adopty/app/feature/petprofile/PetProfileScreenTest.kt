@@ -2,6 +2,8 @@ package com.adopty.app.feature.petprofile
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -12,7 +14,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.adopty.app.R
 import com.adopty.app.data.repository.FakeData
+import com.adopty.app.domain.model.AdoptionStatus
 import com.adopty.app.domain.model.PetStatus
+import com.adopty.app.feature.adoption.ADOPTION_SEND_TAG
+import com.adopty.app.feature.adoption.AdoptionNotice
+import com.adopty.app.feature.adoption.AdoptionRequestUiState
 import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,8 +37,11 @@ class PetProfileScreenTest {
     private var testOpened = 0
     private var favoriteClicks = 0
     private var openedPet: Long? = null
+    private var sheetOpened = 0
+    private var submitted = 0
+    private var noticesShown = 0
 
-    private fun show(state: PetProfileUiState) {
+    private fun show(state: PetProfileUiState, adoption: AdoptionRequestUiState = AdoptionRequestUiState()) {
         composeRule.setContent {
             AdoptyTheme {
                 PetProfileScreen(
@@ -42,6 +51,10 @@ class PetProfileScreenTest {
                     onRetry = {},
                     onOpenAdoptionTest = { testOpened++ },
                     onOpenPet = { openedPet = it },
+                    adoption = adoption,
+                    onAdoptionSheetOpened = { sheetOpened++ },
+                    onSubmitAdoption = { submitted++ },
+                    onAdoptionNoticeShown = { noticesShown++ },
                 )
             }
         }
@@ -102,11 +115,53 @@ class PetProfileScreenTest {
     }
 
     @Test
-    fun PET_CA05_solicitarAdopcionAbreElModalConElPetId() {
+    fun PET_CA05_solicitarAdopcionAbreElModalDeLaMascotaYPideElResumen() {
         show(PetProfileUiState(pet = PetContent.Success(canela)))
         composeRule.onNodeWithText(context.getString(R.string.pet_request_adoption)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.adoption_request_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.sheet_coming_soon, canela.id)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.adoption_request_for, canela.name)).assertIsDisplayed()
+        composeRule.waitForIdle()
+        assertEquals(1, sheetOpened) // ADP_CA01
+    }
+
+    @Test
+    fun ADP_CA03_enviarSolicitudAvisaAlViewModel() {
+        show(PetProfileUiState(pet = PetContent.Success(canela)))
+        composeRule.onNodeWithText(context.getString(R.string.pet_request_adoption)).performClick()
+        composeRule.onNodeWithTag(ADOPTION_SEND_TAG).assertIsEnabled().performClick()
+        assertEquals(1, submitted)
+    }
+
+    @Test
+    fun ADP_CA07_conSolicitudEnviadaElBotonLoDiceYNoDejaPedirOtra() {
+        show(PetProfileUiState(pet = PetContent.Success(canela)), AdoptionRequestUiState(status = AdoptionStatus.PENDING))
+        composeRule.onNodeWithText(context.getString(R.string.adoption_status_pending)).assertIsNotEnabled()
+        composeRule.onNodeWithText(context.getString(R.string.pet_request_adoption)).assertDoesNotExist()
+    }
+
+    @Test
+    fun ADP_CA07_elBotonReflejaSiLaSolicitudSeAproboOSeRechazo() {
+        show(PetProfileUiState(pet = PetContent.Success(canela)), AdoptionRequestUiState(status = AdoptionStatus.APPROVED))
+        composeRule.onNodeWithText(context.getString(R.string.adoption_status_approved)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun ADP_CA03_alEnviarSeMuestraElAvisaUnaVezYSeLimpia() {
+        show(
+            PetProfileUiState(pet = PetContent.Success(canela)),
+            AdoptionRequestUiState(status = AdoptionStatus.PENDING, notice = AdoptionNotice.SENT),
+        )
+        composeRule.onNodeWithText(context.getString(R.string.adoption_notice_sent)).assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 10_000) { noticesShown == 1 }
+    }
+
+    @Test
+    fun ADP_CA05_siYaExistiaSeAvisaQueYaSeEnvio() {
+        show(
+            PetProfileUiState(pet = PetContent.Success(canela)),
+            AdoptionRequestUiState(status = AdoptionStatus.PENDING, notice = AdoptionNotice.ALREADY_SENT),
+        )
+        composeRule.onNodeWithText(context.getString(R.string.adoption_notice_already_sent)).assertIsDisplayed()
     }
 
     @Test

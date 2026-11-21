@@ -138,6 +138,25 @@
 
     <!-- Modales provisionales (specs 07 y 08, sprint 4) -->
     <string name="adoption_request_title">Solicitud de adopción</string>
+    <string name="adoption_request_for">Para %1$s</string>
+    <string name="adoption_summary_title">Tus datos, como los verá el albergue</string>
+    <string name="adoption_summary_hours">Tiempo fuera de casa</string>
+    <string name="adoption_hours_value">%1$d h al día</string>
+    <string name="adoption_summary_pets">Otras mascotas en casa</string>
+    <string name="adoption_summary_children">Niños en casa</string>
+    <string name="adoption_phone_missing">Sin teléfono registrado</string>
+    <string name="adoption_profile_error">No pudimos cargar tus datos, pero puedes enviar la solicitud igual.</string>
+    <string name="adoption_share_note">Tus datos se comparten únicamente con el albergue.</string>
+    <string name="adoption_cancel">Cancelar</string>
+    <string name="adoption_send">Enviar solicitud</string>
+    <string name="adoption_error_unavailable">Esta mascota ya no está disponible.</string>
+    <string name="adoption_error_not_allowed">Tu cuenta no puede solicitar adopciones.</string>
+    <string name="adoption_error_failed">No pudimos enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="adoption_notice_sent">Solicitud enviada. El albergue te contactará.</string>
+    <string name="adoption_notice_already_sent">Ya enviaste una solicitud para esta mascota.</string>
+    <string name="adoption_status_pending">Solicitud enviada</string>
+    <string name="adoption_status_approved">Solicitud aprobada</string>
+    <string name="adoption_status_rejected">Solicitud no aprobada</string>
     <string name="contact_shelter_title">Contactar al albergue</string>
     <string name="sheet_coming_soon">Formulario para la mascota %1$d · en construcción</string>
 
