@@ -4,6 +4,16 @@ import kotlinx.serialization.Serializable
 
 // Rutas con tipo (Navigation Compose + kotlinx.serialization): el compilador valida los argumentos.
 
+// Acceso (spec 00): no son pestañas y no llevan barra inferior.
+
+/** Pantalla inicial: lee la sesión guardada y decide a dónde ir (AUTH_CA08). */
+@Serializable data object StartRoute
+
+/** Login. Los argumentos eligen el aviso que se muestra arriba (AUTH_CA06 y AUTH_CA13). */
+@Serializable data class LoginRoute(val sessionExpired: Boolean = false, val accountCreated: Boolean = false)
+
+@Serializable data object RegisterRoute
+
 @Serializable data object FeedRoute
 @Serializable data object MapRoute
 @Serializable data object ReportRoute

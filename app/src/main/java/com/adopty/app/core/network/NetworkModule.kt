@@ -1,6 +1,8 @@
 package com.adopty.app.core.network
 
 import com.adopty.app.BuildConfig
+import com.adopty.app.core.session.AuthInterceptor
+import com.adopty.app.data.remote.AuthApi
 import com.adopty.app.data.remote.FeedApi
 import com.adopty.app.data.remote.PetApi
 import com.adopty.app.data.remote.PublicationApi
@@ -19,7 +21,7 @@ import javax.inject.Singleton
 
 /**
  * Cliente HTTP de la app. La URL base sale de `BuildConfig.BASE_URL` (nunca fija en el código).
- * El interceptor del token (AUTH_CA05) se agrega con la spec 00.
+ * El [AuthInterceptor] agrega el token y detecta la sesión vencida (spec 00).
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -34,7 +36,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(authInterceptor) // token (AUTH_CA05) y 401 (AUTH_CA06)
         .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
         .readTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
         .writeTimeout(WRITE_TIMEOUT_S, TimeUnit.SECONDS) // subida de fotos (spec 09)
@@ -53,6 +56,10 @@ object NetworkModule {
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
+
+    @Provides
+    @Singleton
+    fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
 
     @Provides
     @Singleton

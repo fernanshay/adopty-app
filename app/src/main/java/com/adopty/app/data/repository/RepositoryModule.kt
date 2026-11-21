@@ -18,6 +18,10 @@ object RepositoryModule {
 
     @Provides
     @Singleton
+    fun provideAuthRepository(remote: RemoteAuthRepository): AuthRepository = remote
+
+    @Provides
+    @Singleton
     fun provideFeedRepository(remote: RemoteFeedRepository): FeedRepository = remote
 
     @Provides
