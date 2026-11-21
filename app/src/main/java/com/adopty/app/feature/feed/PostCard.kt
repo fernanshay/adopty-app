@@ -115,7 +115,9 @@ private fun PostHeader(post: FeedPost, now: LocalDateTime) {
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = stringResource(R.string.post_location_time, post.district, relativeTimeText(post.createdAt, now)),
+                    text = post.district
+                        ?.let { stringResource(R.string.post_location_time, it, relativeTimeText(post.createdAt, now)) }
+                        ?: relativeTimeText(post.createdAt, now),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

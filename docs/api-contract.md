@@ -22,20 +22,21 @@
 
 | # | Método y ruta | Uso en la app | Spec | Estado |
 |---|---|---|---|---|
-| A1 | `POST /api/auth/register` | Registro | 00 | DIFERENTE |
-| A2 | `POST /api/auth/login` | Inicio de sesión → token | 00 | DIFERENTE |
+| A1 | `POST /api/auth/register` | Registro | 00 | DIFERENTE (conectado en S2: `POST /api/users`) |
+| A2 | `POST /api/auth/login` | Inicio de sesión → token | 00 | DIFERENTE (conectado en S2) |
 | U1 | `GET /api/users/me` | Mi perfil | 05 | DIFERENTE |
 | U2 | `PUT /api/users/me/lifestyle` | Editar perfil de compatibilidad | 05 | DIFERENTE |
-| F1 | `GET /api/feed?filter=ALL\|ADOPTION\|LOST\|FOUND&q=&page=&size=` | Feed principal | 01 | DIFERENTE |
+| F1 | `GET /api/feed?filter=ALL\|ADOPTION\|LOST\|FOUND&q=&page=&size=` | Feed principal | 01 | DIFERENTE (conectado en S2 combinando publicaciones + mascotas + reportes) |
 | F2 | `POST /api/posts/{id}/like` · `DELETE /api/posts/{id}/like` | Me gusta | 01 | PENDIENTE |
 | F3 | `GET /api/posts/{id}/comments` · `POST /api/posts/{id}/comments` | Comentarios | 01 | PENDIENTE |
-| P1 | `GET /api/pets/{id}` | Perfil de mascota | 02 | DIFERENTE |
+| P1 | `GET /api/pets/{id}` | Perfil de mascota | 02 | DIFERENTE (conectado en S2) |
 | P2 | `GET /api/pets/{id}/compatibility` | Desglose de compatibilidad | 02 | PENDIENTE |
-| P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE |
+| P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE (S2: se aproxima con `GET /api/pets/status?petStatus=AVAILABLE`) |
 | P4 | `POST /api/pets/{id}/favorite` · `DELETE …` | Guardar en favoritos | 02, 05 | PENDIENTE |
 | P5 | `GET /api/users/me/favorites` | Pestaña Favoritos | 05 | PENDIENTE |
 | M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE |
 | S1 | `GET /api/shelters/{id}` | Datos del albergue | 02, 08 | PENDIENTE |
+| PC1 | `POST /api/publications/creation` (multipart: `data` JSON + `photos[]`) | Crear mascota + fotos + publicación en una llamada (rol `SHELTER`) | 09, 10 | CONFIRMADO (existe en backend; no estaba en el borrador) |
 | R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE |
 | R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE |
 | R3 | `GET /api/users/me/reports` | Pestaña Mis reportes | 05 | PENDIENTE |
@@ -201,6 +202,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | R1 | Análisis IA de la foto | No existe (`GeminiService` vacío) | PENDIENTE | Fake; la app permite llenar a mano (REP_CA03). |
 | R2 | `POST /api/reports` multipart con lat/lng y rasgos | `POST /api/reports` **JSON** `{title, description, location (texto ≤200), type LOST\|FOUND}` → luego `POST /api/reports/{id}/photos` (multipart, campo `file`). Solo rol `USER`/`ADMIN` | DIFERENTE | Usar el del backend (2 llamadas). Pedir lat/lng, especie, tamaño, colores, condición, urgencia. |
 | R3 | `GET /api/users/me/reports` | No existe | PENDIENTE | Fake. |
+| PC1 | (no estaba en el borrador) | `POST /api/publications/creation` multipart: parte `data` = `{title (≤150), detail (≤500), pet: PetRequestDTO}` y parte `photos` (1..n archivos, obligatoria). Solo rol `SHELTER`. Crea la mascota, **sube cada foto a Cloudinary en serie dentro de la misma petición** y crea la publicación; si algo falla borra las fotos subidas. → 201 `PublicationResponseDTO`. Visto en la copia local (commit `53f39f5`, código del 3 nov) | CONFIRMADO | Medido: **2,46 s** por creación. El frontend comprime cada foto antes de enviarla (spec 09). Ver pregunta 9. |
 | T1, T2 | Test de adopción | No existe (el estilo de vida va en el registro y en `PUT /api/users/me`) | PENDIENTE | Fake / usar datos de U1. |
 | AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN`. Desde `eb0e697`: 409 si el usuario ya pidió esa mascota en la publicación vigente; 404 si la mascota no tiene publicación activa | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. |
 | AD2 | `GET /api/users/me/adoption-requests` | `GET /api/adoption-requests/mine` | DIFERENTE | Usar el del backend. |
@@ -226,6 +228,15 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | Una mascota solo puede tener una publicación activa (`POST /api/publications` → 409 si ya existe) | En el feed real no debería haber publicaciones duplicadas de la misma mascota. |
 | Al aprobar una solicitud: la mascota pasa a `ADOPTED`, las demás pendientes a `NOT_SELECTED` y la publicación se cierra | Coherente con PET_CA06 y con el seguimiento de solicitudes (AD2). |
 
+### Verificado contra el backend real (21 nov 2026, copia local `53f39f5`, puerto 8080)
+| Tema | Resultado |
+|---|---|
+| `expiresIn` del login | Viene en **segundos** (`900`). El JWT trae `{iss, sub, role, exp, iat}`; `sub` es el id del usuario y `role` es `USER`/`SHELTER`/`ADMIN`. |
+| Registro (A1) | 201 con el usuario (sin id ni rol, y `phone: null`). Correo repetido → **409** `"Ya existe un usuario registrado con el correo: …"`. |
+| Errores de validación | 400 con `validations` cuyas claves son los nombres del DTO (`firstName`, `email`, `password`…). Los mensajes llegan en español. |
+| Contraseña | El límite real es **8 a 32** (33 da 400), pero el mensaje dice "entre 8 y 255 caracteres". Es un error de texto en `UserValidateMessage.PASSWORD_LENGTH`. |
+| Token inválido o vencido | Un `Authorization: Bearer` malo devuelve **401 incluso en endpoints públicos** (`GET /api/reports`). Por eso la app nunca envía un token que ya venció localmente. |
+
 ### Preguntas para Stefany
 1. Feed: agregar `idPublication`, mascota embebida (nombre, foto principal) y paginación; implementar `GET /api/publications`.
 2. Token: ¿alargar a 24 h en desarrollo o agregar refresh token?
@@ -233,5 +244,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 4. Reportes: ¿lat/lng, especie, tamaño, colores, condición, urgencia? ¿Análisis IA (R1)?
 5. Solicitud de adopción: ¿guardar las respuestas del formulario o tomarlas del perfil?
 6. ¿Albergue como entidad ligada a la mascota, compatibilidad, favoritos y mensajería? ¿Orden y fechas?
-7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.)
+7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.) **17 nov:** la app usa `8081` por defecto, pero la copia local del backend (rama `chore/entorno-local-errores-postman`, `53f39f5`) arranca en `8080` porque no tiene `server.port`; para probarla se usa `adopty.baseUrl=http://10.0.2.2:8080/` en `local.properties`.
 8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
+9. Creación de publicación (PC1, 2,46 s): el frontend enviará fotos JPEG de máx. 1080 px y ~500 KB (spec 09). En el backend, ¿se pueden subir las fotos a Cloudinary en paralelo, agregar una transformación entrante (`width: 1080, crop: limit, quality: auto`) y bajar `max-file-size` a ~2 MB?
+10. Contraseña: el mensaje de validación dice "entre 8 y 255 caracteres" pero el límite real es 8–32 (`UserConstant.PASSWORD_MAX_LENGTH`). ¿Corriges el texto, o el límite correcto es 255?

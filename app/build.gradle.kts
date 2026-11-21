@@ -9,7 +9,7 @@ plugins {
 }
 
 // Valores locales (no se suben al repo): permiten cambiar la URL del backend,
-// por ejemplo para un celular físico: adopty.baseUrl=http://192.168.1.20:8080/
+// por ejemplo para un celular físico: adopty.baseUrl=http://192.168.1.20:8081/
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -31,7 +31,7 @@ android {
 
     buildTypes {
         debug {
-            val baseUrl = localProperties.getProperty("adopty.baseUrl", "http://10.0.2.2:8080/")
+            val baseUrl = localProperties.getProperty("adopty.baseUrl", "http://10.0.2.2:8081/")
             buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         }
         release {
@@ -78,6 +78,9 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.datastore.preferences)
+
+    // Orientación EXIF de las fotos antes de comprimirlas (spec 09)
+    implementation(libs.androidx.exifinterface)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

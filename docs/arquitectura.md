@@ -32,6 +32,7 @@ app/src/main/java/<paquete>/
 ├── core/
 │   ├── network/                 // Retrofit, OkHttp, interceptor del token, Result/ApiError
 │   ├── session/                 // guardar token (DataStore)
+│   ├── image/                   // compresión de fotos antes de subirlas (spec 09)
 │   └── ui/                      // componentes reutilizables: PetCard, Chip, EstadoError, Cargando…
 ├── ui/theme/                    // Color.kt, Type.kt, Theme.kt
 ├── navigation/                  // AdoptyNavHost, rutas, BottomNavBar
@@ -59,6 +60,7 @@ app/src/main/java/<paquete>/
 | Sesión | DataStore Preferences |
 | Mapa | Maps Compose (Google Maps) — requiere API key, ver sprint 3 |
 | Cámara / galería | Photo Picker (`ActivityResultContracts.PickVisualMedia`) |
+| Orientación de fotos | `androidx.exifinterface` (compresión antes de subir, spec 09) |
 | Ubicación | Fused Location Provider |
 | Tests | JUnit4, MockK, kotlinx-coroutines-test, Turbine, Compose UI Test, MockWebServer |
 

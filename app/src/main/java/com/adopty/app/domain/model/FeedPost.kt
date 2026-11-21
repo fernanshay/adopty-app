@@ -18,23 +18,27 @@ data class PostAuthor(
 data class PostPet(
     val id: Long?,
     val name: String,
-    val specie: Specie,
+    /** Nulo en reportes del backend real (el reporte no indica especie). */
+    val specie: Specie?,
     val breed: String,
     val ageYears: Int?,
     val photoUrls: List<String>,
 )
 
 /**
- * Publicación del feed (spec 01): adopción o reporte.
- * [id] es el id de la publicación (ADOPTION) o del reporte (REPORT); como vienen de tablas distintas,
- * la clave única en la lista es [key].
+ * Tarjeta del Feed (spec 01): una publicación de adopción o un reporte (ver GLOSSARY.md).
+ * [id] es el id de la mascota (ADOPTION, porque el backend no envía id de publicación y una mascota tiene una
+ * sola publicación activa) o el id del reporte (REPORT); como vienen de tablas distintas, la clave única en la
+ * lista es [key].
  */
 data class FeedPost(
     val id: Long,
     val type: PostType,
-    val author: PostAuthor,
+    /** Nulo con el backend real: la publicación no trae autor (ver api-contract.md → F1). */
+    val author: PostAuthor?,
     val pet: PostPet,
-    val district: String,
+    /** Nulo con el backend real: ni la mascota ni la publicación tienen distrito. */
+    val district: String?,
     val createdAt: LocalDateTime,
     val description: String,
     val tags: List<String>,

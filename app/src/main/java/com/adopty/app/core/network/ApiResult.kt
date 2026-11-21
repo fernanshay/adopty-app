@@ -28,6 +28,9 @@ sealed interface ApiError {
 
     /** La respuesta llegó pero no se pudo leer (JSON distinto al esperado). */
     data object Unexpected : ApiError
+
+    /** Una foto elegida no se pudo leer; no se llegó a llamar al backend (spec 09, IMG_CA08). */
+    data object InvalidImage : ApiError
 }
 
 /** Ejecuta una llamada de Retrofit y convierte cualquier fallo en [ApiResult.Failure]. */

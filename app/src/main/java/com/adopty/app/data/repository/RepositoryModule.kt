@@ -1,5 +1,6 @@
 package com.adopty.app.data.repository
 
+import com.adopty.app.data.remote.PetApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -7,8 +8,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Qué implementación de cada repositorio usa la app. En S1 todo es Fake; en S2 se cambia
- * la línea de cada repositorio a su versión Remote (docs/arquitectura.md).
+ * Qué implementación de cada repositorio usa la app (docs/arquitectura.md). Desde S2 se usa el backend
+ * real; lo que el backend aún no tiene sigue en Fake dentro de cada repositorio remoto.
+ * Para volver a datos falsos (por ejemplo, sin backend), cambiar la línea por la versión Fake.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -16,9 +18,18 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideFeedRepository(): FeedRepository = FakeFeedRepository()
+    fun provideAuthRepository(remote: RemoteAuthRepository): AuthRepository = remote
 
     @Provides
     @Singleton
-    fun providePetRepository(): PetRepository = FakePetRepository()
+    fun provideFeedRepository(remote: RemoteFeedRepository): FeedRepository = remote
+
+    @Provides
+    @Singleton
+    fun providePetRepository(petApi: PetApi): PetRepository =
+        RemotePetRepository(petApi, fallback = FakePetRepository())
+
+    @Provides
+    @Singleton
+    fun providePublicationRepository(remote: RemotePublicationRepository): PublicationRepository = remote
 }

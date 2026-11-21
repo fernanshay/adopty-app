@@ -24,6 +24,8 @@
     <string name="state_loading">Cargando…</string>
     <string name="state_error_title">Algo salió mal</string>
     <string name="state_error_default">No pudimos cargar la información. Revisa tu conexión.</string>
+    <string name="photo_preparing">Preparando fotos…</string>
+    <string name="photo_error_unreadable">No se pudo leer una de las fotos. Elige otra.</string>
     <string name="state_retry">Reintentar</string>
     <string name="state_empty_default">Aún no hay nada por aquí</string>
 
@@ -139,6 +141,67 @@
     <string name="adoption_request_title">Solicitud de adopción</string>
     <string name="contact_shelter_title">Contactar al albergue</string>
     <string name="sheet_coming_soon">Formulario para la mascota %1$d · en construcción</string>
+
+    <!-- Acceso: login y registro (spec 00) -->
+    <string name="auth_login_title">Bienvenido a Adopty</string>
+    <string name="auth_login_subtitle">Ingresa para adoptar, reportar y ayudar a las mascotas de Lima.</string>
+    <string name="auth_email">Correo electrónico</string>
+    <string name="auth_password">Contraseña</string>
+    <string name="auth_confirm_password">Confirmar contraseña</string>
+    <string name="auth_show_password">Mostrar</string>
+    <string name="auth_hide_password">Ocultar</string>
+    <string name="auth_login_button">Ingresar</string>
+    <string name="auth_no_account">¿No tienes cuenta?</string>
+    <string name="auth_create_account_link">Crear cuenta</string>
+    <string name="auth_have_account">¿Ya tienes cuenta?</string>
+    <string name="auth_login_link">Ingresar</string>
+    <string name="auth_notice_session_expired">Tu sesión expiró. Vuelve a ingresar.</string>
+    <string name="auth_notice_account_created">Cuenta creada. Ingresa con tu correo y contraseña.</string>
+    <string name="auth_error_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="auth_error_network">No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="auth_error_generic">Algo salió mal. Inténtalo de nuevo.</string>
+
+    <string name="register_title">Crea tu cuenta</string>
+    <string name="register_step">Paso %1$d de 2</string>
+    <string name="register_step1_title">Tu cuenta</string>
+    <string name="register_step2_title">Tu estilo de vida</string>
+    <string name="register_step2_subtitle">Nos ayuda a calcular tu compatibilidad con cada mascota.</string>
+    <string name="register_first_name">Nombre</string>
+    <string name="register_last_name">Apellido</string>
+    <string name="register_phone">Teléfono (opcional)</string>
+    <string name="register_continue">Continuar</string>
+    <string name="register_back">Atrás</string>
+    <string name="register_submit">Crear cuenta</string>
+    <string name="register_hours_away">Horas fuera de casa al día (0 a 24)</string>
+    <string name="register_has_children">¿Hay niños en casa?</string>
+    <string name="register_has_other_pets">¿Tienes otras mascotas?</string>
+    <string name="register_housing">Tipo de vivienda</string>
+    <string name="register_activity">Tu nivel de actividad</string>
+    <string name="answer_yes">Sí</string>
+    <string name="answer_no">No</string>
+    <string name="housing_apartment">Departamento</string>
+    <string name="housing_house">Casa</string>
+    <string name="housing_house_with_garden">Casa con jardín</string>
+    <string name="housing_farm">Granja</string>
+    <string name="housing_shelter">Albergue</string>
+    <string name="housing_other">Otro</string>
+    <string name="activity_low">Bajo</string>
+    <string name="activity_medium">Medio</string>
+    <string name="activity_high">Alto</string>
+
+    <string name="field_error_required">Este campo es obligatorio</string>
+    <string name="field_error_too_long">Máximo %1$d caracteres</string>
+    <string name="field_error_invalid_email">Ingresa un correo válido</string>
+    <string name="field_error_invalid_phone">Ingresa de 7 a 20 dígitos, con + opcional</string>
+    <string name="field_error_password_length">Usa entre 8 y 32 caracteres</string>
+    <string name="field_error_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="field_error_email_taken">Ya existe una cuenta con este correo</string>
+    <string name="field_error_hours_away">Ingresa un número de 0 a 24</string>
+
+    <!-- Cuenta provisional en Perfil (spec 00, AUTH_CA07; la reemplaza la spec 05) -->
+    <string name="account_title">Mi cuenta</string>
+    <string name="account_signed_in_as">Sesión iniciada como</string>
+    <string name="account_sign_out">Cerrar sesión</string>
 
     <!-- Textos de ejemplo para @Preview -->
     <string name="preview_button">Solicitar adopción</string>

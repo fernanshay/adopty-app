@@ -18,6 +18,7 @@ object Spacing {
 
 /** Tamaños fijos de componentes. */
 object Sizes {
+    val authLogo = 72.dp
     val iconButton = 36.dp
     val optionsButton = 32.dp
     val headerButton = 40.dp
