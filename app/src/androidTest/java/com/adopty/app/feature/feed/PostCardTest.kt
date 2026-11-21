@@ -1,6 +1,7 @@
 package com.adopty.app.feature.feed
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -10,8 +11,11 @@ import com.adopty.app.R
 import com.adopty.app.data.repository.FakeData
 import com.adopty.app.domain.model.FeedPost
 import com.adopty.app.domain.model.PostType
+import com.adopty.app.domain.model.ReportType
+import androidx.compose.ui.unit.dp
 import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -66,5 +70,18 @@ class PostCardTest {
         show(adoption, onDetailClick = { clicks++ })
         composeRule.onNodeWithText(context.getString(R.string.post_view_pet)).performClick()
         assertEquals(1, clicks)
+    }
+
+    @Test
+    fun FEED_CA08_unTituloMuyLargoNoAplastaLaEtiquetaDeEstado() {
+        val longTitle = "Gato encontrado en Barranco cerca del malecón y de la bajada de los baños"
+        show(report.copy(pet = report.pet.copy(name = longTitle)))
+
+        // "Reporte: Encontrado" necesita unos 130 dp en una sola línea. Con el defecto, el título largo se queda con
+        // todo el ancho y la etiqueta se aplasta (en pantalla se parte en 4 líneas).
+        val label = context.getString(if (report.reportType == ReportType.LOST) R.string.post_status_lost else R.string.post_status_found)
+        val bounds = composeRule.onNodeWithText(label).getBoundsInRoot()
+        val width = bounds.right - bounds.left
+        assertTrue("la etiqueta solo mide $width de ancho", width > 100.dp)
     }
 }

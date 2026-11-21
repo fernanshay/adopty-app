@@ -34,6 +34,9 @@ data class PetRequestDto(
 data class PublicationResponseDto(
     val title: String? = null,
     val detail: String? = null,
+    val location: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val publicationDate: String? = null,
     val publicationType: String? = null,
     val petId: Long,
