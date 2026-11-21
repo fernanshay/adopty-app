@@ -22,8 +22,8 @@
 
 | # | Método y ruta | Uso en la app | Spec | Estado |
 |---|---|---|---|---|
-| A1 | `POST /api/auth/register` | Registro | 00 | DIFERENTE |
-| A2 | `POST /api/auth/login` | Inicio de sesión → token | 00 | DIFERENTE |
+| A1 | `POST /api/auth/register` | Registro | 00 | DIFERENTE (conectado en S2: `POST /api/users`) |
+| A2 | `POST /api/auth/login` | Inicio de sesión → token | 00 | DIFERENTE (conectado en S2) |
 | U1 | `GET /api/users/me` | Mi perfil | 05 | DIFERENTE |
 | U2 | `PUT /api/users/me/lifestyle` | Editar perfil de compatibilidad | 05 | DIFERENTE |
 | F1 | `GET /api/feed?filter=ALL\|ADOPTION\|LOST\|FOUND&q=&page=&size=` | Feed principal | 01 | DIFERENTE (conectado en S2 combinando publicaciones + mascotas + reportes) |
@@ -228,6 +228,15 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | Una mascota solo puede tener una publicación activa (`POST /api/publications` → 409 si ya existe) | En el feed real no debería haber publicaciones duplicadas de la misma mascota. |
 | Al aprobar una solicitud: la mascota pasa a `ADOPTED`, las demás pendientes a `NOT_SELECTED` y la publicación se cierra | Coherente con PET_CA06 y con el seguimiento de solicitudes (AD2). |
 
+### Verificado contra el backend real (21 nov 2026, copia local `53f39f5`, puerto 8080)
+| Tema | Resultado |
+|---|---|
+| `expiresIn` del login | Viene en **segundos** (`900`). El JWT trae `{iss, sub, role, exp, iat}`; `sub` es el id del usuario y `role` es `USER`/`SHELTER`/`ADMIN`. |
+| Registro (A1) | 201 con el usuario (sin id ni rol, y `phone: null`). Correo repetido → **409** `"Ya existe un usuario registrado con el correo: …"`. |
+| Errores de validación | 400 con `validations` cuyas claves son los nombres del DTO (`firstName`, `email`, `password`…). Los mensajes llegan en español. |
+| Contraseña | El límite real es **8 a 32** (33 da 400), pero el mensaje dice "entre 8 y 255 caracteres". Es un error de texto en `UserValidateMessage.PASSWORD_LENGTH`. |
+| Token inválido o vencido | Un `Authorization: Bearer` malo devuelve **401 incluso en endpoints públicos** (`GET /api/reports`). Por eso la app nunca envía un token que ya venció localmente. |
+
 ### Preguntas para Stefany
 1. Feed: agregar `idPublication`, mascota embebida (nombre, foto principal) y paginación; implementar `GET /api/publications`.
 2. Token: ¿alargar a 24 h en desarrollo o agregar refresh token?
@@ -238,3 +247,4 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 7. Puerto: ¿el `8081` es definitivo o solo de tu máquina? (El frontend usaba `8080` por defecto.) **17 nov:** la app usa `8081` por defecto, pero la copia local del backend (rama `chore/entorno-local-errores-postman`, `53f39f5`) arranca en `8080` porque no tiene `server.port`; para probarla se usa `adopty.baseUrl=http://10.0.2.2:8080/` en `local.properties`.
 8. Reportes: el prototipo tiene "Avistado" además de perdido/encontrado. ¿Se agregará `SIGHTED` a `ReportType`?
 9. Creación de publicación (PC1, 2,46 s): el frontend enviará fotos JPEG de máx. 1080 px y ~500 KB (spec 09). En el backend, ¿se pueden subir las fotos a Cloudinary en paralelo, agregar una transformación entrante (`width: 1080, crop: limit, quality: auto`) y bajar `max-file-size` a ~2 MB?
+10. Contraseña: el mensaje de validación dice "entre 8 y 255 caracteres" pero el límite real es 8–32 (`UserConstant.PASSWORD_MAX_LENGTH`). ¿Corriges el texto, o el límite correcto es 255?

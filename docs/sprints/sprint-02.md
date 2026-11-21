@@ -38,18 +38,18 @@ Cada tarea ≤ medio día. Se adelantó al 17 nov.
 - [x] Binding de Hilt a `RemotePetRepository`; prueba manual con el backend local. → Probado el 17 nov en emulador API 37: el Feed muestra los reportes reales (la base local no tiene mascotas ni publicaciones).
 
 ### H4 — Autenticación (spec 00 v2, **requiere aprobación**)
-- [ ] Aprobar spec 00 v2 (registro en 2 pasos, rol desde el JWT, diseño con previews de Compose).
-- [ ] 🔴🟢 `CredentialsValidator`, `JwtRoleParser`, `SessionRepository` (DataStore).
-- [ ] 🔴🟢 `AuthInterceptor` + manejo global de 401 (AUTH_CA05, CA06).
-- [ ] 🔴🟢 `RemoteAuthRepository` (A1, A2) con MockWebServer.
-- [ ] 🔴🟢 `LoginViewModel` + `LoginScreen` (previews de los estados).
-- [ ] 🔴🟢 `RegisterViewModel` + `RegisterScreen` en 2 pasos (previews).
-- [ ] 🔴🟢 `SplashViewModel` + ruta inicial; cerrar sesión (AUTH_CA07, el botón vive en Perfil).
+- [x] Aprobar spec 00 v2 (registro en 2 pasos, rol desde el JWT, diseño con previews de Compose).
+- [x] 🔴🟢 `CredentialsValidator`, `JwtRoleParser`, `SessionRepository` (DataStore).
+- [x] 🔴🟢 `AuthInterceptor` + manejo global de 401 (AUTH_CA05, CA06).
+- [x] 🔴🟢 `RemoteAuthRepository` (A1, A2) con MockWebServer.
+- [x] 🔴🟢 `LoginViewModel` + `LoginScreen` (previews de los estados).
+- [x] 🔴🟢 `RegisterViewModel` + `RegisterScreen` en 2 pasos (previews).
+- [x] 🔴🟢 `StartViewModel` + ruta inicial; cerrar sesión (AUTH_CA07, botón provisional en Perfil).
 
 ### Cierre
-- [ ] `./gradlew testDebugUnitTest`, `lint` y `assembleDebug` en verde; tests de UI en emulador.
-- [ ] Prueba manual contra el backend local (Docker + `mvn spring-boot:run`): feed, perfil, registro, login.
-- [ ] Actualizar `api-contract.md` (estados de A1, A2, U1, F1, P1) y specs 00, 01 y 02.
+- [x] `./gradlew testDebugUnitTest`, `lint` y `assembleDebug` en verde; tests de UI en emulador (21 nov: 179 unitarios, 47 de UI, lint sin errores).
+- [x] Prueba manual contra el backend local (Docker + `mvn spring-boot:run`) en emulador API 37: registro de 2 pasos, login, credenciales incorrectas, sesión guardada al reabrir, cerrar sesión y Feed con reportes reales. **Sin probar:** perfil de mascota real (la base no tiene mascotas) y el 401 por token vencido (tarda 15 min; solo cubierto por tests).
+- [x] Actualizar `api-contract.md` (estados de A1, A2, U1, F1, P1) y specs 00, 01 y 02.
 
 ## Demo del sprint
 Registrarse, iniciar sesión, ver el Feed con publicaciones y reportes reales y abrir el perfil de una mascota.

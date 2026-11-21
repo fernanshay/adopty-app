@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aprobada (21 nov 2026) |
+| Estado | Hecha (21 nov 2026); el 401 por token vencido solo está probado con tests, no tras 15 min reales |
 | Sprint | S2 |
 | Figma | No existe. Se aprueba con previews de Compose (mismo criterio que la spec 10), con el estilo del prototipo: tarjetas blancas, botón degradado naranja (`PrimaryGradientButton`), solo colores de `ui/theme`. |
 | Endpoints | A1 `POST /api/users`, A2 `POST /api/auth/login`, U1 `GET /api/users/me` |
@@ -35,7 +35,8 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
   (selector 0–24), "¿Hay niños en casa?" (Sí/No), "¿Tienes otras mascotas?" (Sí/No), tipo de vivienda
   (6 valores de `HousingType`), nivel de actividad (Bajo/Medio/Alto); botón "Crear cuenta".
   "Atrás" vuelve al paso 1 sin perder datos.
-- **Cerrar sesión:** opción en Perfil (spec 05).
+- **Cerrar sesión:** botón **provisional** en la pestaña Perfil (correo del usuario + "Cerrar sesión") hasta
+  que la spec 05 lo reemplace.
 
 ## Estados de UI
 - Cargando: botón con indicador y formulario bloqueado.
@@ -44,7 +45,8 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
 - Vacío: no aplica.
 
 ## Datos necesarios
-- `Session(token, role, expiresAt)` guardada en DataStore (`core/session`).
+- `Session(token, role, expiresAt)` y el último correo usado, guardados en DataStore (`core/session`).
+  `expiresIn` del backend viene en **segundos**.
 - `NewAccount` (paso 1 + paso 2) → `UserRequestDto`.
 - `Role { USER, SHELTER, ADMIN }` leído del claim `role` del JWT (sin validar la firma: solo se usa para
   mostrar u ocultar opciones; el backend vuelve a validar en cada petición).
@@ -61,7 +63,9 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
 - **AUTH_CA05** — Todas las peticiones con sesión llevan `Authorization: Bearer <token>` (interceptor);
   sin sesión no se agrega la cabecera.
 - **AUTH_CA06** — Si un endpoint protegido responde 401, se borra la sesión y se vuelve al Login con el
-  mensaje "Tu sesión expiró. Vuelve a ingresar." (Publicar guarda su borrador antes, PUB_CA10.)
+  mensaje "Tu sesión expiró. Vuelve a ingresar." (Publicar guarda su borrador antes, PUB_CA10.) Un 401 del
+  propio login no cuenta: significa credenciales incorrectas (AUTH_CA03). Tras volver a ingresar se va
+  **siempre al Feed**, aunque el usuario estuviera en otra pantalla.
 - **AUTH_CA07** — "Cerrar sesión" borra la sesión y vuelve al Login.
 - **AUTH_CA08** — Al abrir la app: con sesión guardada y no vencida → Feed; si no hay sesión o ya venció →
   se borra y va al Login.
@@ -69,6 +73,11 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
   con 201 se inicia sesión automáticamente con el mismo correo y contraseña (A2) y se va al Feed.
 - **AUTH_CA10** — Si A1 responde 400 con `validations`, cada mensaje se muestra en su campo y, si el campo es
   del paso 1, se vuelve a ese paso; si el correo ya existe (409 o 400 de correo), se muestra bajo "Correo".
+- **AUTH_CA12** — Al iniciar sesión se guarda el correo usado; la próxima vez el Login lo muestra escrito.
+  La contraseña nunca se guarda (solo vive en memoria durante el registro, para AUTH_CA09); el autocompletado
+  del sistema puede sugerirla.
+- **AUTH_CA13** — Si A1 responde 201 pero el login automático falla, se va al Login con "Cuenta creada. Ingresa con
+  tu correo y contraseña." y el correo ya escrito; no se vuelve a pedir el registro.
 - **AUTH_CA11** — El rol se obtiene del claim `role` del token; si falta o no se reconoce se toma `USER`.
 
 ## Tests previstos
@@ -76,13 +85,24 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
 |---|---|---|
 | AUTH_CA01, CA04 | `CredentialsValidatorTest` (correo, contraseña, teléfono, nombres) | Unitario |
 | AUTH_CA11 | `JwtRoleParserTest` | Unitario |
-| AUTH_CA02, CA08 | `SessionRepositoryTest` (DataStore en archivo temporal, reloj inyectado) | Datos |
+| AUTH_CA02, CA08, CA12 | `SessionRepositoryTest` (DataStore en archivo temporal, reloj inyectado) | Datos |
 | AUTH_CA05, CA06 | `AuthInterceptorTest` (MockWebServer) | Datos |
 | — | `RemoteAuthRepositoryTest` (MockWebServer: login y registro) | Datos |
 | AUTH_CA01–CA03 | `LoginViewModelTest` | ViewModel |
 | AUTH_CA04, CA09, CA10 | `RegisterViewModelTest` | ViewModel |
 | AUTH_CA08 | `SplashViewModelTest` | ViewModel |
-| AUTH_CA06, CA07 | `SessionEventsTest` (cierre de sesión → navegación al Login) | ViewModel |
+| AUTH_CA07, CA13 | `StartAndAccountViewModelTest`, `RegisterViewModelTest` (evento `AccountCreated`) | ViewModel |
+| — | `AuthRoutesTest` (las pantallas de acceso no llevan barra inferior) | Navegación |
+| AUTH_CA01, CA03, CA04, CA06, CA09, CA10, CA13 | `AuthScreensTest` (Compose en emulador) | UI |
+
+## Implementación (21 nov 2026)
+- `core/session`: `Session`, `JwtRoleParser`, `SessionRepository` (DataStore), `AuthInterceptor`, `SessionEvents`.
+- `data`: `AuthApi`, `RemoteAuthRepository`, DTOs y mapper. `feature/auth`: validador, `LoginViewModel`,
+  `RegisterViewModel`, `StartViewModel` y sus pantallas. `feature/profile`: `AccountScreen` (provisional).
+- Capturas de todos los estados para aprobar el diseño: `docs/specs/capturas/00-auth/` (se regeneran con
+  `AuthScreenshotsTest`; ver su comentario).
+- Probado en emulador contra el backend real: registro de 2 pasos, login, credenciales incorrectas, reabrir con
+  sesión, cerrar sesión (los datos del paso 2 llegan correctos a `GET /api/users/me`).
 
 ## Fuera de alcance
 - Recuperar contraseña, iniciar sesión con Google y verificar el correo.
@@ -94,4 +114,8 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
    sin refresh, así que hay que volver a ingresar seguido hasta que Stefany lo alargue (pregunta 2 del contrato).
 2. **Distrito fuera del registro**: el backend no lo guarda (pregunta 3 a Stefany).
 3. Registro en 2 pasos con inicio de sesión automático (AUTH_CA09) y rol leído del claim `role` del token (AUTH_CA11).
-4. Diseño aprobado con previews de Compose (no hay pantalla en Figma).
+4. Diseño aprobado con previews de Compose (no hay pantalla en Figma). Antes de abrir el PR se muestran capturas
+   del emulador (login, los 2 pasos del registro, errores y carga) para aprobar o pedir ajustes.
+5. **Sesión vencida:** al volver a ingresar se va siempre al Feed; los formularios largos se protegen con borrador
+   (PUB_CA10 y, en S3, Reportar).
+6. **Qué se guarda:** token, rol, vencimiento y último correo; nunca la contraseña.
