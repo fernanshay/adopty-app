@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.adopty.app.core.form.FieldError
 
 /** AUTH_CA01 (botón "Ingresar") y AUTH_CA04 (paso 1 del registro), con los límites del backend. */
 class CredentialsValidatorTest {

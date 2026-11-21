@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,66 +24,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import com.adopty.app.R
+import com.adopty.app.core.ui.FormTextField
 import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Shapes
 import com.adopty.app.ui.theme.Sizes
 import com.adopty.app.ui.theme.Spacing
-
-/** Textos de [FieldError] (`strings.xml`). */
-@Composable
-internal fun FieldError.asText(): String = when (this) {
-    FieldError.Required -> stringResource(R.string.field_error_required)
-    is FieldError.TooLong -> stringResource(R.string.field_error_too_long, max)
-    FieldError.InvalidEmail -> stringResource(R.string.field_error_invalid_email)
-    FieldError.InvalidPhone -> stringResource(R.string.field_error_invalid_phone)
-    FieldError.PasswordLength -> stringResource(R.string.field_error_password_length)
-    FieldError.PasswordMismatch -> stringResource(R.string.field_error_password_mismatch)
-    FieldError.EmailTaken -> stringResource(R.string.field_error_email_taken)
-    is FieldError.Server -> message
-}
-
-/** Campo de texto del acceso. [contentType] activa el autocompletado del sistema (correo, contraseña). */
-@Composable
-internal fun AuthTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    error: String? = null,
-    enabled: Boolean = true,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    contentType: ContentType? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingIcon: @Composable (() -> Unit)? = null,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (contentType != null) Modifier.semantics { this.contentType = contentType } else Modifier),
-        enabled = enabled,
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        singleLine = true,
-        shape = Shapes.item,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = keyboardActions,
-        visualTransformation = visualTransformation,
-        trailingIcon = trailingIcon,
-    )
-}
 
 /** Contraseña con "Mostrar / Ocultar". */
 @Composable
@@ -101,7 +50,7 @@ internal fun PasswordTextField(
     contentType: ContentType = ContentType.Password,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
-    AuthTextField(
+    FormTextField(
         value = value,
         onValueChange = onValueChange,
         label = label,
@@ -153,22 +102,6 @@ internal fun BrandHeader(title: String, subtitle: String, modifier: Modifier = M
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-/** Tarjeta blanca que agrupa los campos (estilo del prototipo). */
-@Composable
-internal fun AuthCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = Shapes.card,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = Spacing.xs,
-    ) {
-        Column(
-            modifier = Modifier.padding(Spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) { content() }
     }
 }
 

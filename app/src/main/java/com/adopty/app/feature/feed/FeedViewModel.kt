@@ -34,6 +34,15 @@ class FeedViewModel @Inject constructor(
     /** Botón "Reintentar" del estado de error (FEED_CA04). */
     fun retry() = loadFirstPage()
 
+    /** Otra pantalla creó algo (PUB_CA05): se guarda el aviso y se recarga el feed para que aparezca. */
+    fun onPublished(notice: FeedNotice) {
+        _uiState.update { it.copy(notice = notice) }
+        loadFirstPage()
+    }
+
+    /** La pantalla ya mostró (o descartó) el aviso. */
+    fun onNoticeShown() = _uiState.update { it.copy(notice = null) }
+
     /** Chip de filtro (FEED_CA05): marca el chip y vuelve a pedir el feed desde la primera página. */
     fun onFilterSelected(filter: FeedFilter) {
         if (filter == _uiState.value.selectedFilter && _uiState.value.content !is FeedContent.Error) return

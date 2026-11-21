@@ -21,6 +21,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object ProfileRoute
 @Serializable data class PetRoute(val petId: Long)
 
+/** Publicar mascota (spec 10). Solo la ve un albergue: el botón central lo lleva aquí (PUB_CA01). */
+@Serializable data object PublicationNewRoute
+
 /** Detalle de un reporte: provisional hasta que tenga spec (spec 01, FEED_CA09). */
 @Serializable data class ReportDetailRoute(val reportId: Long)
 

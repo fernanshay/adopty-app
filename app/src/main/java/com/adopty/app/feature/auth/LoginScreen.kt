@@ -33,6 +33,8 @@ import com.adopty.app.R
 import com.adopty.app.core.ui.PrimaryGradientButton
 import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Spacing
+import com.adopty.app.core.ui.FormCard
+import com.adopty.app.core.ui.FormTextField
 
 /** Aviso que se muestra arriba del Login según cómo se llegó a él. */
 enum class LoginNotice { SessionExpired, AccountCreated }
@@ -93,8 +95,8 @@ fun LoginScreen(
             null -> Unit
         }
 
-        AuthCard {
-            AuthTextField(
+        FormCard {
+            FormTextField(
                 value = state.email,
                 onValueChange = onEmailChange,
                 label = stringResource(R.string.auth_email),

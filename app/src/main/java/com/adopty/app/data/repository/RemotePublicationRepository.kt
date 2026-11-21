@@ -22,13 +22,18 @@ class RemotePublicationRepository @Inject constructor(
     private val json: Json,
 ) : PublicationRepository {
 
-    override suspend fun createPublication(publication: NewPublication, photos: List<Uri>): ApiResult<Long> {
+    override suspend fun createPublication(
+        publication: NewPublication,
+        photos: List<Uri>,
+        onPhotosPrepared: () -> Unit,
+    ): ApiResult<Long> {
         // Primero se comprimen todas: si una falla no se envía nada (IMG_CA08).
         val compressed = try {
             photos.map { imageCompressor.compress(it) }
         } catch (e: ImageDecodeException) {
             return ApiResult.Failure(ApiError.InvalidImage)
         }
+        onPhotosPrepared()
 
         val data = json.encodeToString(publication.toDto()).toRequestBody(JSON_MEDIA_TYPE)
         val parts = compressed.mapIndexed { index, image -> image.toPart(index + 1) }

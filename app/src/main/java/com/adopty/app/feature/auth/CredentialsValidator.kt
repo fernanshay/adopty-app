@@ -1,20 +1,6 @@
 package com.adopty.app.feature.auth
 
-/** Error de un campo del formulario. La pantalla lo convierte en un texto de `strings.xml`. */
-sealed interface FieldError {
-    data object Required : FieldError
-    data class TooLong(val max: Int) : FieldError
-    data object InvalidEmail : FieldError
-    data object InvalidPhone : FieldError
-    data object PasswordLength : FieldError
-    data object PasswordMismatch : FieldError
-
-    /** El backend respondió 409: ya existe una cuenta con ese correo. */
-    data object EmailTaken : FieldError
-
-    /** Mensaje de validación que devolvió el backend para el campo. */
-    data class Server(val message: String) : FieldError
-}
+import com.adopty.app.core.form.FieldError
 
 /**
  * Reglas del formulario, con los mismos límites que el backend (`UserRequestDTO`, `UserConstant`).

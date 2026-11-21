@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.adopty.app.core.form.FieldError
 
 /** Spec 00: registro en 2 pasos (AUTH_CA04, CA09, CA10 y CA13). */
 class RegisterViewModelTest {

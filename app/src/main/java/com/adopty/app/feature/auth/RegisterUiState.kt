@@ -3,6 +3,7 @@ package com.adopty.app.feature.auth
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.HousingType
 import com.adopty.app.domain.model.NewAccount
+import com.adopty.app.core.form.FieldError
 
 /** Campos del paso 1 que pueden mostrar error. */
 enum class RegisterField { FIRST_NAME, LAST_NAME, EMAIL, PHONE, PASSWORD, CONFIRM_PASSWORD }
