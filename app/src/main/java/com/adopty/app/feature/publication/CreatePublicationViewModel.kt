@@ -19,12 +19,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.adopty.app.core.draft.DraftKeeper
 import com.adopty.app.core.draft.DraftStore
+import com.adopty.app.core.location.LocationProvider
+import com.adopty.app.core.location.LocationResult
+import com.adopty.app.core.location.LocationStatus
 
 /** Publicar mascota (spec 10): PUB_CA02 a PUB_CA11. */
 @HiltViewModel
 class CreatePublicationViewModel @Inject constructor(
     private val repository: PublicationRepository,
     drafts: DraftStore<PublicationForm>,
+    private val location: LocationProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreatePublicationUiState())
@@ -60,14 +64,37 @@ class CreatePublicationViewModel @Inject constructor(
                 draftOffer = null,
             )
         }
-        viewModelScope.launch { draftKeeper.save(form) }
+        viewModelScope.launch { draftKeeper.save(form.forDraft()) }
     }
 
     /** "Recuperar": el borrador pasa al formulario. Las fotos hay que elegirlas de nuevo. */
     fun restoreDraft() {
         val offer = _uiState.value.draftOffer ?: return
-        _uiState.update { it.copy(form = offer, draftOffer = null, serverErrors = emptyMap(), error = null) }
+        // Si ya se obtuvo la ubicación, se conserva: el borrador no guarda coordenadas.
+        _uiState.update { it.copy(form = offer.copy(point = it.form.point), draftOffer = null, serverErrors = emptyMap(), error = null) }
     }
+
+    /**
+     * "Usar mi ubicación actual" (PUB_CA12): busca las coordenadas. El permiso ya lo pidió la pantalla; si no se
+     * concedió, [LocationProvider] responde [LocationResult.PermissionDenied]. Si una nueva búsqueda falla se conserva
+     * la ubicación obtenida antes.
+     */
+    fun onLocationRequested() {
+        if (_uiState.value.isSubmitting) return
+        _uiState.update { it.copy(locationStatus = LocationStatus.Locating) }
+        viewModelScope.launch {
+            when (val result = location.currentLocation()) {
+                is LocationResult.Found -> _uiState.update {
+                    it.copy(form = it.form.copy(point = result.point), locationStatus = LocationStatus.Obtained)
+                }
+                LocationResult.PermissionDenied -> _uiState.update { it.copy(locationStatus = LocationStatus.PermissionDenied) }
+                LocationResult.Unavailable -> _uiState.update { it.copy(locationStatus = LocationStatus.Unavailable) }
+            }
+        }
+    }
+
+    /** El usuario negó el permiso de ubicación en el diálogo del sistema: no hace falta buscar nada. */
+    fun onLocationPermissionDenied() = _uiState.update { it.copy(locationStatus = LocationStatus.PermissionDenied) }
 
     /** "Descartar" el borrador guardado (también al confirmar que se descarta el formulario, PUB_CA11). */
     fun discardDraft() {
@@ -137,6 +164,7 @@ class CreatePublicationViewModel @Inject constructor(
         val BACKEND_FIELDS = mapOf(
             "title" to PublicationField.TITLE,
             "detail" to PublicationField.DETAIL,
+            "location" to PublicationField.LOCATION,
             "pet.name" to PublicationField.NAME,
             "pet.breed" to PublicationField.BREED,
             "pet.age" to PublicationField.AGE,

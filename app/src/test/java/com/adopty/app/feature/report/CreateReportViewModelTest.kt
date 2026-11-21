@@ -19,6 +19,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.adopty.app.core.location.LocationResult
+import com.adopty.app.testutil.FakeLocationProvider
+import com.adopty.app.core.location.LocationStatus
 
 /** Spec 06: REP_CA02 a REP_CA08 y REP_CA10 de la pantalla "Reportar animal". */
 class CreateReportViewModelTest {
@@ -29,15 +32,22 @@ class CreateReportViewModelTest {
     private val repository = FakeReportRepository()
     private val drafts = FakeDraftStore<ReportForm>()
     private val compressor = FakeImageCompressor()
+    private val location = FakeLocationProvider()
     private val photos = List(3) { mockk<Uri>() }
 
-    private fun viewModel() = CreateReportViewModel(repository, compressor, drafts)
+    private fun viewModel() = CreateReportViewModel(repository, compressor, drafts, location)
 
-    private fun CreateReportViewModel.fillValidForm() = onFormChange {
+    private fun CreateReportViewModel.fillTexts() = onFormChange {
         it.copy(
             type = ReportType.LOST, title = " Perro perdido en Miraflores ",
             description = "Labrador dorado con collar rojo", location = "Parque Kennedy",
         )
+    }
+
+    /** Textos y también la ubicación obtenida con el botón (el backend exige latitud y longitud). */
+    private fun CreateReportViewModel.fillValidForm() {
+        fillTexts()
+        onLocationRequested()
     }
 
     private fun CreateReportViewModel.readyToSubmit(photoCount: Int = 2) {
@@ -108,7 +118,7 @@ class CreateReportViewModelTest {
 
     @Test
     fun REP_CA04_unaFotoIlegibleCancelaTodoSinCrearElReporte() {
-        val viewModel = CreateReportViewModel(repository, FakeImageCompressor(failOnCall = 2), drafts)
+        val viewModel = CreateReportViewModel(repository, FakeImageCompressor(failOnCall = 2), drafts, location)
         viewModel.readyToSubmit(photoCount = 3)
 
         viewModel.submit()
@@ -482,5 +492,111 @@ class CreateReportViewModelTest {
         viewModel.submit()
 
         assertEquals("Parque Kennedy", drafts.stored!!.location)
+    }
+
+    // --- REP_CA11: ubicación con GPS ---
+
+    @Test
+    fun REP_CA11_sinCoordenadasNoSePuedePublicar() {
+        val viewModel = viewModel()
+        viewModel.fillTexts()
+        viewModel.onPhotosPicked(photos.take(1))
+        assertFalse(viewModel.state.canSubmit)
+
+        viewModel.onLocationRequested()
+
+        assertTrue(viewModel.state.canSubmit)
+    }
+
+    @Test
+    fun REP_CA11_alPedirLaUbicacionPasaPorObteniendoYGuardaLasCoordenadas() {
+        location.gate = CompletableDeferred()
+        val viewModel = viewModel()
+
+        viewModel.onLocationRequested()
+        assertEquals(LocationStatus.Locating, viewModel.state.locationStatus)
+
+        location.gate!!.complete(Unit)
+
+        assertEquals(LocationStatus.Obtained, viewModel.state.locationStatus)
+        assertEquals(FakeLocationProvider.KENNEDY, viewModel.state.form.point)
+    }
+
+    @Test
+    fun REP_CA11_sinPermisoSeMuestraElMotivoYNoHayCoordenadas() {
+        location.result = LocationResult.PermissionDenied
+        val viewModel = viewModel()
+
+        viewModel.onLocationRequested()
+
+        assertEquals(LocationStatus.PermissionDenied, viewModel.state.locationStatus)
+        assertNull(viewModel.state.form.point)
+    }
+
+    @Test
+    fun REP_CA11_siElUsuarioNiegaElPermisoNiSiquieraSeBuscaLaUbicacion() {
+        val viewModel = viewModel()
+
+        viewModel.onLocationPermissionDenied()
+
+        assertEquals(LocationStatus.PermissionDenied, viewModel.state.locationStatus)
+        assertEquals(0, location.calls)
+    }
+
+    @Test
+    fun REP_CA11_sinSenalOConElGpsApagadoSeMuestraElMotivo() {
+        location.result = LocationResult.Unavailable
+        val viewModel = viewModel()
+
+        viewModel.onLocationRequested()
+
+        assertEquals(LocationStatus.Unavailable, viewModel.state.locationStatus)
+        assertNull(viewModel.state.form.point)
+    }
+
+    @Test
+    fun REP_CA11_siUnaNuevaBusquedaFallaSeConservaLaUbicacionYaObtenida() {
+        val viewModel = viewModel()
+        viewModel.onLocationRequested()
+        location.result = LocationResult.Unavailable
+
+        viewModel.onLocationRequested()
+
+        assertEquals(LocationStatus.Unavailable, viewModel.state.locationStatus)
+        assertEquals("sigue la anterior", FakeLocationProvider.KENNEDY, viewModel.state.form.point)
+    }
+
+    @Test
+    fun REP_CA11_alPublicarSeEnvianLasCoordenadas() = runTest {
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.events.test {
+            viewModel.submit()
+            awaitItem()
+        }
+
+        assertEquals(FakeLocationProvider.KENNEDY, repository.created.single().point)
+    }
+
+    @Test
+    fun REP_CA11_elBorradorNoGuardaLasCoordenadas() {
+        val viewModel = viewModel()
+        viewModel.fillValidForm()
+
+        assertNull(drafts.stored!!.point)
+        assertEquals("Parque Kennedy", drafts.stored!!.location)
+    }
+
+    @Test
+    fun REP_CA11_recuperarElBorradorConservaLasCoordenadasYaObtenidas() {
+        drafts.stored = ReportForm(type = ReportType.FOUND, title = "Gato encontrado", location = "Surco")
+        val viewModel = viewModel()
+        viewModel.onLocationRequested()
+
+        viewModel.restoreDraft()
+
+        assertEquals("Gato encontrado", viewModel.state.form.title)
+        assertEquals(FakeLocationProvider.KENNEDY, viewModel.state.form.point)
     }
 }

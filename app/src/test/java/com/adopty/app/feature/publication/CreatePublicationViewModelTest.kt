@@ -21,6 +21,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.adopty.app.core.location.LocationResult
+import com.adopty.app.testutil.FakeLocationProvider
+import com.adopty.app.core.location.LocationStatus
 
 /** Spec 10: PUB_CA02 a PUB_CA09 y PUB_CA11 de la pantalla "Publicar mascota". */
 class CreatePublicationViewModelTest {
@@ -30,18 +33,25 @@ class CreatePublicationViewModelTest {
 
     private val repository = FakePublicationRepository()
     private val drafts = FakeDraftStore<PublicationForm>()
+    private val location = FakeLocationProvider()
     private val photo1 = mockk<Uri>()
     private val photo2 = mockk<Uri>()
     private val photo3 = mockk<Uri>()
 
-    private fun viewModel() = CreatePublicationViewModel(repository, drafts)
+    private fun viewModel() = CreatePublicationViewModel(repository, drafts, location)
 
-    private fun CreatePublicationViewModel.fillValidForm() = onFormChange {
+    private fun CreatePublicationViewModel.fillTexts() = onFormChange {
         it.copy(
             title = " Canela busca hogar ", detail = "Rescatada en Miraflores", name = "Canela", breed = "Mestiza",
-            age = "2", weight = "12,5", description = "Juguetona",
+            age = "2", weight = "12,5", description = "Juguetona", location = " Miraflores, Lima ",
             specie = Specie.DOG, gender = Gender.FEMALE, idealHousing = HousingType.HOUSE, energyLevel = ActivityLevel.MEDIUM,
         )
+    }
+
+    /** Textos y también la ubicación obtenida con el botón (el backend exige latitud y longitud). */
+    private fun CreatePublicationViewModel.fillValidForm() {
+        fillTexts()
+        onLocationRequested()
     }
 
     private fun CreatePublicationViewModel.readyToSubmit() {
@@ -438,5 +448,91 @@ class CreatePublicationViewModelTest {
         viewModel.onFormChange { it.copy(name = "Otro") }
 
         assertEquals(savesBefore, drafts.saves)
+    }
+
+    // --- PUB_CA12: ubicación con GPS ---
+
+    @Test
+    fun PUB_CA12_sinCoordenadasNoSePuedePublicar() {
+        val viewModel = viewModel()
+        viewModel.fillTexts()
+        viewModel.onPhotosPicked(listOf(photo1))
+        assertFalse(viewModel.uiState.value.canSubmit)
+
+        viewModel.onLocationRequested()
+
+        assertTrue(viewModel.uiState.value.canSubmit)
+    }
+
+    @Test
+    fun PUB_CA12_alPedirLaUbicacionPasaPorObteniendoYGuardaLasCoordenadas() {
+        location.gate = CompletableDeferred()
+        val viewModel = viewModel()
+
+        viewModel.onLocationRequested()
+        assertEquals(LocationStatus.Locating, viewModel.uiState.value.locationStatus)
+
+        location.gate!!.complete(Unit)
+
+        assertEquals(LocationStatus.Obtained, viewModel.uiState.value.locationStatus)
+        assertEquals(FakeLocationProvider.KENNEDY, viewModel.uiState.value.form.point)
+    }
+
+    @Test
+    fun PUB_CA12_sinPermisoOSinSenalSeMuestraElMotivo() {
+        val viewModel = viewModel()
+        location.result = LocationResult.PermissionDenied
+        viewModel.onLocationRequested()
+        assertEquals(LocationStatus.PermissionDenied, viewModel.uiState.value.locationStatus)
+
+        location.result = LocationResult.Unavailable
+        viewModel.onLocationRequested()
+        assertEquals(LocationStatus.Unavailable, viewModel.uiState.value.locationStatus)
+        assertNull(viewModel.uiState.value.form.point)
+    }
+
+    @Test
+    fun PUB_CA12_siElUsuarioNiegaElPermisoNiSiquieraSeBuscaLaUbicacion() {
+        val viewModel = viewModel()
+
+        viewModel.onLocationPermissionDenied()
+
+        assertEquals(LocationStatus.PermissionDenied, viewModel.uiState.value.locationStatus)
+        assertEquals(0, location.calls)
+    }
+
+    @Test
+    fun PUB_CA12_alPublicarSeEnvianLaUbicacionYLasCoordenadas() = runTest {
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.events.test {
+            viewModel.submit()
+            awaitItem()
+        }
+
+        val (publication, _) = repository.calls.single()
+        assertEquals("Miraflores, Lima", publication.location)
+        assertEquals(FakeLocationProvider.KENNEDY, publication.point)
+    }
+
+    @Test
+    fun PUB_CA12_laValidacionDelBackendParaLaUbicacionSeMuestraEnSuCampo() {
+        repository.result = ApiResult.Failure(ApiError.Http(400, "Error", mapOf("location" to "La ubicacion es obligatoria")))
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.submit()
+
+        assertEquals(FieldError.Server("La ubicacion es obligatoria"), viewModel.uiState.value.fieldErrors[PublicationField.LOCATION])
+    }
+
+    @Test
+    fun PUB_CA12_elBorradorNoGuardaLasCoordenadas() {
+        val viewModel = viewModel()
+        viewModel.fillValidForm()
+
+        assertNull(drafts.stored!!.point)
+        assertEquals(" Miraflores, Lima ", drafts.stored!!.location)
     }
 }

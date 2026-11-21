@@ -3,6 +3,7 @@ package com.adopty.app.feature.publication
 import android.net.Uri
 import com.adopty.app.core.form.FieldError
 import com.adopty.app.core.image.PhotoList
+import com.adopty.app.core.location.LocationStatus
 
 /** En qué va el envío: primero se achican las fotos y luego se espera al backend (spec 09 y 10). */
 enum class PublishPhase { Idle, CompressingPhotos, Publishing }
@@ -31,15 +32,17 @@ data class CreatePublicationUiState(
     val error: PublishError? = null,
     /** Borrador guardado que se ofrece recuperar al abrir la pantalla (PUB_CA10); las fotos no se guardan. */
     val draftOffer: PublicationForm? = null,
+    /** En qué va "Usar mi ubicación actual" (PUB_CA12). */
+    val locationStatus: LocationStatus = LocationStatus.Idle,
 ) {
     val isSubmitting: Boolean get() = phase != PublishPhase.Idle
 
     val remainingPhotos: Int get() = PhotoList.remaining(photos)
 
-    /** PUB_CA02: todo válido, las cuatro elecciones hechas y de 1 a 5 fotos. */
+    /** PUB_CA02: todo válido, las cuatro elecciones hechas, coordenadas obtenidas (PUB_CA12) y de 1 a 5 fotos. */
     val canSubmit: Boolean
         get() = !isSubmitting && PublicationFormValidator.validate(form).isEmpty() && form.hasAllChoices &&
-            photos.size in 1..PhotoList.MAX
+            form.point != null && photos.size in 1..PhotoList.MAX
 
     /**
      * Errores que se muestran. "Obligatorio" no aparece en campos vacíos (el botón ya está deshabilitado);

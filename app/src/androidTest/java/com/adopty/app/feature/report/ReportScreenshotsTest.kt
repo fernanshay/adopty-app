@@ -12,6 +12,8 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import com.adopty.app.core.location.LocationStatus
+import com.adopty.app.domain.model.GeoPoint
 
 /**
  * No verifica nada: dibuja cada estado de "Reportar animal" y guarda una captura en
@@ -33,6 +35,7 @@ class ReportScreenshotsTest {
     private val form = ReportForm(
         type = ReportType.LOST, title = "Perro perdido en Miraflores",
         description = "Labrador dorado con collar rojo, responde al nombre de Rocky.", location = "Parque Kennedy, Miraflores",
+        point = GeoPoint(-12.1211, -77.0297),
     )
 
     private fun capture(name: String, state: CreateReportUiState) {
@@ -75,4 +78,16 @@ class ReportScreenshotsTest {
 
     @Test
     fun r07_con_borrador() = capture("07-con-borrador", CreateReportUiState(draftOffer = form))
+
+    @Test
+    fun r08_ubicacion_obteniendo() =
+        capture("08-ubicacion-obteniendo", CreateReportUiState(form.copy(point = null), photos, locationStatus = LocationStatus.Locating))
+
+    @Test
+    fun r09_ubicacion_sin_permiso() =
+        capture("09-ubicacion-sin-permiso", CreateReportUiState(form.copy(point = null), photos, locationStatus = LocationStatus.PermissionDenied))
+
+    @Test
+    fun r10_ubicacion_obtenida() =
+        capture("10-ubicacion-obtenida", CreateReportUiState(form, photos, locationStatus = LocationStatus.Obtained))
 }

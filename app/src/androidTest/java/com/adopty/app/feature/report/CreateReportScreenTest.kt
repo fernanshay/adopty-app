@@ -16,6 +16,8 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.adopty.app.core.location.LocationStatus
+import com.adopty.app.domain.model.GeoPoint
 
 /** Pantalla "Reportar animal" (spec 06) en Compose: tipo, fotos, fases de envío, errores y fotos pendientes. */
 class CreateReportScreenTest {
@@ -30,6 +32,7 @@ class CreateReportScreenTest {
     private val form = ReportForm(
         type = ReportType.LOST, title = "Perro perdido en Miraflores",
         description = "Labrador dorado con collar rojo", location = "Parque Kennedy",
+        point = GeoPoint(-12.1211, -77.0297),
     )
 
     private var submits = 0
@@ -38,6 +41,7 @@ class CreateReportScreenTest {
     private var dismissals = 0
     private var restores = 0
     private var discards = 0
+    private var locationClicks = 0
     private val removed = mutableListOf<Uri>()
     private val transforms = mutableListOf<(ReportForm) -> ReportForm>()
 
@@ -55,6 +59,7 @@ class CreateReportScreenTest {
                     onBack = {},
                     onRestoreDraft = { restores++ },
                     onDiscardDraft = { discards++ },
+                    onUseLocation = { locationClicks++ },
                 )
             }
         }
@@ -206,5 +211,52 @@ class CreateReportScreenTest {
         show(CreateReportUiState())
 
         composeRule.onNodeWithText(text(R.string.draft_found)).assertDoesNotExist()
+    }
+
+    @Test
+    fun REP_CA11_elBotonDeUbicacionAvisaAlTocarlo() {
+        show(CreateReportUiState(form.copy(point = null), photos))
+
+        composeRule.onNodeWithText(text(R.string.location_use_current)).performClick()
+
+        assertEquals(1, locationClicks)
+    }
+
+    @Test
+    fun REP_CA11_sinCoordenadasNoSePuedePublicarYSeExplicaPorQue() {
+        show(CreateReportUiState(form.copy(point = null), photos))
+
+        composeRule.onNodeWithText(text(R.string.report_submit)).assertIsNotEnabled()
+        composeRule.onNodeWithText(text(R.string.location_required_hint)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun REP_CA11_conCoordenadasMuestraUbicacionObtenida() {
+        show(CreateReportUiState(form, photos, locationStatus = LocationStatus.Obtained))
+
+        composeRule.onNodeWithText(context.getString(R.string.location_obtained, "-12.12110, -77.02970"))
+            .performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun REP_CA11_muestraObteniendoUbicacionMientrasBusca() {
+        show(CreateReportUiState(form.copy(point = null), photos, locationStatus = LocationStatus.Locating))
+
+        composeRule.onNodeWithText(text(R.string.location_locating)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun REP_CA11_sinPermisoMuestraElMotivoYUnAtajoALosAjustes() {
+        show(CreateReportUiState(form.copy(point = null), photos, locationStatus = LocationStatus.PermissionDenied))
+
+        composeRule.onNodeWithText(text(R.string.location_permission_denied)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.location_open_settings)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun REP_CA11_sinSenalMuestraElMotivo() {
+        show(CreateReportUiState(form.copy(point = null), photos, locationStatus = LocationStatus.Unavailable))
+
+        composeRule.onNodeWithText(text(R.string.location_unavailable)).performScrollTo().assertIsDisplayed()
     }
 }

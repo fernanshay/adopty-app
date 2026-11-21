@@ -8,6 +8,8 @@ data class ReportRequestDto(
     val title: String,
     val description: String,
     val location: String,
+    val latitude: Double,
+    val longitude: Double,
     val type: String,
 )
 

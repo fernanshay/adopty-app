@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Hecha (21 nov 2026). Falta solo publicar de punta a punta con fotos reales y medir el tiempo (IMG_CA10) |
+| Estado | Hecha y adaptada al backend actual (21 nov 2026). Falta solo publicar de punta a punta con fotos reales y medir el tiempo (IMG_CA10) |
 | Sprint | S3 (propuesto: necesita el login y el `NetworkModule` de S2) |
 | Figma | Sin pantalla propia: **se aprueba con las previews de Compose** (decisión del 17 nov). Entrada: botón central de la barra inferior ("Crear nuevo reporte o publicar mascota", nodo `70:3`). Estilo del formulario: 6B "Crear Reporte" (`71:1459`) |
 | Endpoints | PC1 `POST /api/publications/creation` (ver `api-contract.md`) |
@@ -37,6 +37,8 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 3. **Publicación:**
    - Título (obligatorio, máx. 150), con contador.
    - Detalle de la publicación (obligatorio, máx. 500), con contador.
+   - **Ubicación** (obligatoria, texto de máx. 200, por ejemplo el barrio o distrito) y el botón
+     **"Usar mi ubicación actual"** que obtiene la latitud y la longitud (PUB_CA12).
 4. **Datos de la mascota:**
    - Nombre (obligatorio, máx. 120).
    - Especie: chips **Perro / Gato** (obligatorio).
@@ -82,6 +84,16 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
   - texto demasiado largo → "Máximo N caracteres";
   - edad fuera de 0–50 o no entera → "Ingresa una edad entre 0 y 50";
   - peso vacío, no numérico o ≤ 0 → "Ingresa un peso mayor que 0".
+  Además hacen falta la ubicación en texto (≤200) y las coordenadas (PUB_CA12).
+- **PUB_CA12** — (backend `162aa4f`) Dado el formulario, cuando el usuario toca "Usar mi ubicación actual", entonces
+  se pide el permiso de ubicación y, si se concede, se obtienen la latitud y la longitud ("Obteniendo ubicación…",
+  luego "Ubicación obtenida"). Sin permiso o sin señal se muestra el motivo y no se puede publicar. Al publicar se
+  envían `location`, `latitude` y `longitude`. Las coordenadas no se guardan en el borrador (PUB_CA10).
+- **PUB_CA13** — (backend `162aa4f`) `POST /api/publications/creation` ya no recibe una parte JSON `data`: se envían
+  **campos de formulario planos** (`title`, `detail`, `location`, `latitude`, `longitude`, `pet.name`, `pet.breed`,
+  `pet.age`, `pet.weight`, `pet.description`, `pet.vaccinated`, `pet.sterilized`, `pet.goodWithChildren`,
+  `pet.goodWithOtherPets`, `pet.healthCondition` si hay, `pet.specie`, `pet.gender`, `pet.idealHousing`,
+  `pet.energyLevel`) más una parte `photos` por foto. Los errores `validations` vuelven con esas mismas claves.
 - **PUB_CA03** — Dadas las fotos, cuando el usuario agrega, quita o marca otra como principal, entonces la
   lista se actualiza en ese orden; no se pueden tener más de 5 ni publicar sin al menos 1.
 - **PUB_CA04** — Dado un formulario válido, cuando el usuario toca "Publicar mascota", entonces se llama
@@ -110,6 +122,8 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 |---|---|---|
 | PUB_CA01 | `JwtRoleParserTest` (lee `role` del token) y `CenterButtonDestinationTest` | Unitario |
 | PUB_CA02 | `PublicationFormValidatorTest` (un test por regla) | Unitario (lógica pura) |
+| PUB_CA12 | `CreatePublicationViewModelTest` con un proveedor de ubicación falso | ViewModel |
+| PUB_CA13 | `PublicationMapperTest` (campos planos) y `RemotePublicationRepositoryTest` (partes del multipart) | Datos |
 | PUB_CA02–CA04 | `CreatePublicationViewModelTest` con `FakePublicationRepository` | ViewModel |
 | PUB_CA05–CA09 | `CreatePublicationViewModelTest` (una respuesta del Fake por caso) | ViewModel |
 | PUB_CA06 | `ValidationErrorMapperTest` (`pet.name` → campo Nombre) | Unitario |
@@ -131,6 +145,16 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
   los textos y las elecciones; al volver a abrir la pantalla `DraftBanner` ofrece "Recuperar" o "Descartar" ("Vuelve a elegir
   las fotos"). Se borra al publicar, al descartar y al cerrar sesión; una sesión vencida (401) lo conserva. Probado en el
   emulador (se conserva al matar la app, se recupera, se descarta y cerrar sesión lo borra). Captura: `08-con-borrador.png`.
+
+## Ubicación y formato del backend actual (`162aa4f`, 21 nov 2026)
+- Campo "Ubicación (barrio o distrito)" y botón "Usar mi ubicación actual" (PUB_CA12), con los mismos componentes de
+  `core/location` que Reportar. Capturas: `docs/specs/capturas/10-publicacion/09` y `10`.
+- `POST /api/publications/creation` se envía como campos planos (PUB_CA13): `PublicationCreationRequestDto.toFormFields()` y
+  `@PartMap` en `PublicationApi`.
+- Verificado contra el backend real: con el cuerpo viejo (parte JSON `data`) responde 400; con los campos planos pasa la
+  validación y falla recién al subir la foto, porque el Cloudinary de la prueba era falso (500). **Sin probar:** publicar con
+  éxito de punta a punta (necesita un Cloudinary real). En el emulador, con una cuenta de albergue, se probó obtener la
+  ubicación.
 
 ## Fuera de alcance
 - Editar o cerrar una publicación existente, y ver la lista "Mis publicaciones" del albergue.

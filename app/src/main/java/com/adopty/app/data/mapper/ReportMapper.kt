@@ -7,5 +7,7 @@ fun NewReport.toDto() = ReportRequestDto(
     title = title,
     description = description,
     location = location,
+    latitude = point.latitude,
+    longitude = point.longitude,
     type = type.name,
 )

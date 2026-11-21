@@ -57,6 +57,8 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Sizes
 import com.adopty.app.ui.theme.Spacing
 import com.adopty.app.core.ui.DraftBanner
+import com.adopty.app.core.location.rememberLocationPermissionRequester
+import com.adopty.app.core.ui.LocationSection
 
 /**
  * Publicar mascota con estado (spec 10). Lanza el Photo Picker, pide confirmar antes de descartar (PUB_CA11)
@@ -77,6 +79,10 @@ fun CreatePublicationScreen(
     }
 
     val openPhotoPicker = rememberPhotoPickerLauncher(state.remainingPhotos) { viewModel.onPhotosPicked(it) }
+    val requestLocation = rememberLocationPermissionRequester(
+        onGranted = viewModel::onLocationRequested,
+        onDenied = viewModel::onLocationPermissionDenied,
+    )
 
     fun requestBack() {
         when {
@@ -112,6 +118,7 @@ fun CreatePublicationScreen(
         onRemovePhoto = viewModel::onPhotoRemoved,
         onMakePrimary = viewModel::onPhotoMadePrimary,
         onSubmit = viewModel::submit,
+        onUseLocation = requestLocation,
         onRestoreDraft = viewModel::restoreDraft,
         onDiscardDraft = viewModel::discardDraft,
         onBack = ::requestBack,
@@ -132,6 +139,7 @@ fun CreatePublicationScreen(
     modifier: Modifier = Modifier,
     onRestoreDraft: () -> Unit = {},
     onDiscardDraft: () -> Unit = {},
+    onUseLocation: () -> Unit = {},
 ) {
     val form = state.form
     val locked = state.isSubmitting
@@ -177,6 +185,16 @@ fun CreatePublicationScreen(
                     state, PublicationField.DETAIL, stringResource(R.string.publication_field_detail), form.detail,
                     max = PublicationFormValidator.DETAIL_MAX, locked = locked, lines = 3,
                     onChange = { value -> onFormChange { it.copy(detail = value) } },
+                )
+                TextField(
+                    state, PublicationField.LOCATION, stringResource(R.string.publication_field_location), form.location,
+                    locked = locked, onChange = { value -> onFormChange { it.copy(location = value) } },
+                )
+                LocationSection(
+                    status = state.locationStatus,
+                    point = form.point,
+                    onUseLocation = onUseLocation,
+                    enabled = !locked,
                 )
             }
 
