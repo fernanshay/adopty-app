@@ -42,4 +42,10 @@ class TopLevelDestinationTest {
         assertTrue(shouldShowBottomBar(routeOf<ProfileRoute>()))
         assertFalse(shouldShowBottomBar(routeOf<PetRoute>() + "/{petId}"))
     }
+
+    @Test
+    fun REP_CA01_elFormularioDeReportarEsPantallaCompletaSinBarraInferior() {
+        // El botón central es una acción, no una pestaña: abre el formulario sin barra (igual que Publicar mascota).
+        assertFalse(shouldShowBottomBar(routeOf<ReportRoute>()))
+    }
 }

@@ -6,6 +6,7 @@ import com.adopty.app.data.remote.AuthApi
 import com.adopty.app.data.remote.FeedApi
 import com.adopty.app.data.remote.PetApi
 import com.adopty.app.data.remote.PublicationApi
+import com.adopty.app.data.remote.ReportApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -68,6 +69,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun providePetApi(retrofit: Retrofit): PetApi = retrofit.create(PetApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideReportApi(retrofit: Retrofit): ReportApi = retrofit.create(ReportApi::class.java)
 
     @Provides
     @Singleton
