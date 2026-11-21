@@ -38,7 +38,7 @@
 | S1 | `GET /api/shelters/{id}` | Datos del albergue | 02, 08 | PENDIENTE |
 | PC1 | `POST /api/publications/creation` (multipart: `data` JSON + `photos[]`) | Crear mascota + fotos + publicación en una llamada (rol `SHELTER`) | 09, 10 | CONFIRMADO (existe en backend; no estaba en el borrador) |
 | R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE (fuera de alcance del MVP, 21 nov) |
-| R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE (S3: JSON + una llamada `POST /api/reports/{id}/photos` con el campo `file` por foto) |
+| R2 | `POST /api/reports` (multipart) | Crear reporte | 06 | DIFERENTE (conectado en S3: JSON + una llamada `POST /api/reports/{id}/photos` con el campo `file` por foto) |
 | R3 | `GET /api/users/me/reports` | Pestaña Mis reportes | 05 | PENDIENTE |
 | T1 | `GET /api/adoption-test/questions` | Test de adopción | 05 | PENDIENTE |
 | T2 | `POST /api/adoption-test/answers` | Enviar test | 05 | PENDIENTE |
@@ -235,6 +235,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | Registro (A1) | 201 con el usuario (sin id ni rol, y `phone: null`). Correo repetido → **409** `"Ya existe un usuario registrado con el correo: …"`. |
 | Errores de validación | 400 con `validations` cuyas claves son los nombres del DTO (`firstName`, `email`, `password`…). Los mensajes llegan en español. |
 | Contraseña | El límite real es **8 a 32** (33 da 400), pero el mensaje dice "entre 8 y 255 caracteres". Es un error de texto en `UserValidateMessage.PASSWORD_LENGTH`. |
+| Reportes (R2) | Probado el 21 nov: `POST /api/reports` crea el reporte y el Feed lo muestra enseguida. Las fotos se suben aparte, y si la subida falla el reporte queda creado **sin fotos** (no hay forma de borrarlo). Ese caso se probó con una URL de Cloudinary falsa. |
 | Token inválido o vencido | Un `Authorization: Bearer` malo devuelve **401 incluso en endpoints públicos** (`GET /api/reports`). Por eso la app nunca envía un token que ya venció localmente. |
 
 ### Preguntas para Stefany

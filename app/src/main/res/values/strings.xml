@@ -205,6 +205,7 @@
     <string name="publication_subtitle">Se mostrará en el Feed de adopción</string>
     <string name="photos_title">Fotos</string>
     <string name="photos_hint">Agrega de 1 a 5. La primera es la principal.</string>
+    <string name="photos_hint_simple">Agrega de 1 a 5 fotos.</string>
     <string name="photos_add">Agregar fotos</string>
     <string name="photos_remove">Quitar foto</string>
     <string name="photos_primary">Principal</string>
@@ -244,6 +245,33 @@
     <string name="publication_discard_cancel">Seguir editando</string>
     <string name="publication_published">¡%1$s ya está publicada!</string>
     <string name="publication_view_pet">Ver ficha</string>
+
+    <!-- Reportar animal (spec 06) -->
+    <string name="report_title">Reportar animal</string>
+    <string name="report_subtitle">Cuéntanos qué viste y dónde</string>
+    <string name="report_section_type">¿Qué pasó?</string>
+    <string name="report_type_lost">Perdido</string>
+    <string name="report_type_found">Encontrado</string>
+    <string name="report_section_details">Detalles</string>
+    <string name="report_field_title">Título</string>
+    <string name="report_field_description">Descripción</string>
+    <string name="report_description_hint">Color, tamaño, collar, estado…</string>
+    <string name="report_field_location">Última ubicación vista</string>
+    <string name="report_location_hint">Calle, parque o referencia</string>
+    <string name="report_submit">Publicar reporte</string>
+    <string name="report_preparing">Preparando fotos…</string>
+    <string name="report_creating">Publicando reporte…</string>
+    <string name="report_uploading">Subiendo foto %1$d de %2$d…</string>
+    <plurals name="report_pending_photos">
+        <item quantity="one">Tu reporte se publicó, pero no se pudo subir 1 foto.</item>
+        <item quantity="other">Tu reporte se publicó, pero no se pudieron subir %1$d fotos.</item>
+    </plurals>
+    <string name="report_retry_photos">Reintentar fotos</string>
+    <string name="report_not_now">Ahora no</string>
+    <string name="report_error_forbidden">Tu cuenta no puede crear reportes.</string>
+    <string name="report_discard_title">¿Descartar reporte?</string>
+    <string name="report_published">Reporte publicado</string>
+    <string name="report_published_without_photos">Tu reporte se publicó sin algunas fotos</string>
 
     <!-- Cuenta provisional en Perfil (spec 00, AUTH_CA07; la reemplaza la spec 05) -->
     <string name="account_title">Mi cuenta</string>
