@@ -10,7 +10,7 @@
 | **S1** | 16–22 nov | Feed y Perfil de mascota **con datos falsos**, completos y testeados | 01, 02 | No |
 | **S2** | 23–29 nov | Login/registro y conexión real: Feed (publicaciones + mascotas + reportes) y Perfil consumiendo la API. **Nuevo (17 nov):** compresor de fotos compartido (`core/image`) para bajar los 2,46 s de PC1 | 00, 01, 02, 09 | A1, A2, U1, F1, P1, PC1 (lo demás sigue en Fake) |
 | **S3** | 30 nov–6 dic | **Publicar mascota** (albergue) y después **Reportar** (formulario sin IA, con fotos en 2 llamadas). El Mapa pasó a S5 (21 nov) | 10, 06 | PC1, R2 |
-| **S4** | 7–13 dic | Solicitud de adopción, contacto con albergue y mensajería | 07, 08, 04 | AD1, C1–C4 |
+| **S4** | 7–13 dic | **Adaptar la app al backend actual** (21 nov), solicitud de adopción real y contacto/mensajes con datos falsos (el backend no tiene mensajería) | 07, 08, 04 | AD1, AD2 (C1–C4 en Fake) |
 | **S5** | 14–20 dic | Perfil de usuario y test de adopción; **Mapa solo si Stefany agrega M1** (si no, pantalla "próximamente"); pulido, pruebas en celular real y APK final | 05, 03 | U1, U2, T1, T2, M1 |
 
 ## Por qué este orden

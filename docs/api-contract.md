@@ -10,7 +10,7 @@
 > El frontend programa contra lo que diga este archivo, así que se actualiza **antes** de cambiar código.
 
 ## Convenciones
-- URL base: `BuildConfig.BASE_URL` (emulador: `http://10.0.2.2:8081/` desde el commit `eb0e697`; se fija con `adopty.baseUrl` en `local.properties`).
+- URL base: `BuildConfig.BASE_URL` (emulador: `http://10.0.2.2:8080/`; se fija con `adopty.baseUrl` en `local.properties`).
 - Prefijo: `/api`.
 - JSON con campos en `camelCase`. Fechas en ISO-8601 (`2026-11-09T14:30:00Z`).
 - Autenticación: `Authorization: Bearer <jwt>` en todos los endpoints salvo los de `/api/auth`.
@@ -222,7 +222,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 ### Cambios del backend tras la revisión (commit `eb0e697`, 9 nov 2026 23:19)
 | Cambio | Impacto en el frontend |
 |---|---|
-| `server.port=8081` en `application.properties` (antes 8080 por defecto) | El valor por defecto de `BASE_URL` en debug (`:8080`) ya no apunta al backend. Mientras se confirma (pregunta 7), usar `adopty.baseUrl=http://10.0.2.2:8081/` en `local.properties`. |
+| `server.port=8081` en `application.properties` (antes 8080 por defecto). **21 nov: solo estaba en otra rama; `master` usa 8080** | El valor por defecto de `BASE_URL` en debug (`:8080`) ya no apunta al backend. Mientras se confirma (pregunta 7), usar `adopty.baseUrl=http://10.0.2.2:8081/` en `local.properties`. |
 | La solicitud de adopción ahora se liga a la **publicación activa** de la mascota, no a la mascota | AD1: nuevo 404 "La mascota no tiene una publicación activa" y 409 "Ya existe una solicitud de adopción para esta mascota y publicación" (cubre ADP_CA04). El body sigue siendo `{idPet}`. |
 | `PATCH /api/adoption-requests/{id}/status` se reemplaza por `PATCH …/{id}/approve` y `PATCH …/{id}/reject` (sin body), solo `SHELTER`/`ADMIN` dueño de la publicación | Sin impacto: la app del adoptante no resuelve solicitudes. |
 | Una mascota solo puede tener una publicación activa (`POST /api/publications` → 409 si ya existe) | En el feed real no debería haber publicaciones duplicadas de la misma mascota. |
@@ -238,6 +238,25 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | Reportes (R2) | Probado el 21 nov: `POST /api/reports` crea el reporte y el Feed lo muestra enseguida. Las fotos se suben aparte, y si la subida falla el reporte queda creado **sin fotos** (no hay forma de borrarlo). Ese caso se probó con una URL de Cloudinary falsa. |
 | Token inválido o vencido | Un `Authorization: Bearer` malo devuelve **401 incluso en endpoints públicos** (`GET /api/reports`). Por eso la app nunca envía un token que ya venció localmente. |
 
+### Backend `master` (commit `162aa4f`, 21 nov 2026): cambios que afectan a la app
+Verificado levantando el backend actual y llamando a cada endpoint (no solo leyendo el código).
+
+| Tema | Antes (copia `53f39f5`) | Ahora (`master`) | Estado en la app |
+|---|---|---|---|
+| Puerto | 8080 (algunas ramas, 8081) | **8080** | Corregido: `BASE_URL` por defecto en 8080. |
+| Lista de reportes | `GET /api/reports` | **Ya no existe** (401 sin token). Solo `GET /api/reports/type?type=LOST\|FOUND` | **Corregido**: "Todos" pide los dos tipos. Antes el 401 cerraba la sesión del usuario. |
+| Reportes cerrados | No había estado | La respuesta trae `status` `OPEN`\|`CLOSED`; `PATCH /api/reports/{id}/close` (dueño `USER`, 409 si ya está cerrado). La lista incluye los cerrados | **Corregido**: el Feed oculta los cerrados. |
+| Crear reporte (R2) | `{title, description, location, type}` | Además **`latitude` y `longitude` obligatorios** (-90..90 y -180..180): sin ellos, 400 | **Roto**: Reportar falla. Pendiente de decisión (cómo se obtiene la ubicación). |
+| Quién reporta | `USER` y `ADMIN` | **Solo `USER`** (`SHELTER` y `ADMIN` reciben 403; también las fotos y cerrar) | Pendiente: el botón central de un `ADMIN` lleva a Reportar y fallaría. |
+| Publicaciones | `{title, detail}` | Además **`location` (≤200), `latitude`, `longitude`**, también en la respuesta | El Feed ya muestra `location` como distrito. Publicar roto (ver abajo). |
+| Crear publicación (PC1) | `POST /api/publications/creation` con parte JSON `data` + `photos` | La misma ruta ahora recibe **campos de formulario planos** (`@ModelAttribute`): `title`, `detail`, `location`, `latitude`, `longitude`, `pet.name`, `pet.breed`, … y `photos`. La parte `data` da 400 | **Roto**: Publicar falla. Pendiente (necesita la ubicación). |
+| Detalle de publicación | No existía | `GET /api/publications/{id}/detail` (`USER`): `{publication, pet, photos, compatibility}` | Sin usar todavía. |
+| Compatibilidad (P2) | PENDIENTE | **Existe**: `GET /api/compatibility/{idPet}` (`USER`) → `{score, reason, recommendation}`; la genera una IA externa (Groq) | Hoy la tarjeta muestra error (501 falso). Hay que adaptar la pantalla: ya no hay desglose por vivienda, familia, tiempo y preferencias. |
+| Recomendaciones | No existía | `GET /api/compatibility/recommendations?idPublication=` → `[{idPet, idPublication, petName, primaryPhotoUrl, score, shortReason}]` | Podría reemplazar "mascotas similares". |
+| Solicitud de adopción (AD1) | `POST` con `{idPet}` | Igual; **solo `USER`**. Aprobar y rechazar: `PATCH …/{id}/approve` y `…/reject` (`SHELTER`). `GET /api/adoption-requests/**` para `USER` y `SHELTER` | Pendiente de implementar (S4). |
+| Mensajería (C1–C4) | No existe | **Sigue sin existir** | Fake (S4). |
+| Sin cambios | | Login, registro, errores, JWT de 15 min, `GET /api/users/me`, mascotas públicas | |
+
 ### Preguntas para Stefany
 1. Feed: agregar `idPublication`, mascota embebida (nombre, foto principal) y paginación; implementar `GET /api/publications`.
 2. Token: ¿alargar a 24 h en desarrollo o agregar refresh token?
@@ -250,3 +269,4 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 9. Creación de publicación (PC1, 2,46 s): el frontend enviará fotos JPEG de máx. 1080 px y ~500 KB (spec 09). En el backend, ¿se pueden subir las fotos a Cloudinary en paralelo, agregar una transformación entrante (`width: 1080, crop: limit, quality: auto`) y bajar `max-file-size` a ~2 MB?
 10. Contraseña: el mensaje de validación dice "entre 8 y 255 caracteres" pero el límite real es 8–32 (`UserConstant.PASSWORD_MAX_LENGTH`). ¿Corriges el texto, o el límite correcto es 255?
 11. Reportes: hoy solo `USER` y `ADMIN` pueden crear reportes y subir sus fotos (`SHELTER` recibe 403). ¿Puede un albergue reportar un animal? Además, ¿hay un límite de fotos por reporte y se puede agregar `DELETE /api/reports/{id}`?
+   **21 nov:** `master` (commit `162aa4f`) usa 8080; la app volvió al 8080 por defecto.
