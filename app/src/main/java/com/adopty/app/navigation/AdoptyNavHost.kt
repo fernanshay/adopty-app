@@ -33,6 +33,8 @@ import com.adopty.app.feature.feed.FeedNotice
 import com.adopty.app.feature.feed.FeedViewModel
 import com.adopty.app.feature.publication.CreatePublicationScreen
 import kotlinx.coroutines.launch
+import com.adopty.app.feature.report.CreateReportScreen
+import com.adopty.app.feature.report.ReportEvent
 
 /** Raíz de la app: barra inferior + grafo de navegación. */
 @Composable
@@ -62,10 +64,8 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                     onTabClick = { tab ->
                         if (tab == TopLevelDestination.REPORT) {
                             // PUB_CA01 y REP_CA01: un albergue va a Publicar mascota; el resto, a Reportar.
-                            scope.launch {
-                                val route = centerButtonRoute(centerButton.currentRole())
-                                if (route == ReportRoute) navController.navigateToTab(tab) else navController.navigate(route)
-                            }
+                            // Ambos son formularios de pantalla completa que se abren sobre la pestaña actual.
+                            scope.launch { navController.navigate(centerButtonRoute(centerButton.currentRole())) }
                         } else {
                             navController.navigateToTab(tab)
                         }
@@ -112,6 +112,18 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 val handle = entry.savedStateHandle
                 val publishedId by handle.getStateFlow<Long?>(KEY_PUBLISHED_PET_ID, null).collectAsStateWithLifecycle()
                 val publishedName by handle.getStateFlow<String?>(KEY_PUBLISHED_PET_NAME, null).collectAsStateWithLifecycle()
+                val reportNotice by handle.getStateFlow<String?>(KEY_REPORT_NOTICE, null).collectAsStateWithLifecycle()
+                LaunchedEffect(reportNotice) {
+                    val notice = when (reportNotice) {
+                        REPORT_PUBLISHED -> FeedNotice.ReportPublished
+                        REPORT_PUBLISHED_WITHOUT_PHOTOS -> FeedNotice.ReportPublishedWithoutPhotos
+                        else -> null
+                    }
+                    if (notice != null) {
+                        feedViewModel.onPublished(notice)
+                        handle.remove<String>(KEY_REPORT_NOTICE)
+                    }
+                }
                 LaunchedEffect(publishedId, publishedName) {
                     val id = publishedId
                     val name = publishedName
@@ -141,7 +153,19 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable<MapRoute> { TabPlaceholder(TopLevelDestination.MAP) }
-            composable<ReportRoute> { TabPlaceholder(TopLevelDestination.REPORT) }
+            composable<ReportRoute> {
+                CreateReportScreen(
+                    onBack = { navController.popBackStack() },
+                    onFinished = { event ->
+                        // El Feed siempre está en la base de la pila: se le deja el aviso y se vuelve a él.
+                        navController.getBackStackEntry<FeedRoute>().savedStateHandle[KEY_REPORT_NOTICE] = when (event) {
+                            ReportEvent.Published -> REPORT_PUBLISHED
+                            ReportEvent.PublishedWithoutSomePhotos -> REPORT_PUBLISHED_WITHOUT_PHOTOS
+                        }
+                        navController.popBackStack<FeedRoute>(inclusive = false)
+                    },
+                )
+            }
             composable<MessagesRoute> { TabPlaceholder(TopLevelDestination.MESSAGES) }
             composable<ProfileRoute> {
                 // Provisional (spec 00): solo muestra el correo y "Cerrar sesión" hasta la spec 05.
@@ -174,6 +198,11 @@ private fun TabPlaceholder(destination: TopLevelDestination) {
 // Resultado de Publicar mascota que el Feed recoge para mostrar el aviso (PUB_CA05).
 private const val KEY_PUBLISHED_PET_ID = "published_pet_id"
 private const val KEY_PUBLISHED_PET_NAME = "published_pet_name"
+
+// Resultado de Reportar animal que el Feed recoge para mostrar el aviso (REP_CA06 y REP_CA08).
+private const val KEY_REPORT_NOTICE = "report_notice"
+private const val REPORT_PUBLISHED = "published"
+private const val REPORT_PUBLISHED_WITHOUT_PHOTOS = "published_without_photos"
 
 /** Navega a [route] vaciando toda la pila: no se puede volver atrás al Login ni a la pantalla inicial. */
 private fun NavHostController.navigateClearingStack(route: Any) {

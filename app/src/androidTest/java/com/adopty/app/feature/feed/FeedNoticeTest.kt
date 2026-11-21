@@ -65,4 +65,19 @@ class FeedNoticeTest {
         composeRule.onNodeWithText(context.getString(R.string.publication_view_pet)).assertDoesNotExist()
         assertEquals(0, shown)
     }
+
+    @Test
+    fun REP_CA06_muestraReportePublicadoSinAccion() {
+        show(FeedNotice.ReportPublished)
+
+        composeRule.onNodeWithText(context.getString(R.string.report_published)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.publication_view_pet)).assertDoesNotExist()
+    }
+
+    @Test
+    fun REP_CA08_muestraQueSePublicoSinAlgunasFotos() {
+        show(FeedNotice.ReportPublishedWithoutPhotos)
+
+        composeRule.onNodeWithText(context.getString(R.string.report_published_without_photos)).assertIsDisplayed()
+    }
 }

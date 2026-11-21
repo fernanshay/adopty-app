@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aprobada (21 nov 2026) |
+| Estado | Aprobada (21 nov 2026). Implementada el 21 nov salvo el borrador por sesión vencida (REP_CA09) |
 | Sprint | S3 (después de la spec 10) |
 | Figma | 6B "Crear Reporte" node-id `71:1459` como referencia de estilo. 6A (asistente) queda fuera de alcance. |
 | Endpoints | R2 `POST /api/reports` y `POST /api/reports/{id}/photos` (ver `api-contract.md`). R1 (IA) queda fuera de alcance. |
@@ -98,6 +98,24 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
 | — | `ReportMapperTest` (`NewReport` → DTO, enum `LOST`/`FOUND`) | Datos |
 | REP_CA09 | `ReportDraftStoreTest` (comparte el mecanismo de `PublicationDraftStoreTest`) | Unitario |
 | REP_CA03, CA08, CA10 | `CreateReportScreenTest` (miniaturas, estado de fotos pendientes, diálogo de descarte) | UI (Compose) |
+
+## Implementación (21 nov 2026)
+- `feature/report`: `ReportForm` y `ReportFormValidator`, `CreateReportViewModel`, `CreateReportScreen` (con y sin estado).
+- `data`: `ReportApi`, `RemoteReportRepository` (`createReport` y `uploadPhoto`), DTO y mapper. Las fotos se comprimen en el
+  ViewModel (no en el repositorio) para poder reintentar solo las fallidas sin volver a comprimir.
+- Comparten con Publicar mascota: `PhotoList`, `PhotoPickerSection`, `rememberPhotoPickerLauncher`, `ChoiceChips`,
+  `FormComponents` y `FieldError`.
+- El botón central de `USER`/`ADMIN` abre este formulario como pantalla completa **sin barra inferior**
+  (`shouldShowBottomBar` oculta la pestaña Reportar). Al terminar, el Feed se recarga con el aviso.
+- Capturas de todos los estados: `docs/specs/capturas/06-reporte/`.
+- **Probado en emulador contra el backend local** (con una URL de Cloudinary falsa para no subir archivos a una cuenta ajena):
+  el flujo completo con el Photo Picker real. El reporte se crea una sola vez, la foto falla, la app ofrece "Reintentar
+  fotos" y "Ahora no"; reintentar no crea otro reporte (3 reportes antes y después) y "Ahora no" vuelve al Feed con
+  "Tu reporte se publicó sin algunas fotos".
+- **Sin probar:** la subida de fotos con éxito contra Cloudinary real (caso REP_CA06 de punta a punta); está cubierto por
+  tests con el backend simulado.
+- **Pendiente:** REP_CA09 (borrador por sesión vencida). Va junto con PUB_CA10 y necesita decidir qué se guarda de las
+  fotos (ver "Decisiones pendientes" en `sprint-03.md`).
 
 ## Fuera de alcance
 - **Análisis de la foto con IA (R1)** y los campos que prellenaba (especie, tamaño, color, condición, collar).

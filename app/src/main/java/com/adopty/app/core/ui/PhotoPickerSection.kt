@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -53,7 +54,7 @@ fun PhotoPickerSection(
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         Text(
-            text = stringResource(R.string.photos_hint),
+            text = stringResource(if (showPrimary) R.string.photos_hint else R.string.photos_hint_simple),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -101,6 +102,7 @@ private fun PhotoThumb(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(Spacing.xs)
+                    .alpha(if (enabled) 1f else DISABLED_ALPHA)
                     .size(Sizes.photoRemove)
                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f), CircleShape)
                     .clickable(enabled = enabled, onClick = onRemove)
@@ -140,6 +142,7 @@ private fun AddPhotoTile(enabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(Sizes.photoThumb)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(Shapes.item)
             .border(BorderStroke(Sizes.hairline, MaterialTheme.colorScheme.primary), Shapes.item)
             .clickable(enabled = enabled, onClick = onClick),
@@ -161,3 +164,6 @@ private fun AddPhotoTile(enabled: Boolean, onClick: () -> Unit) {
         }
     }
 }
+
+/** Con el formulario bloqueado (enviando o con fotos pendientes) los controles se ven apagados. */
+private const val DISABLED_ALPHA = 0.4f

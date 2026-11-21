@@ -2,9 +2,6 @@ package com.adopty.app.feature.publication
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +47,7 @@ import com.adopty.app.core.ui.FormTextField
 import com.adopty.app.core.ui.PhotoPickerSection
 import com.adopty.app.core.ui.PrimaryGradientButton
 import com.adopty.app.core.ui.asText
+import com.adopty.app.core.ui.rememberPhotoPickerLauncher
 import com.adopty.app.core.ui.label
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.Gender
@@ -77,14 +75,7 @@ fun CreatePublicationScreen(
         viewModel.events.collect { if (it is PublicationEvent.Published) onPublished(it.petId, it.petName) }
     }
 
-    // El selector múltiple exige al menos 2; con un solo lugar libre se usa el de una foto.
-    val pickMany = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(maxItems = state.remainingPhotos.coerceAtLeast(2)),
-    ) { viewModel.onPhotosPicked(it) }
-    val pickOne = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let { viewModel.onPhotosPicked(listOf(it)) }
-    }
-    val imagesOnly = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+    val openPhotoPicker = rememberPhotoPickerLauncher(state.remainingPhotos) { viewModel.onPhotosPicked(it) }
 
     fun requestBack() {
         when {
@@ -116,7 +107,7 @@ fun CreatePublicationScreen(
     CreatePublicationScreen(
         state = state,
         onFormChange = viewModel::onFormChange,
-        onAddPhotos = { if (state.remainingPhotos >= 2) pickMany.launch(imagesOnly) else pickOne.launch(imagesOnly) },
+        onAddPhotos = openPhotoPicker,
         onRemovePhoto = viewModel::onPhotoRemoved,
         onMakePrimary = viewModel::onPhotoMadePrimary,
         onSubmit = viewModel::submit,

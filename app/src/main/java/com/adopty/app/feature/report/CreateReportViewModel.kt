@@ -1,0 +1,154 @@
+package com.adopty.app.feature.report
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.adopty.app.core.form.FieldError
+import com.adopty.app.core.image.CompressedImage
+import com.adopty.app.core.image.ImageCompressor
+import com.adopty.app.core.image.ImageDecodeException
+import com.adopty.app.core.image.PhotoList
+import com.adopty.app.core.network.ApiError
+import com.adopty.app.core.network.ApiResult
+import com.adopty.app.data.repository.ReportRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * Reportar animal (spec 06): REP_CA02 a REP_CA08 y REP_CA10. El borrador por sesión vencida (REP_CA09) llega en otra
+ * tarea, junto con el de Publicar mascota.
+ *
+ * Orden del envío: se comprimen **todas** las fotos (si una falla no se crea nada), se crea el reporte y se suben
+ * las fotos una por una. Si alguna foto falla, el reporte ya existe y se reintentan solo esas fotos.
+ */
+@HiltViewModel
+class CreateReportViewModel @Inject constructor(
+    private val repository: ReportRepository,
+    private val compressor: ImageCompressor,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(CreateReportUiState())
+    val uiState: StateFlow<CreateReportUiState> = _uiState.asStateFlow()
+
+    private val _events = Channel<ReportEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    /** Fotos que no se subieron, ya comprimidas, y el reporte al que pertenecen. Solo existe con [ReportPhase.PhotosPending]. */
+    private var pending: PendingPhotos? = null
+
+    private class PendingPhotos(val reportId: Long, val images: List<CompressedImage>)
+
+    /** Cambia el formulario. Al editar un campo se quita el error que el backend había dado para él. */
+    fun onFormChange(transform: (ReportForm) -> ReportForm) = _uiState.update { state ->
+        if (state.isLocked) return@update state
+        val form = transform(state.form)
+        state.copy(
+            form = form,
+            serverErrors = state.serverErrors.filterKeys { state.form.value(it) == form.value(it) },
+            error = null,
+        )
+    }
+
+    fun onPhotosPicked(picked: List<Uri>) = _uiState.update {
+        if (it.isLocked) it else it.copy(photos = PhotoList.add(it.photos, picked), error = null)
+    }
+
+    fun onPhotoRemoved(photo: Uri) = _uiState.update {
+        if (it.isLocked) it else it.copy(photos = PhotoList.remove(it.photos, photo), error = null)
+    }
+
+    /** REP_CA05: un segundo toque mientras envía (o con fotos pendientes) no hace nada. */
+    fun submit() {
+        val state = _uiState.value
+        if (!state.canSubmit) return
+        val report = state.form.toNewReportOrNull() ?: return
+        _uiState.update { it.copy(phase = ReportPhase.CompressingPhotos, error = null) }
+
+        viewModelScope.launch {
+            val images = try {
+                state.photos.map { compressor.compress(it) }
+            } catch (e: ImageDecodeException) {
+                _uiState.update { it.copy(phase = ReportPhase.Idle, error = ReportError.InvalidPhoto) }
+                return@launch
+            }
+
+            _uiState.update { it.copy(phase = ReportPhase.CreatingReport) }
+            when (val created = repository.createReport(report)) {
+                is ApiResult.Failure -> _uiState.update { it.withFailure(created.error) }
+                is ApiResult.Success -> uploadPhotos(created.data, images)
+            }
+        }
+    }
+
+    /** REP_CA08: vuelve a subir solo las fotos que fallaron, al mismo reporte y sin volver a comprimir. */
+    fun retryPendingPhotos() {
+        val photos = pending ?: return
+        if (_uiState.value.phase !is ReportPhase.PhotosPending) return
+        viewModelScope.launch { uploadPhotos(photos.reportId, photos.images) }
+    }
+
+    /** "Ahora no": el reporte se queda publicado sin esas fotos. */
+    fun dismissPendingPhotos() {
+        if (pending == null) return
+        pending = null
+        _uiState.update { it.copy(phase = ReportPhase.Idle) }
+        viewModelScope.launch { _events.send(ReportEvent.PublishedWithoutSomePhotos) }
+    }
+
+    private suspend fun uploadPhotos(reportId: Long, images: List<CompressedImage>) {
+        val failed = mutableListOf<CompressedImage>()
+        images.forEachIndexed { index, image ->
+            _uiState.update { it.copy(phase = ReportPhase.UploadingPhotos(current = index + 1, total = images.size)) }
+            if (repository.uploadPhoto(reportId, image) is ApiResult.Failure) failed += image
+        }
+
+        if (failed.isEmpty()) {
+            pending = null
+            _uiState.update { it.copy(phase = ReportPhase.Idle) }
+            _events.send(ReportEvent.Published)
+        } else {
+            pending = PendingPhotos(reportId, failed)
+            _uiState.update { it.copy(phase = ReportPhase.PhotosPending(failed = failed.size)) }
+        }
+    }
+
+    private fun CreateReportUiState.withFailure(error: ApiError): CreateReportUiState {
+        val stopped = copy(phase = ReportPhase.Idle)
+        return when {
+            error is ApiError.Network -> stopped.copy(error = ReportError.Network)
+            error !is ApiError.Http -> stopped.copy(error = ReportError.Generic)
+            // Sesión vencida: la navegación ya lleva al Login (AUTH_CA06); no se muestra error aquí.
+            error.isUnauthorized -> stopped
+            error.status == HTTP_FORBIDDEN -> stopped.copy(error = ReportError.Forbidden)
+            error.status >= HTTP_SERVER_ERROR -> stopped.copy(error = ReportError.Network)
+            else -> stopped.withValidations(error.validations)
+        }
+    }
+
+    /** 400 con `validations`: cada mensaje va en su campo; si ninguna clave se reconoce, error general. */
+    private fun CreateReportUiState.withValidations(validations: Map<String, String>): CreateReportUiState {
+        val byField = validations.mapNotNull { (key, message) ->
+            BACKEND_FIELDS[key]?.let { it to FieldError.Server(message) }
+        }.toMap()
+        return if (byField.isNotEmpty()) copy(serverErrors = byField) else copy(error = ReportError.Generic)
+    }
+
+    private companion object {
+        const val HTTP_FORBIDDEN = 403
+        const val HTTP_SERVER_ERROR = 500
+
+        /** Claves de `validations` del backend (`ReportRequestDTO`). */
+        val BACKEND_FIELDS = mapOf(
+            "title" to ReportField.TITLE,
+            "description" to ReportField.DESCRIPTION,
+            "location" to ReportField.LOCATION,
+        )
+    }
+}

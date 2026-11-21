@@ -31,5 +31,9 @@ object RepositoryModule {
 
     @Provides
     @Singleton
+    fun provideReportRepository(remote: RemoteReportRepository): ReportRepository = remote
+
+    @Provides
+    @Singleton
     fun providePublicationRepository(remote: RemotePublicationRepository): PublicationRepository = remote
 }

@@ -32,5 +32,11 @@ fun selectedTab(currentRoute: String?): TopLevelDestination? {
     return TopLevelDestination.entries.firstOrNull { it.routeName == routeName }
 }
 
-/** La barra inferior solo se muestra en las pantallas principales (no en el perfil de mascota). */
-fun shouldShowBottomBar(currentRoute: String?): Boolean = selectedTab(currentRoute) != null
+/**
+ * La barra inferior solo se muestra en las pantallas principales (no en el perfil de mascota). El botón central
+ * "Reportar" es una acción: abre un formulario de pantalla completa sin barra, igual que Publicar mascota.
+ */
+fun shouldShowBottomBar(currentRoute: String?): Boolean {
+    val tab = selectedTab(currentRoute)
+    return tab != null && tab != TopLevelDestination.REPORT
+}

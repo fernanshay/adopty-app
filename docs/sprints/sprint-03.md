@@ -15,7 +15,7 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 ## Piezas compartidas
 - [x] Selector de fotos: `PhotoList` (máx. 5 y orden) y `PhotoPickerSection` compartidos (PUB_CA03, REP_CA03). El Photo Picker se lanza desde cada pantalla.
 - [ ] Borrador en DataStore con permiso persistente de las `Uri` (PUB_CA10, REP_CA09).
-- [x] "Preparando fotos…" → "Publicando…" (el repositorio avisa con `onPhotosPrepared`). Falta el progreso "Subiendo foto i de n" de Reportar.
+- [x] "Preparando fotos…" → "Publicando…" (Publicar, con `onPhotosPrepared`) y "Preparando fotos…" → "Publicando reporte…" → "Subiendo foto i de n…" (Reportar).
 
 ## H1 — Publicar mascota (spec 10)
 - [x] 🔴🟢 `PublicationFormValidatorTest` (PUB_CA02) y `JwtRoleParser` ya existe (rol en la sesión).
@@ -28,11 +28,17 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 - [x] Recargar el Feed al publicar y "Ver ficha" (`FeedNotice`, probado en `FeedViewModelTest` y `FeedNoticeTest`).
 
 ## H2 — Reportar (spec 06 v2)
-- [ ] 🔴🟢 `ReportFormValidatorTest` (REP_CA02) y `ReportMapperTest`.
-- [ ] 🔴🟢 `RemoteReportRepositoryTest`: `POST /api/reports` (JSON) y luego una llamada multipart `file` por foto.
-- [ ] 🔴🟢 `CreateReportViewModelTest`: éxito total, error al crear, foto ilegible, fallo parcial y reintento solo de las fallidas (REP_CA04–CA08).
-- [ ] UI: formulario y estado "Publicado con fotos pendientes", con previews.
-- [ ] Borrador y diálogo de descarte (REP_CA09, CA10).
+- [x] 🔴🟢 `ReportFormValidatorTest` (REP_CA02) y el mapper (`toDto`, en `RemoteReportRepositoryTest`).
+- [x] 🔴🟢 `RemoteReportRepositoryTest`: `POST /api/reports` (JSON) y luego una llamada multipart `file` por foto.
+- [x] 🔴🟢 `CreateReportViewModelTest`: éxito total, error al crear, foto ilegible, fallo parcial y reintento solo de las fallidas (REP_CA04–CA08).
+- [x] UI: formulario y estado "Publicado con fotos pendientes", con previews y capturas en `docs/specs/capturas/06-reporte/`.
+- [ ] Borrador por sesión vencida (REP_CA09): **pendiente**, junto con PUB_CA10.
+- [x] Diálogo de descarte (REP_CA10). Con fotos pendientes, "atrás" equivale a "Ahora no".
+
+## Decisiones pendientes
+- **Borrador (PUB_CA10 y REP_CA09):** las specs piden guardar textos y fotos, pero las `Uri` del Photo Picker son permisos
+  temporales y no está confirmado que se puedan conservar tras cerrar sesión. Propuesta: guardar solo los textos y pedir
+  elegir las fotos de nuevo. Hay que aprobar el cambio en las dos specs antes de programarlo.
 
 ## Cierre
 - [ ] `./gradlew testDebugUnitTest`, `lint` y `assembleDebug` en verde; tests de UI en emulador.

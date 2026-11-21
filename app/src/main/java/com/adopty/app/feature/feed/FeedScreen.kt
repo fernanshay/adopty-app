@@ -122,7 +122,7 @@ fun FeedScreen(
     }
 }
 
-/** Aviso al volver de otra pantalla (PUB_CA05): "¡Canela ya está publicada!" con la acción "Ver ficha". */
+/** Aviso al volver de otra pantalla: "¡Canela ya está publicada!" con "Ver ficha" (PUB_CA05) o "Reporte publicado" (REP_CA06). */
 @Composable
 private fun FeedNoticeHost(
     notice: FeedNotice?,
@@ -131,12 +131,18 @@ private fun FeedNoticeHost(
     modifier: Modifier = Modifier,
 ) {
     val hostState = remember { SnackbarHostState() }
-    val message = (notice as? FeedNotice.PetPublished)?.let { stringResource(R.string.publication_published, it.petName) }
-    val action = stringResource(R.string.publication_view_pet)
+    val message = when (notice) {
+        is FeedNotice.PetPublished -> stringResource(R.string.publication_published, notice.petName)
+        FeedNotice.ReportPublished -> stringResource(R.string.report_published)
+        FeedNotice.ReportPublishedWithoutPhotos -> stringResource(R.string.report_published_without_photos)
+        null -> null
+    }
+    // Solo la mascota publicada tiene acción: "Ver ficha".
+    val action = if (notice is FeedNotice.PetPublished) stringResource(R.string.publication_view_pet) else null
     LaunchedEffect(notice) {
-        if (notice is FeedNotice.PetPublished && message != null) {
+        if (notice != null && message != null) {
             val result = hostState.showSnackbar(message = message, actionLabel = action, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) onOpenPet(notice.petId)
+            if (result == SnackbarResult.ActionPerformed && notice is FeedNotice.PetPublished) onOpenPet(notice.petId)
             onShown()
         }
     }

@@ -1,9 +1,6 @@
 package com.adopty.app.data.repository
 
 import android.net.Uri
-import com.adopty.app.core.image.CompressedImage
-import com.adopty.app.core.image.ImageCompressor
-import com.adopty.app.core.image.ImageDecodeException
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.remote.PublicationApi
@@ -33,19 +30,10 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.adopty.app.testutil.FakeImageCompressor
 
 /** Spec 09: IMG_CA09 (multipart con fotos comprimidas) e IMG_CA08 (foto ilegible no llega al backend). */
 class RemotePublicationRepositoryTest {
-
-    /** Compresor falso: devuelve bytes "comprimidos" conocidos, o falla si se le indica. */
-    private class FakeImageCompressor(private val failOnCall: Int? = null) : ImageCompressor {
-        var calls = 0
-        override suspend fun compress(uri: Uri): CompressedImage {
-            calls++
-            if (calls == failOnCall) throw ImageDecodeException("ilegible")
-            return CompressedImage(bytes = compressedBytes(calls), width = 1080, height = 810, quality = 80)
-        }
-    }
 
     private lateinit var server: MockWebServer
     private lateinit var api: PublicationApi
@@ -111,7 +99,7 @@ class RemotePublicationRepositoryTest {
         photos.forEachIndexed { index, photo ->
             assertEquals("image/jpeg", photo.contentType)
             assertEquals("foto_${index + 1}.jpg", photo.fileName)
-            assertArrayEquals(compressedBytes(index + 1), photo.body)
+            assertArrayEquals(FakeImageCompressor.bytesFor(index + 1), photo.body)
         }
     }
 
@@ -192,7 +180,4 @@ class RemotePublicationRepositoryTest {
         return parts
     }
 
-    private companion object {
-        fun compressedBytes(n: Int) = ByteArray(16) { (it + n).toByte() }
-    }
 }

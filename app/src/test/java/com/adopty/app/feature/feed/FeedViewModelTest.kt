@@ -294,4 +294,18 @@ class FeedViewModelTest {
         viewModel.onNoticeShown()
         assertNull(viewModel.uiState.value.notice)
     }
+
+    @Test
+    fun REP_CA06_alReportarRecargaElFeedYMuestraElAvisoDelReporte() = runTest {
+        val viewModel = FeedViewModel(repository())
+        advanceUntilIdle()
+
+        viewModel.onPublished(FeedNotice.ReportPublished)
+        assertEquals(FeedNotice.ReportPublished, viewModel.uiState.value.notice)
+        assertEquals(FeedContent.Loading, viewModel.uiState.value.content)
+        advanceUntilIdle()
+
+        viewModel.onPublished(FeedNotice.ReportPublishedWithoutPhotos)
+        assertEquals(FeedNotice.ReportPublishedWithoutPhotos, viewModel.uiState.value.notice)
+    }
 }

@@ -19,6 +19,12 @@ data class FeedUiState(
 sealed interface FeedNotice {
     /** Se publicó una mascota (PUB_CA05): "Ver ficha" abre `pet/{petId}`. */
     data class PetPublished(val petId: Long, val petName: String) : FeedNotice
+
+    /** Se publicó un reporte con todas sus fotos (REP_CA06). */
+    data object ReportPublished : FeedNotice
+
+    /** El reporte se publicó pero faltaron fotos y el usuario eligió "Ahora no" (REP_CA08). */
+    data object ReportPublishedWithoutPhotos : FeedNotice
 }
 
 sealed interface FeedContent {
