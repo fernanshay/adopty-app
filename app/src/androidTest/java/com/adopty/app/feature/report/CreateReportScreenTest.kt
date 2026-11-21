@@ -36,6 +36,8 @@ class CreateReportScreenTest {
     private var addClicks = 0
     private var retries = 0
     private var dismissals = 0
+    private var restores = 0
+    private var discards = 0
     private val removed = mutableListOf<Uri>()
     private val transforms = mutableListOf<(ReportForm) -> ReportForm>()
 
@@ -51,6 +53,8 @@ class CreateReportScreenTest {
                     onRetryPhotos = { retries++ },
                     onDismissPending = { dismissals++ },
                     onBack = {},
+                    onRestoreDraft = { restores++ },
+                    onDiscardDraft = { discards++ },
                 )
             }
         }
@@ -183,5 +187,24 @@ class CreateReportScreenTest {
         show(CreateReportUiState(form, photos, phase = ReportPhase.PhotosPending(failed = 1)))
 
         composeRule.onNodeWithText(text(R.string.report_type_lost)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun REP_CA09_conBorradorGuardadoOfreceRecuperarloODescartarlo() {
+        show(CreateReportUiState(draftOffer = form))
+
+        composeRule.onNodeWithText(text(R.string.draft_found)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.draft_restore)).performClick()
+        composeRule.onNodeWithText(text(R.string.draft_discard)).performClick()
+
+        assertEquals(1, restores)
+        assertEquals(1, discards)
+    }
+
+    @Test
+    fun REP_CA09_sinBorradorNoSeMuestraElAviso() {
+        show(CreateReportUiState())
+
+        composeRule.onNodeWithText(text(R.string.draft_found)).assertDoesNotExist()
     }
 }

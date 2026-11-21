@@ -14,7 +14,7 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 
 ## Piezas compartidas
 - [x] Selector de fotos: `PhotoList` (máx. 5 y orden) y `PhotoPickerSection` compartidos (PUB_CA03, REP_CA03). El Photo Picker se lanza desde cada pantalla.
-- [ ] Borrador en DataStore **solo de textos** (decisión del 21 nov: las fotos se vuelven a elegir) (PUB_CA10, REP_CA09).
+- [x] Borrador en DataStore **solo de textos** (decisión del 21 nov: las fotos se vuelven a elegir) (PUB_CA10, REP_CA09): `core/draft` y `DraftBanner`.
 - [x] "Preparando fotos…" → "Publicando…" (Publicar, con `onPhotosPrepared`) y "Preparando fotos…" → "Publicando reporte…" → "Subiendo foto i de n…" (Reportar).
 
 ## H1 — Publicar mascota (spec 10)
@@ -23,7 +23,7 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 - [x] 🔴🟢 Mapeo de `validations` del backend (`pet.name` → Nombre, PUB_CA06): vive en el ViewModel y se prueba en `CreatePublicationViewModelTest`.
 - [x] UI: formulario con previews de los estados y capturas en `docs/specs/capturas/10-publicacion/`.
 - [x] Botón central según el rol: `SHELTER` → Publicar mascota; `USER`/`ADMIN` → Reportar (PUB_CA01, REP_CA01). Probado en emulador con una cuenta de cada rol.
-- [ ] 🔴🟢 `PublicationDraftStoreTest` (PUB_CA10): **pendiente**. Hoy, si vence la sesión, el formulario se pierde.
+- [x] 🔴🟢 `DraftStoreTest`, `DraftKeeperTest` y los casos de borrador de `CreatePublicationViewModelTest` (PUB_CA10).
 - [x] Diálogo de descarte (PUB_CA11).
 - [x] Recargar el Feed al publicar y "Ver ficha" (`FeedNotice`, probado en `FeedViewModelTest` y `FeedNoticeTest`).
 
@@ -32,7 +32,7 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 - [x] 🔴🟢 `RemoteReportRepositoryTest`: `POST /api/reports` (JSON) y luego una llamada multipart `file` por foto.
 - [x] 🔴🟢 `CreateReportViewModelTest`: éxito total, error al crear, foto ilegible, fallo parcial y reintento solo de las fallidas (REP_CA04–CA08).
 - [x] UI: formulario y estado "Publicado con fotos pendientes", con previews y capturas en `docs/specs/capturas/06-reporte/`.
-- [ ] Borrador por sesión vencida (REP_CA09): **pendiente**, junto con PUB_CA10.
+- [x] 🔴🟢 Borrador (REP_CA09): casos de borrador de `CreateReportViewModelTest`.
 - [x] Diálogo de descarte (REP_CA10). Con fotos pendientes, "atrás" equivale a "Ahora no".
 
 ## Decisiones pendientes
@@ -42,9 +42,9 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
   elegir las fotos de nuevo. Hay que aprobar el cambio en las dos specs antes de programarlo.
 
 ## Cierre
-- [ ] `./gradlew testDebugUnitTest`, `lint` y `assembleDebug` en verde; tests de UI en emulador.
+- [x] `./gradlew testDebugUnitTest`, `lint` y `assembleDebug` en verde; tests de UI en emulador (21 nov: 292 unitarios, 99 de UI, lint sin errores).
 - [ ] Prueba manual contra el backend local; medir el tiempo de PC1 con fotos comprimidas (IMG_CA10).
-- [ ] Actualizar `api-contract.md` (PC1, R2) y las specs 06 y 10.
+- [x] Actualizar `api-contract.md` (R2) y las specs 06 y 10. PC1 queda sin probar de punta a punta (Cloudinary real).
 
 ## Fuera de este sprint
 - Mapa (S5, solo si hay M1), análisis de foto con IA (R1), detalle de reporte y "Mis reportes".

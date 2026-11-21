@@ -83,4 +83,7 @@ class PublicationScreenshotsTest {
     @Test
     fun p07_error_de_conexion() =
         capture("07-error-de-conexion", CreatePublicationUiState(form, photos, error = PublishError.Network))
+
+    @Test
+    fun p08_con_borrador() = capture("08-con-borrador", CreatePublicationUiState(draftOffer = form))
 }

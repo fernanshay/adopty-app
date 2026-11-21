@@ -51,6 +51,7 @@ import com.adopty.app.domain.model.ReportType
 import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Sizes
 import com.adopty.app.ui.theme.Spacing
+import com.adopty.app.core.ui.DraftBanner
 
 /**
  * Reportar animal con estado (spec 06). Lanza el Photo Picker, pide confirmar antes de descartar (REP_CA10) y avisa
@@ -86,7 +87,7 @@ fun CreateReportScreen(
             title = { Text(stringResource(R.string.report_discard_title)) },
             text = { Text(stringResource(R.string.publication_discard_message)) },
             confirmButton = {
-                TextButton(onClick = { confirmDiscard = false; onBack() }) {
+                TextButton(onClick = { confirmDiscard = false; viewModel.discardDraft(); onBack() }) {
                     Text(stringResource(R.string.publication_discard_confirm))
                 }
             },
@@ -106,6 +107,8 @@ fun CreateReportScreen(
         onSubmit = viewModel::submit,
         onRetryPhotos = viewModel::retryPendingPhotos,
         onDismissPending = viewModel::dismissPendingPhotos,
+        onRestoreDraft = viewModel::restoreDraft,
+        onDiscardDraft = viewModel::discardDraft,
         onBack = ::requestBack,
         modifier = modifier,
     )
@@ -123,6 +126,8 @@ fun CreateReportScreen(
     onDismissPending: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onRestoreDraft: () -> Unit = {},
+    onDiscardDraft: () -> Unit = {},
 ) {
     val form = state.form
     val locked = state.isLocked
@@ -143,6 +148,8 @@ fun CreateReportScreen(
                 .padding(horizontal = Spacing.screen, vertical = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
+            state.draftOffer?.let { DraftBanner(onRestore = onRestoreDraft, onDiscard = onDiscardDraft) }
+
             FormCard {
                 FormSectionTitle(stringResource(R.string.report_section_type))
                 ChoiceChips(

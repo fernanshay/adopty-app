@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aprobada (21 nov 2026). Implementada el 21 nov salvo el borrador por sesión vencida (REP_CA09) |
+| Estado | Hecha (21 nov 2026). Falta solo la subida de fotos con éxito contra Cloudinary real y medir el tiempo |
 | Sprint | S3 (después de la spec 10) |
 | Figma | 6B "Crear Reporte" node-id `71:1459` como referencia de estilo. 6A (asistente) queda fuera de alcance. |
 | Endpoints | R2 `POST /api/reports` y `POST /api/reports/{id}/photos` (ver `api-contract.md`). R1 (IA) queda fuera de alcance. |
@@ -114,8 +114,8 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
   "Tu reporte se publicó sin algunas fotos".
 - **Sin probar:** la subida de fotos con éxito contra Cloudinary real (caso REP_CA06 de punta a punta); está cubierto por
   tests con el backend simulado.
-- **Pendiente:** REP_CA09 (borrador por sesión vencida). Va junto con PUB_CA10 y necesita decidir qué se guarda de las
-  fotos (ver "Decisiones pendientes" en `sprint-03.md`).
+- **Borrador (REP_CA09, v2):** el mismo mecanismo que Publicar mascota (`core/draft`): solo textos y tipo, no fotos. Se
+  borra también cuando el reporte ya se creó (sus textos ya están publicados). Captura: `07-con-borrador.png`.
 
 ## Fuera de alcance
 - **Análisis de la foto con IA (R1)** y los campos que prellenaba (especie, tamaño, color, condición, collar).

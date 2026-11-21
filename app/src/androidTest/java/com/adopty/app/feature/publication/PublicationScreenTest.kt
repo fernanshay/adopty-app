@@ -45,6 +45,8 @@ class PublicationScreenTest {
 
     private var submits = 0
     private var addClicks = 0
+    private var restores = 0
+    private var discards = 0
     private val removed = mutableListOf<Uri>()
     private val madePrimary = mutableListOf<Uri>()
 
@@ -59,6 +61,8 @@ class PublicationScreenTest {
                     onMakePrimary = { madePrimary += it },
                     onSubmit = { submits++ },
                     onBack = {},
+                    onRestoreDraft = { restores++ },
+                    onDiscardDraft = { discards++ },
                 )
             }
         }
@@ -157,5 +161,24 @@ class PublicationScreenTest {
         composeRule.onNodeWithContentDescription(text(R.string.photos_remove)).performClick()
 
         assertEquals(listOf(photos[0]), removed)
+    }
+
+    @Test
+    fun PUB_CA10_conBorradorGuardadoOfreceRecuperarloODescartarlo() {
+        show(CreatePublicationUiState(draftOffer = form))
+
+        composeRule.onNodeWithText(text(R.string.draft_found)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.draft_restore)).performClick()
+        composeRule.onNodeWithText(text(R.string.draft_discard)).performClick()
+
+        assertEquals(1, restores)
+        assertEquals(1, discards)
+    }
+
+    @Test
+    fun PUB_CA10_sinBorradorNoSeMuestraElAviso() {
+        show(CreatePublicationUiState())
+
+        composeRule.onNodeWithText(text(R.string.draft_found)).assertDoesNotExist()
     }
 }

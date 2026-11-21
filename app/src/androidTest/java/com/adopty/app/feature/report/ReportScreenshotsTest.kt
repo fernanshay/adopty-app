@@ -72,4 +72,7 @@ class ReportScreenshotsTest {
     @Test
     fun r06_error_de_conexion() =
         capture("06-error-de-conexion", CreateReportUiState(form, photos, error = ReportError.Network))
+
+    @Test
+    fun r07_con_borrador() = capture("07-con-borrador", CreateReportUiState(draftOffer = form))
 }
