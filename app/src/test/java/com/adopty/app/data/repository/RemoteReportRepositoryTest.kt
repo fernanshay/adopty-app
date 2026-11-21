@@ -25,6 +25,8 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.adopty.app.domain.model.GeoPoint
+import kotlinx.serialization.json.double
 
 /** R2 en 2 llamadas: `POST /api/reports` (JSON) y `POST /api/reports/{id}/photos` (multipart, campo `file`). */
 class RemoteReportRepositoryTest {
@@ -36,6 +38,7 @@ class RemoteReportRepositoryTest {
     private val report = NewReport(
         type = ReportType.LOST, title = "Perro perdido en Miraflores",
         description = "Labrador dorado con collar rojo", location = "Parque Kennedy, Miraflores",
+        point = GeoPoint(-12.1211, -77.0297),
     )
 
     @Before
@@ -77,6 +80,8 @@ class RemoteReportRepositoryTest {
         assertEquals("Labrador dorado con collar rojo", body["description"]!!.jsonPrimitive.content)
         assertEquals("Parque Kennedy, Miraflores", body["location"]!!.jsonPrimitive.content)
         assertEquals("LOST", body["type"]!!.jsonPrimitive.content)
+        assertEquals(-12.1211, body["latitude"]!!.jsonPrimitive.double, 0.0)
+        assertEquals(-77.0297, body["longitude"]!!.jsonPrimitive.double, 0.0)
     }
 
     @Test
@@ -148,8 +153,8 @@ class RemoteReportRepositoryTest {
     @Test
     fun toDto_usaLosNombresDelBackendYElTipoComoTexto() {
         assertEquals(
-            ReportRequestDto(title = "T", description = "D", location = "L", type = "FOUND"),
-            NewReport(ReportType.FOUND, "T", "D", "L").toDto(),
+            ReportRequestDto(title = "T", description = "D", location = "L", latitude = -12.5, longitude = -77.5, type = "FOUND"),
+            NewReport(ReportType.FOUND, "T", "D", "L", GeoPoint(-12.5, -77.5)).toDto(),
         )
     }
 }

@@ -10,16 +10,15 @@ import com.adopty.app.core.network.safeApiCall
 import com.adopty.app.data.mapper.toDto
 import com.adopty.app.data.remote.PublicationApi
 import com.adopty.app.domain.model.NewPublication
-import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
+import com.adopty.app.data.mapper.toFormFields
 
 class RemotePublicationRepository @Inject constructor(
     private val api: PublicationApi,
     private val imageCompressor: ImageCompressor,
-    private val json: Json,
 ) : PublicationRepository {
 
     override suspend fun createPublication(
@@ -35,9 +34,9 @@ class RemotePublicationRepository @Inject constructor(
         }
         onPhotosPrepared()
 
-        val data = json.encodeToString(publication.toDto()).toRequestBody(JSON_MEDIA_TYPE)
+        val fields = publication.toDto().toFormFields().mapValues { (_, value) -> value.toRequestBody(TEXT_MEDIA_TYPE) }
         val parts = compressed.mapIndexed { index, image -> image.toPart(index + 1) }
-        return when (val result = safeApiCall { api.create(data, parts) }) {
+        return when (val result = safeApiCall { api.create(fields, parts) }) {
             is ApiResult.Success -> ApiResult.Success(result.data.petId)
             is ApiResult.Failure -> result
         }
@@ -51,6 +50,6 @@ class RemotePublicationRepository @Inject constructor(
 
     private companion object {
         const val PHOTOS_PART = "photos"
-        val JSON_MEDIA_TYPE = "application/json".toMediaType()
+        val TEXT_MEDIA_TYPE = "text/plain; charset=utf-8".toMediaType()
     }
 }

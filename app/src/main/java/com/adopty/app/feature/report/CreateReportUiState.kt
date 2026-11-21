@@ -3,6 +3,7 @@ package com.adopty.app.feature.report
 import android.net.Uri
 import com.adopty.app.core.form.FieldError
 import com.adopty.app.core.image.PhotoList
+import com.adopty.app.core.location.LocationStatus
 
 /** En qué va el envío (spec 06): achicar fotos, crear el reporte, subir cada foto, o fotos que quedaron pendientes. */
 sealed interface ReportPhase {
@@ -40,6 +41,8 @@ data class CreateReportUiState(
     val error: ReportError? = null,
     /** Borrador guardado que se ofrece recuperar al abrir la pantalla (REP_CA09); las fotos no se guardan. */
     val draftOffer: ReportForm? = null,
+    /** En qué va "Usar mi ubicación actual" (REP_CA11). */
+    val locationStatus: LocationStatus = LocationStatus.Idle,
 ) {
     val isSubmitting: Boolean
         get() = phase is ReportPhase.CompressingPhotos || phase is ReportPhase.CreatingReport ||
@@ -50,10 +53,10 @@ data class CreateReportUiState(
 
     val remainingPhotos: Int get() = PhotoList.remaining(photos)
 
-    /** REP_CA02: tipo elegido, textos válidos y de 1 a 5 fotos. */
+    /** REP_CA02: tipo elegido, textos válidos, coordenadas obtenidas (REP_CA11) y de 1 a 5 fotos. */
     val canSubmit: Boolean
         get() = !isLocked && form.type != null && ReportFormValidator.validate(form).isEmpty() &&
-            photos.size in 1..PhotoList.MAX
+            form.point != null && photos.size in 1..PhotoList.MAX
 
     /**
      * Errores que se muestran. "Obligatorio" no aparece en campos vacíos (el botón ya está deshabilitado);

@@ -31,6 +31,8 @@ import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.adopty.app.testutil.FakeImageCompressor
+import com.adopty.app.domain.model.GeoPoint
+import org.junit.Assert.assertFalse
 
 /** Spec 09: IMG_CA09 (multipart con fotos comprimidas) e IMG_CA08 (foto ilegible no llega al backend). */
 class RemotePublicationRepositoryTest {
@@ -42,6 +44,8 @@ class RemotePublicationRepositoryTest {
     private val publication = NewPublication(
         title = "Canela busca hogar",
         detail = "Rescatada en Miraflores",
+        location = "Miraflores, Lima",
+        point = GeoPoint(-12.1211, -77.0297),
         pet = NewPet(
             name = "Canela", breed = "Mestiza", age = 2, weight = 12.5, description = "Juguetona",
             vaccinated = true, sterilized = false, goodWithChildren = true, goodWithOtherPets = true,
@@ -65,7 +69,7 @@ class RemotePublicationRepositoryTest {
     fun tearDown() = server.close()
 
     @Test
-    fun IMG_CA09_enviaDataJsonYUnaPartePhotosJpegComprimidaPorFoto() = runTest {
+    fun PUB_CA13_enviaCamposPlanosYUnaPartePhotosJpegComprimidaPorFoto() = runTest {
         server.enqueue(
             MockResponse.Builder().code(201).body(
                 """{"title":"Canela busca hogar","detail":"Rescatada en Miraflores",
@@ -73,7 +77,7 @@ class RemotePublicationRepositoryTest {
             ).build(),
         )
         val compressor = FakeImageCompressor()
-        val repository = RemotePublicationRepository(api, compressor, json)
+        val repository = RemotePublicationRepository(api, compressor)
 
         val result = repository.createPublication(publication, listOf(mockk<Uri>(), mockk<Uri>()))
 
@@ -85,14 +89,18 @@ class RemotePublicationRepositoryTest {
         assertTrue(contentType.startsWith("multipart/form-data"))
 
         val parts = readParts(request.body!!.toByteArray(), contentType)
-        val data = parts.single { it.name == "data" }
-        assertTrue(data.contentType!!.startsWith("application/json"))
-        val dataJson = json.parseToJsonElement(data.body.decodeToString()).jsonObject
-        assertEquals("Canela busca hogar", dataJson["title"]!!.jsonPrimitive.content)
-        val pet = dataJson["pet"]!!.jsonObject
-        assertEquals("DOG", pet["specie"]!!.jsonPrimitive.content)
-        assertEquals(2, pet["age"]!!.jsonPrimitive.int)
-        assertEquals(true, pet["vaccinated"]!!.jsonPrimitive.boolean)
+        assertFalse("ya no se envía la parte JSON `data`", parts.any { it.name == "data" })
+        val fields = parts.filter { it.fileName == null }.associate { it.name to it.body.decodeToString() }
+        assertEquals("Canela busca hogar", fields["title"])
+        assertEquals("Miraflores, Lima", fields["location"])
+        assertEquals("-12.1211", fields["latitude"])
+        assertEquals("-77.0297", fields["longitude"])
+        assertEquals("Canela", fields["pet.name"])
+        assertEquals("DOG", fields["pet.specie"])
+        assertEquals("2", fields["pet.age"])
+        assertEquals("12.5", fields["pet.weight"])
+        assertEquals("true", fields["pet.vaccinated"])
+        assertEquals(false, fields.containsKey("pet.healthCondition"))
 
         val photos = parts.filter { it.name == "photos" }
         assertEquals(2, photos.size)
@@ -105,7 +113,7 @@ class RemotePublicationRepositoryTest {
 
     @Test
     fun IMG_CA08_siUnaFotoNoSePuedeLeerNoSeLlamaAlBackend() = runTest {
-        val repository = RemotePublicationRepository(api, FakeImageCompressor(failOnCall = 2), json)
+        val repository = RemotePublicationRepository(api, FakeImageCompressor(failOnCall = 2))
 
         val result = repository.createPublication(publication, listOf(mockk<Uri>(), mockk<Uri>()))
 
@@ -120,7 +128,7 @@ class RemotePublicationRepositoryTest {
                 """{"timestamp":"2026-11-17T10:00:00","status":403,"error":"Forbidden","message":"Solo albergues"}""",
             ).build(),
         )
-        val repository = RemotePublicationRepository(api, FakeImageCompressor(), json)
+        val repository = RemotePublicationRepository(api, FakeImageCompressor())
 
         val result = repository.createPublication(publication, listOf(mockk<Uri>()))
 
@@ -133,7 +141,7 @@ class RemotePublicationRepositoryTest {
         var prepared = 0
         var requestsWhenPrepared = -1
 
-        RemotePublicationRepository(api, FakeImageCompressor(), json).createPublication(
+        RemotePublicationRepository(api, FakeImageCompressor()).createPublication(
             publication,
             listOf(mockk<Uri>(), mockk<Uri>()),
             onPhotosPrepared = {
@@ -151,7 +159,7 @@ class RemotePublicationRepositoryTest {
     fun PUB_CA08_siUnaFotoNoSePuedeLeerNoAvisaQueEstanListas() = runTest {
         var prepared = 0
 
-        RemotePublicationRepository(api, FakeImageCompressor(failOnCall = 1), json).createPublication(
+        RemotePublicationRepository(api, FakeImageCompressor(failOnCall = 1)).createPublication(
             publication,
             listOf(mockk<Uri>()),
             onPhotosPrepared = { prepared++ },

@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.adopty.app.domain.model.GeoPoint
 
 /** REP_CA02: reglas del formulario, con los mismos límites que `ReportRequestDTO` del backend. */
 class ReportFormValidatorTest {
@@ -14,6 +15,7 @@ class ReportFormValidatorTest {
     private val valid = ReportForm(
         type = ReportType.LOST, title = "Perro perdido en Miraflores",
         description = "Labrador dorado con collar rojo", location = "Parque Kennedy, Miraflores",
+        point = GeoPoint(-12.1211, -77.0297),
     )
 
     private fun errors(form: ReportForm) = ReportFormValidator.validate(form)
@@ -54,7 +56,10 @@ class ReportFormValidatorTest {
         val form = valid.copy(title = "  Perro perdido ", description = " Collar rojo  ", location = "  Surco ", type = ReportType.FOUND)
 
         assertEquals(
-            NewReport(type = ReportType.FOUND, title = "Perro perdido", description = "Collar rojo", location = "Surco"),
+            NewReport(
+                type = ReportType.FOUND, title = "Perro perdido", description = "Collar rojo", location = "Surco",
+                point = GeoPoint(-12.1211, -77.0297),
+            ),
             form.toNewReportOrNull(),
         )
     }
@@ -63,5 +68,6 @@ class ReportFormValidatorTest {
     fun REP_CA05_sinTipoOConErroresNoSeArmaElReporte() {
         assertNull(valid.copy(type = null).toNewReportOrNull())
         assertNull(valid.copy(title = "").toNewReportOrNull())
+        assertNull("sin coordenadas el backend responde 400", valid.copy(point = null).toNewReportOrNull())
     }
 }

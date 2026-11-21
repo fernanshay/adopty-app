@@ -12,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.adopty.app.domain.model.GeoPoint
 
 /** PUB_CA02: reglas del formulario, con los mismos límites que `PublicationCreationRequestDTO` y `PetRequestDTO`. */
 class PublicationFormValidatorTest {
@@ -20,6 +21,7 @@ class PublicationFormValidatorTest {
         title = "Canela busca hogar", detail = "Rescatada en Miraflores", name = "Canela", breed = "Mestiza",
         age = "2", weight = "12.5", description = "Juguetona y cariñosa",
         specie = Specie.DOG, gender = Gender.FEMALE, idealHousing = HousingType.HOUSE, energyLevel = ActivityLevel.MEDIUM,
+        location = "Miraflores, Lima", point = GeoPoint(-12.1211, -77.0297),
     )
 
     private fun errors(form: PublicationForm) = PublicationFormValidator.validate(form)
@@ -94,6 +96,7 @@ class PublicationFormValidatorTest {
         assertEquals(
             NewPublication(
                 title = "Canela busca hogar", detail = "Rescatada en Miraflores",
+                location = "Miraflores, Lima", point = GeoPoint(-12.1211, -77.0297),
                 pet = NewPet(
                     name = "Canela", breed = "Mestiza", age = 2, weight = 12.5, description = "Juguetona y cariñosa",
                     vaccinated = true, sterilized = false, goodWithChildren = true, goodWithOtherPets = false,
@@ -110,5 +113,14 @@ class PublicationFormValidatorTest {
         assertNull(valid.copy(specie = null).toNewPublicationOrNull())
         assertNull(valid.copy(age = "abc").toNewPublicationOrNull())
         assertNull(valid.copy(weight = "").toNewPublicationOrNull())
+        assertNull("sin coordenadas el backend responde 400", valid.copy(point = null).toNewPublicationOrNull())
+        assertNull(valid.copy(location = " ").toNewPublicationOrNull())
+    }
+
+    @Test
+    fun PUB_CA12_laUbicacionEsObligatoriaYDeHasta200() {
+        assertEquals(FieldError.Required, errors(valid.copy(location = " "))[PublicationField.LOCATION])
+        assertEquals(FieldError.TooLong(200), errors(valid.copy(location = "a".repeat(201)))[PublicationField.LOCATION])
+        assertTrue(errors(valid.copy(location = "a".repeat(200))).isEmpty())
     }
 }

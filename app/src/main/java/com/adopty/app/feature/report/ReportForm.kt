@@ -4,6 +4,7 @@ import com.adopty.app.core.form.FieldError
 import com.adopty.app.domain.model.NewReport
 import com.adopty.app.domain.model.ReportType
 import kotlinx.serialization.Serializable
+import com.adopty.app.domain.model.GeoPoint
 
 /** Campos de texto del formulario que pueden mostrar error. */
 enum class ReportField { TITLE, DESCRIPTION, LOCATION }
@@ -15,6 +16,8 @@ data class ReportForm(
     val title: String = "",
     val description: String = "",
     val location: String = "",
+    /** Coordenadas obtenidas con "Usar mi ubicación actual" (REP_CA11); el backend las exige. */
+    val point: GeoPoint? = null,
 ) {
     fun value(field: ReportField): String = when (field) {
         ReportField.TITLE -> title
@@ -22,7 +25,10 @@ data class ReportForm(
         ReportField.LOCATION -> location
     }
 
-    /** Datos limpios para el backend, o `null` si falta el tipo o algún texto es inválido. */
+    /** Lo que se guarda como borrador: sin las coordenadas, que se vuelven a obtener (REP_CA11). */
+    fun forDraft(): ReportForm = copy(point = null)
+
+    /** Datos limpios para el backend, o `null` si falta el tipo, las coordenadas o algún texto es inválido. */
     fun toNewReportOrNull(): NewReport? {
         if (ReportFormValidator.validate(this).isNotEmpty()) return null
         return NewReport(
@@ -30,6 +36,7 @@ data class ReportForm(
             title = title.trim(),
             description = description.trim(),
             location = location.trim(),
+            point = point ?: return null,
         )
     }
 }

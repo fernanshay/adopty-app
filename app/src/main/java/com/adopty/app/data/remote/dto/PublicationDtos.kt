@@ -2,11 +2,14 @@ package com.adopty.app.data.remote.dto
 
 import kotlinx.serialization.Serializable
 
-/** Parte `data` de `POST /api/publications/creation` (PublicationCreationRequestDTO del backend). */
+/** Datos de `POST /api/publications/creation` (PublicationCreationRequestDTO del backend); viajan como campos planos. */
 @Serializable
 data class PublicationCreationRequestDto(
     val title: String,
     val detail: String,
+    val location: String,
+    val latitude: Double,
+    val longitude: Double,
     val pet: PetRequestDto,
 )
 
