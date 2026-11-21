@@ -245,6 +245,9 @@
     <string name="publication_discard_cancel">Seguir editando</string>
     <string name="publication_published">¡%1$s ya está publicada!</string>
     <string name="publication_view_pet">Ver ficha</string>
+    <string name="draft_found">Tienes un borrador guardado. Vuelve a elegir las fotos.</string>
+    <string name="draft_restore">Recuperar</string>
+    <string name="draft_discard">Descartar</string>
 
     <!-- Reportar animal (spec 06) -->
     <string name="report_title">Reportar animal</string>

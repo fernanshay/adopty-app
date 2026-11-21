@@ -56,6 +56,7 @@ import com.adopty.app.domain.model.Specie
 import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Sizes
 import com.adopty.app.ui.theme.Spacing
+import com.adopty.app.core.ui.DraftBanner
 
 /**
  * Publicar mascota con estado (spec 10). Lanza el Photo Picker, pide confirmar antes de descartar (PUB_CA11)
@@ -92,7 +93,7 @@ fun CreatePublicationScreen(
             title = { Text(stringResource(R.string.publication_discard_title)) },
             text = { Text(stringResource(R.string.publication_discard_message)) },
             confirmButton = {
-                TextButton(onClick = { confirmDiscard = false; onBack() }) {
+                TextButton(onClick = { confirmDiscard = false; viewModel.discardDraft(); onBack() }) {
                     Text(stringResource(R.string.publication_discard_confirm))
                 }
             },
@@ -111,6 +112,8 @@ fun CreatePublicationScreen(
         onRemovePhoto = viewModel::onPhotoRemoved,
         onMakePrimary = viewModel::onPhotoMadePrimary,
         onSubmit = viewModel::submit,
+        onRestoreDraft = viewModel::restoreDraft,
+        onDiscardDraft = viewModel::discardDraft,
         onBack = ::requestBack,
         modifier = modifier,
     )
@@ -127,6 +130,8 @@ fun CreatePublicationScreen(
     onSubmit: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onRestoreDraft: () -> Unit = {},
+    onDiscardDraft: () -> Unit = {},
 ) {
     val form = state.form
     val locked = state.isSubmitting
@@ -147,6 +152,8 @@ fun CreatePublicationScreen(
                 .padding(horizontal = Spacing.screen, vertical = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
+            state.draftOffer?.let { DraftBanner(onRestore = onRestoreDraft, onDiscard = onDiscardDraft) }
+
             FormCard {
                 FormSectionTitle(stringResource(R.string.photos_title))
                 PhotoPickerSection(

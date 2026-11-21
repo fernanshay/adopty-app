@@ -3,11 +3,13 @@ package com.adopty.app.feature.report
 import com.adopty.app.core.form.FieldError
 import com.adopty.app.domain.model.NewReport
 import com.adopty.app.domain.model.ReportType
+import kotlinx.serialization.Serializable
 
 /** Campos de texto del formulario que pueden mostrar error. */
 enum class ReportField { TITLE, DESCRIPTION, LOCATION }
 
-/** Lo que el usuario escribe y elige (spec 06). [type] es `null` hasta que elige Perdido o Encontrado. */
+/** Lo que el usuario escribe y elige (spec 06). Es serializable porque se guarda como borrador (REP_CA09). [type] es `null` hasta que elige Perdido o Encontrado. */
+@Serializable
 data class ReportForm(
     val type: ReportType? = null,
     val title: String = "",

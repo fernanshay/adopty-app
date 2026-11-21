@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aprobada (17 nov 2026). Implementada el 21 nov salvo el borrador por sesión vencida (PUB_CA10) |
+| Estado | Hecha (21 nov 2026). Falta solo publicar de punta a punta con fotos reales y medir el tiempo (IMG_CA10) |
 | Sprint | S3 (propuesto: necesita el login y el `NetworkModule` de S2) |
 | Figma | Sin pantalla propia: **se aprueba con las previews de Compose** (decisión del 17 nov). Entrada: botón central de la barra inferior ("Crear nuevo reporte o publicar mascota", nodo `70:3`). Estilo del formulario: 6B "Crear Reporte" (`71:1459`) |
 | Endpoints | PC1 `POST /api/publications/creation` (ver `api-contract.md`) |
@@ -97,8 +97,11 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 - **PUB_CA08** — Dado `ApiError.InvalidImage`, entonces se muestra "No se pudo leer una de las fotos.
   Elige otra." y no se pierde ningún dato.
 - **PUB_CA09** — Dado un error 403, entonces se muestra "Solo los albergues pueden publicar mascotas."
-- **PUB_CA10** — Dado un error 401 (token vencido, dura 15 min), entonces el borrador se guarda antes de
-  volver al Login (AUTH_CA06); al volver a entrar a la pantalla se ofrece "Recuperar borrador".
+- **PUB_CA10** — (v2, 21 nov) Dado un formulario con algo escrito o elegido, entonces el borrador se guarda al
+  editar, **solo los textos y las elecciones, no las fotos** (las `Uri` del Photo Picker son permisos temporales).
+  Al volver a abrir la pantalla con un borrador guardado se ofrece "Recuperar" o "Descartar", con el aviso
+  "Vuelve a elegir las fotos". El borrador se borra al publicar, al descartar (PUB_CA11) y al cerrar sesión
+  (AUTH_CA07); una sesión vencida (401) lo conserva, así que al volver a ingresar se puede recuperar.
 - **PUB_CA11** — Dado un formulario con algún dato o foto, cuando el usuario toca atrás, entonces se pide
   confirmar "¿Descartar publicación?"; con el formulario vacío sale directo.
 
@@ -110,7 +113,7 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 | PUB_CA02–CA04 | `CreatePublicationViewModelTest` con `FakePublicationRepository` | ViewModel |
 | PUB_CA05–CA09 | `CreatePublicationViewModelTest` (una respuesta del Fake por caso) | ViewModel |
 | PUB_CA06 | `ValidationErrorMapperTest` (`pet.name` → campo Nombre) | Unitario |
-| PUB_CA10 | `PublicationDraftStoreTest` (guardar y recuperar borrador) | Unitario |
+| PUB_CA10 | `DraftStoreTest` (DataStore) y los casos de borrador de `CreatePublicationViewModelTest` | Datos y ViewModel |
 | PUB_CA03, CA11 | `CreatePublicationScreenTest` (miniaturas, "Principal", diálogo de descarte) | UI (Compose) |
 
 ## Implementación (21 nov 2026)
@@ -124,8 +127,10 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 - Probado en emulador contra el backend: el botón central lleva a Publicar con una cuenta `SHELTER` y a Reportar
   con una `USER`, y el diálogo de descartar funciona (sin cambios sale directo; con datos pide confirmar).
 - **Sin probar:** publicar de punta a punta (sube fotos a Cloudinary del backend) y medir el tiempo (IMG_CA10).
-- **Pendiente:** PUB_CA10 (borrador). Mientras no exista, un 401 lleva al Login y el formulario se pierde.
-  Se hace junto con el borrador de Reportar (REP_CA09), que usa el mismo mecanismo.
+- **Borrador (PUB_CA10, v2):** `core/draft` (`DraftStore`, `DataStoreDraftStore`, `DraftKeeper`). Se guarda al editar, solo
+  los textos y las elecciones; al volver a abrir la pantalla `DraftBanner` ofrece "Recuperar" o "Descartar" ("Vuelve a elegir
+  las fotos"). Se borra al publicar, al descartar y al cerrar sesión; una sesión vencida (401) lo conserva. Probado en el
+  emulador (se conserva al matar la app, se recupera, se descarta y cerrar sesión lo borra). Captura: `08-con-borrador.png`.
 
 ## Fuera de alcance
 - Editar o cerrar una publicación existente, y ver la lista "Mis publicaciones" del albergue.

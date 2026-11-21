@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.adopty.app.core.draft.DraftStore
+import com.adopty.app.feature.publication.PublicationForm
+import com.adopty.app.feature.report.ReportForm
 
 data class AccountUiState(val email: String? = null)
 
@@ -22,6 +25,8 @@ data class AccountUiState(val email: String? = null)
 @HiltViewModel
 class AccountViewModel @Inject constructor(
     private val sessions: SessionRepository,
+    private val publicationDrafts: DraftStore<PublicationForm>,
+    private val reportDrafts: DraftStore<ReportForm>,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState())
@@ -37,6 +42,10 @@ class AccountViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch {
             sessions.clear()
+            // Los borradores son de quien los escribió: al cerrar sesión no deben verlos otras cuentas
+            // (una sesión vencida, en cambio, los conserva).
+            publicationDrafts.clear()
+            reportDrafts.clear()
             _events.send(AuthEvent.SignedOut)
         }
     }

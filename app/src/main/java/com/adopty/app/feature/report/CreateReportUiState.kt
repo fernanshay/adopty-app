@@ -38,6 +38,8 @@ data class CreateReportUiState(
     /** Errores que devolvió el backend; se quitan al editar el campo. */
     val serverErrors: Map<ReportField, FieldError> = emptyMap(),
     val error: ReportError? = null,
+    /** Borrador guardado que se ofrece recuperar al abrir la pantalla (REP_CA09); las fotos no se guardan. */
+    val draftOffer: ReportForm? = null,
 ) {
     val isSubmitting: Boolean
         get() = phase is ReportPhase.CompressingPhotos || phase is ReportPhase.CreatingReport ||

@@ -17,11 +17,14 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.adopty.app.core.draft.DraftKeeper
+import com.adopty.app.core.draft.DraftStore
 
-/** Publicar mascota (spec 10): PUB_CA02 a PUB_CA09 y PUB_CA11. El borrador (PUB_CA10) llega en otra tarea. */
+/** Publicar mascota (spec 10): PUB_CA02 a PUB_CA11. */
 @HiltViewModel
 class CreatePublicationViewModel @Inject constructor(
     private val repository: PublicationRepository,
+    drafts: DraftStore<PublicationForm>,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreatePublicationUiState())
@@ -30,14 +33,46 @@ class CreatePublicationViewModel @Inject constructor(
     private val _events = Channel<PublicationEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    /** Cambia el formulario. Al editar un campo se quita el error que el backend había dado para él. */
-    fun onFormChange(transform: (PublicationForm) -> PublicationForm) = _uiState.update { state ->
+    private val draftKeeper = DraftKeeper(drafts, PublicationForm())
+
+    init {
+        // PUB_CA10: si quedó un borrador, se ofrece recuperarlo (salvo que el usuario ya haya empezado a escribir).
+        viewModelScope.launch {
+            draftKeeper.load()?.let { offer ->
+                _uiState.update { if (it.form == PublicationForm()) it.copy(draftOffer = offer) else it }
+            }
+        }
+    }
+
+    /**
+     * Cambia el formulario y guarda el borrador (PUB_CA10). Al editar un campo se quita el error que el backend había
+     * dado para él, y la oferta de recuperar un borrador viejo (lo nuevo lo reemplaza). Durante el envío no se edita.
+     */
+    fun onFormChange(transform: (PublicationForm) -> PublicationForm) {
+        val state = _uiState.value
+        if (state.isSubmitting) return
         val form = transform(state.form)
-        state.copy(
-            form = form,
-            serverErrors = state.serverErrors.filterKeys { state.form.value(it) == form.value(it) },
-            error = null,
-        )
+        _uiState.update {
+            it.copy(
+                form = form,
+                serverErrors = it.serverErrors.filterKeys { field -> it.form.value(field) == form.value(field) },
+                error = null,
+                draftOffer = null,
+            )
+        }
+        viewModelScope.launch { draftKeeper.save(form) }
+    }
+
+    /** "Recuperar": el borrador pasa al formulario. Las fotos hay que elegirlas de nuevo. */
+    fun restoreDraft() {
+        val offer = _uiState.value.draftOffer ?: return
+        _uiState.update { it.copy(form = offer, draftOffer = null, serverErrors = emptyMap(), error = null) }
+    }
+
+    /** "Descartar" el borrador guardado (también al confirmar que se descarta el formulario, PUB_CA11). */
+    fun discardDraft() {
+        _uiState.update { it.copy(draftOffer = null) }
+        viewModelScope.launch { draftKeeper.discard() }
     }
 
     fun onPhotosPicked(picked: List<Uri>) =
@@ -63,6 +98,7 @@ class CreatePublicationViewModel @Inject constructor(
             )
             when (result) {
                 is ApiResult.Success -> {
+                    draftKeeper.finish() // lo escrito ya está publicado
                     _uiState.update { it.copy(phase = PublishPhase.Idle) }
                     _events.send(PublicationEvent.Published(petId = result.data, petName = publication.pet.name))
                 }

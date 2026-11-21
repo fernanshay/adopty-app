@@ -9,6 +9,7 @@ import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.Gender
 import com.adopty.app.domain.model.HousingType
 import com.adopty.app.domain.model.Specie
+import com.adopty.app.testutil.FakeDraftStore
 import com.adopty.app.testutil.FakePublicationRepository
 import com.adopty.app.testutil.MainDispatcherRule
 import io.mockk.mockk
@@ -28,11 +29,12 @@ class CreatePublicationViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakePublicationRepository()
+    private val drafts = FakeDraftStore<PublicationForm>()
     private val photo1 = mockk<Uri>()
     private val photo2 = mockk<Uri>()
     private val photo3 = mockk<Uri>()
 
-    private fun viewModel() = CreatePublicationViewModel(repository)
+    private fun viewModel() = CreatePublicationViewModel(repository, drafts)
 
     private fun CreatePublicationViewModel.fillValidForm() = onFormChange {
         it.copy(
@@ -317,5 +319,124 @@ class CreatePublicationViewModelTest {
         val onlyPhotos = viewModel()
         onlyPhotos.onPhotosPicked(listOf(photo1))
         assertTrue(onlyPhotos.uiState.value.hasChanges)
+    }
+
+    // --- PUB_CA10 (v2): borrador de textos ---
+
+    private val draft = PublicationForm(title = "Canela busca hogar", name = "Canela", specie = Specie.DOG)
+
+    @Test
+    fun PUB_CA10_alEditarSeGuardaElBorradorSinLasFotos() {
+        val viewModel = viewModel()
+
+        viewModel.onFormChange { it.copy(name = "Canela") }
+        viewModel.onPhotosPicked(listOf(photo1))
+
+        assertEquals("Canela", drafts.stored!!.name)
+        assertEquals("elegir fotos no guarda nada", 1, drafts.saves)
+    }
+
+    @Test
+    fun PUB_CA10_volverAVaciarElFormularioBorraElBorrador() {
+        val viewModel = viewModel()
+        viewModel.onFormChange { it.copy(name = "Canela") }
+
+        viewModel.onFormChange { PublicationForm() }
+
+        assertNull(drafts.stored)
+    }
+
+    @Test
+    fun PUB_CA10_alVolverAEntrarSeOfreceRecuperarElBorrador() {
+        drafts.stored = draft
+
+        val viewModel = viewModel()
+
+        assertEquals(draft, viewModel.uiState.value.draftOffer)
+        assertEquals("todavía no se aplica", PublicationForm(), viewModel.uiState.value.form)
+
+        viewModel.restoreDraft()
+
+        assertEquals(draft, viewModel.uiState.value.form)
+        assertNull(viewModel.uiState.value.draftOffer)
+    }
+
+    @Test
+    fun PUB_CA10_descartarElBorradorLoBorraYQuitaLaOferta() {
+        drafts.stored = draft
+        val viewModel = viewModel()
+
+        viewModel.discardDraft()
+
+        assertNull(drafts.stored)
+        assertNull(viewModel.uiState.value.draftOffer)
+        assertEquals(PublicationForm(), viewModel.uiState.value.form)
+    }
+
+    @Test
+    fun PUB_CA10_unBorradorVacioNoSeOfrece() {
+        drafts.stored = PublicationForm()
+
+        assertNull(viewModel().uiState.value.draftOffer)
+    }
+
+    @Test
+    fun PUB_CA10_alEscribirSinRecuperarSeQuitaLaOfertaYSeReemplazaElBorrador() {
+        drafts.stored = draft
+        val viewModel = viewModel()
+
+        viewModel.onFormChange { it.copy(name = "Rocky") }
+
+        assertNull(viewModel.uiState.value.draftOffer)
+        assertEquals("Rocky", drafts.stored!!.name)
+    }
+
+    @Test
+    fun PUB_CA10_alPublicarSeBorraElBorradorYYaNoSeVuelveAGuardar() = runTest {
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+        assertTrue(drafts.stored != null)
+
+        viewModel.events.test {
+            viewModel.submit()
+            awaitItem()
+        }
+
+        assertNull(drafts.stored)
+    }
+
+    @Test
+    fun PUB_CA10_unaSesionVencida401ConservaElBorrador() {
+        repository.result = ApiResult.Failure(ApiError.Http(401, "Unauthorized"))
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.submit()
+
+        assertEquals("Canela", drafts.stored!!.name)
+    }
+
+    @Test
+    fun PUB_CA10_unErrorDeConexionConservaElBorrador() {
+        repository.result = ApiResult.Failure(ApiError.Network)
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.submit()
+
+        assertEquals("Canela", drafts.stored!!.name)
+    }
+
+    @Test
+    fun PUB_CA10_conElEnvioEnCursoLosCambiosNoSeGuardan() {
+        repository.compressGate = CompletableDeferred()
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+        viewModel.submit()
+        val savesBefore = drafts.saves
+
+        viewModel.onFormChange { it.copy(name = "Otro") }
+
+        assertEquals(savesBefore, drafts.saves)
     }
 }

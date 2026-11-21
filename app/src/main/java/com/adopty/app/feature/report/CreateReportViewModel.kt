@@ -20,10 +20,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.adopty.app.core.draft.DraftKeeper
+import com.adopty.app.core.draft.DraftStore
 
 /**
- * Reportar animal (spec 06): REP_CA02 a REP_CA08 y REP_CA10. El borrador por sesión vencida (REP_CA09) llega en otra
- * tarea, junto con el de Publicar mascota.
+ * Reportar animal (spec 06): REP_CA02 a REP_CA10.
  *
  * Orden del envío: se comprimen **todas** las fotos (si una falla no se crea nada), se crea el reporte y se suben
  * las fotos una por una. Si alguna foto falla, el reporte ya existe y se reintentan solo esas fotos.
@@ -32,6 +33,7 @@ import javax.inject.Inject
 class CreateReportViewModel @Inject constructor(
     private val repository: ReportRepository,
     private val compressor: ImageCompressor,
+    drafts: DraftStore<ReportForm>,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateReportUiState())
@@ -40,20 +42,51 @@ class CreateReportViewModel @Inject constructor(
     private val _events = Channel<ReportEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
+    private val draftKeeper = DraftKeeper(drafts, ReportForm())
+
+    init {
+        // REP_CA09: si quedó un borrador, se ofrece recuperarlo (salvo que el usuario ya haya empezado a escribir).
+        viewModelScope.launch {
+            draftKeeper.load()?.let { offer ->
+                _uiState.update { if (it.form == ReportForm()) it.copy(draftOffer = offer) else it }
+            }
+        }
+    }
+
     /** Fotos que no se subieron, ya comprimidas, y el reporte al que pertenecen. Solo existe con [ReportPhase.PhotosPending]. */
     private var pending: PendingPhotos? = null
 
     private class PendingPhotos(val reportId: Long, val images: List<CompressedImage>)
 
-    /** Cambia el formulario. Al editar un campo se quita el error que el backend había dado para él. */
-    fun onFormChange(transform: (ReportForm) -> ReportForm) = _uiState.update { state ->
-        if (state.isLocked) return@update state
+    /**
+     * Cambia el formulario y guarda el borrador (REP_CA09). Al editar un campo se quita el error que el backend había
+     * dado para él, y la oferta de recuperar un borrador viejo (lo nuevo lo reemplaza).
+     */
+    fun onFormChange(transform: (ReportForm) -> ReportForm) {
+        val state = _uiState.value
+        if (state.isLocked) return
         val form = transform(state.form)
-        state.copy(
-            form = form,
-            serverErrors = state.serverErrors.filterKeys { state.form.value(it) == form.value(it) },
-            error = null,
-        )
+        _uiState.update {
+            it.copy(
+                form = form,
+                serverErrors = it.serverErrors.filterKeys { field -> it.form.value(field) == form.value(field) },
+                error = null,
+                draftOffer = null,
+            )
+        }
+        viewModelScope.launch { draftKeeper.save(form) }
+    }
+
+    /** "Recuperar": el borrador pasa al formulario. Las fotos hay que elegirlas de nuevo. */
+    fun restoreDraft() {
+        val offer = _uiState.value.draftOffer ?: return
+        _uiState.update { it.copy(form = offer, draftOffer = null, serverErrors = emptyMap(), error = null) }
+    }
+
+    /** "Descartar" el borrador guardado (también al confirmar que se descarta el formulario, REP_CA10). */
+    fun discardDraft() {
+        _uiState.update { it.copy(draftOffer = null) }
+        viewModelScope.launch { draftKeeper.discard() }
     }
 
     fun onPhotosPicked(picked: List<Uri>) = _uiState.update {
@@ -82,7 +115,10 @@ class CreateReportViewModel @Inject constructor(
             _uiState.update { it.copy(phase = ReportPhase.CreatingReport) }
             when (val created = repository.createReport(report)) {
                 is ApiResult.Failure -> _uiState.update { it.withFailure(created.error) }
-                is ApiResult.Success -> uploadPhotos(created.data, images)
+                is ApiResult.Success -> {
+                    draftKeeper.finish() // los textos ya están publicados, aunque falle alguna foto
+                    uploadPhotos(created.data, images)
+                }
             }
         }
     }
