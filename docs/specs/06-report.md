@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador v2 (21 nov 2026), reescrita según el backend real; **pendiente de aprobación** |
+| Estado | Aprobada (21 nov 2026) |
 | Sprint | S3 (después de la spec 10) |
 | Figma | 6B "Crear Reporte" node-id `71:1459` como referencia de estilo. 6A (asistente) queda fuera de alcance. |
 | Endpoints | R2 `POST /api/reports` y `POST /api/reports/{id}/photos` (ver `api-contract.md`). R1 (IA) queda fuera de alcance. |
@@ -58,8 +58,9 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
   `CreatingReport`, `UploadingPhotos(current, total)`) y, si falló alguna, la lista de fotos pendientes.
 
 ## Criterios de aceptación
-- **REP_CA01** — Dado un usuario con rol `USER` (o `ADMIN`), cuando toca el botón central, entonces se abre
-  este formulario directamente. (Para `SHELTER`, ver pregunta abierta 1.)
+- **REP_CA01** — Dado un usuario con rol `USER` o `ADMIN`, cuando toca el botón central, entonces se abre
+  este formulario directamente. Un usuario `SHELTER` no llega aquí: su botón central va a "Publicar mascota"
+  (spec 10, PUB_CA01).
 - **REP_CA02** — Dado el formulario incompleto, entonces "Publicar reporte" está deshabilitado. Hace falta: tipo,
   de 1 a 5 fotos, título (≤150), descripción (≤1000) y ubicación (≤200), todos sin contar espacios al inicio
   y al final. Los campos con texto demasiado largo muestran "Máximo N caracteres".
@@ -106,10 +107,10 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
 - Pantalla de detalle del reporte (`ReportDetailRoute` sigue provisional) y "Mis reportes" (R3).
 - Editar o borrar un reporte.
 
-## Preguntas abiertas
-1. **Cuentas de albergue:** `SHELTER` recibe 403 al reportar. Propuesta: para `SHELTER` el botón central va
-   directo a "Publicar mascota" (sin hoja de opciones) y se le pregunta a Stefany si puede permitir que los
-   albergues reporten. **Esto cambia PUB_CA01 de la spec 10**, que hoy pide una hoja con las dos opciones.
-2. **Máximo de fotos:** se propone 5 (igual que Publicar). El backend no tiene límite.
-3. **Reintento tras cerrar la app:** si la app se cierra con fotos pendientes, esas fotos se pierden (el reporte
-   queda publicado sin ellas). Solo el borrador por 401 las conserva. ¿Alcanza para el MVP?
+## Decisiones (21 nov 2026)
+1. **Cuentas de albergue:** el backend responde 403 a `SHELTER` al reportar. Su botón central va directo a
+   "Publicar mascota" (sin hoja de opciones) y se pregunta a Stefany si permitirá que los albergues reporten
+   (pregunta 11 del contrato). Si lo permite, se vuelve a abrir la hoja con las dos opciones.
+2. **Máximo de fotos:** 5, igual que Publicar.
+3. **Fotos pendientes:** si la app se cierra con fotos sin subir, se pierden y el reporte queda publicado sin ellas.
+   Solo el borrador por 401 las conserva.

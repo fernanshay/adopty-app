@@ -9,7 +9,7 @@ ambos contra el backend real. Las fotos se comprimen antes de subirse (spec 09).
 Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medio día.
 
 ## Antes de empezar
-- [ ] Aprobar spec 06 v2 y decidir qué pasa con `SHELTER` (pregunta abierta 1, afecta PUB_CA01).
+- [x] Aprobar spec 06 v2 y decidir qué pasa con `SHELTER` → el botón central de un albergue va directo a Publicar mascota (21 nov).
 - [ ] Cuenta `SHELTER` de prueba (pregunta 1 a Stefany); sin ella no se puede probar PC1 de punta a punta.
 
 ## Piezas compartidas
@@ -22,7 +22,7 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 - [ ] 🔴🟢 `CreatePublicationViewModelTest` (PUB_CA03–CA09) con `FakePublicationRepository`.
 - [ ] 🔴🟢 `ValidationErrorMapperTest` (`pet.name` → campo Nombre, PUB_CA06).
 - [ ] UI: formulario con previews de los estados (edición, errores, "Preparando fotos…", "Publicando…", error de envío).
-- [ ] Hoja de opciones del botón central según el rol (PUB_CA01).
+- [ ] Botón central según el rol: `SHELTER` → Publicar mascota; `USER`/`ADMIN` → Reportar (PUB_CA01, REP_CA01).
 - [ ] 🔴🟢 `PublicationDraftStoreTest` (PUB_CA10) y diálogo de descarte (PUB_CA11).
 - [ ] Recargar el Feed al publicar y "Ver ficha".
 
