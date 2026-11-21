@@ -14,6 +14,7 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import com.adopty.app.core.form.FieldError
 
 /**
  * No verifica nada: dibuja cada estado de las pantallas de acceso y guarda una captura en

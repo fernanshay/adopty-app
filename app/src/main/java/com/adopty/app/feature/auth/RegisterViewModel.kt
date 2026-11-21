@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.adopty.app.core.form.FieldError
 
 /** Registro en 2 pasos (spec 00): AUTH_CA04, CA09, CA10 y CA13. */
 @HiltViewModel

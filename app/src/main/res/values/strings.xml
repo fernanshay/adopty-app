@@ -197,6 +197,8 @@
     <string name="field_error_password_mismatch">Las contraseñas no coinciden</string>
     <string name="field_error_email_taken">Ya existe una cuenta con este correo</string>
     <string name="field_error_hours_away">Ingresa un número de 0 a 24</string>
+    <string name="field_error_invalid_age">Ingresa una edad entre 0 y 50</string>
+    <string name="field_error_invalid_weight">Ingresa un peso mayor que 0</string>
 
     <!-- Cuenta provisional en Perfil (spec 00, AUTH_CA07; la reemplaza la spec 05) -->
     <string name="account_title">Mi cuenta</string>

@@ -39,6 +39,9 @@ import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.HousingType
 import com.adopty.app.ui.theme.AdoptyTheme
 import com.adopty.app.ui.theme.Spacing
+import com.adopty.app.core.ui.FormCard
+import com.adopty.app.core.ui.FormTextField
+import com.adopty.app.core.ui.asText
 
 private const val MAX_HOURS = 24
 private const val HOURS_MAX_DIGITS = 2
@@ -165,7 +168,7 @@ private fun AccountStep(
 ) {
     val form = state.form
 
-    AuthCard {
+    FormCard {
         SectionTitle(stringResource(R.string.register_step1_title))
         FieldWithError(
             state, RegisterField.FIRST_NAME, stringResource(R.string.register_first_name), form.firstName,
@@ -214,7 +217,7 @@ private fun FieldWithError(
     keyboardType: KeyboardType = KeyboardType.Text,
     contentType: ContentType? = null,
 ) {
-    AuthTextField(
+    FormTextField(
         value = value,
         onValueChange = onChange,
         label = label,
@@ -232,14 +235,14 @@ private fun LifestyleStep(
     val form = state.form
     var hoursText by rememberSaveable { mutableStateOf(form.hoursAwayPerDay?.toString().orEmpty()) }
 
-    AuthCard {
+    FormCard {
         SectionTitle(stringResource(R.string.register_step2_title))
         Text(
             text = stringResource(R.string.register_step2_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        AuthTextField(
+        FormTextField(
             value = hoursText,
             onValueChange = { text ->
                 if (text.length <= HOURS_MAX_DIGITS && text.all(Char::isDigit)) {

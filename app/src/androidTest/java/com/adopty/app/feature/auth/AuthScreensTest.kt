@@ -13,6 +13,7 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.adopty.app.core.form.FieldError
 
 /** Login y registro (spec 00) en Compose: botones, avisos y errores visibles. */
 class AuthScreensTest {
