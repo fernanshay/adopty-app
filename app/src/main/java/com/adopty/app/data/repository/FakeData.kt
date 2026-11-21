@@ -5,6 +5,8 @@ import com.adopty.app.BuildConfig
 import com.adopty.app.R
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.Compatibility
+import com.adopty.app.domain.model.Conversation
+import com.adopty.app.domain.model.Message
 import com.adopty.app.domain.model.FeedPost
 import com.adopty.app.domain.model.Gender
 import com.adopty.app.domain.model.HousingType
@@ -16,6 +18,7 @@ import com.adopty.app.domain.model.PostPet
 import com.adopty.app.domain.model.PostType
 import com.adopty.app.domain.model.ReportType
 import com.adopty.app.domain.model.Shelter
+import java.time.Instant
 import com.adopty.app.domain.model.Specie
 import java.time.LocalDateTime
 
@@ -83,6 +86,36 @@ object FakeData {
             size = PetSize.SMALL, district = "San Borja, Lima", shelter = patitas,
         ),
     )
+
+    /** Tres conversaciones de ejemplo para la pestaña Mensajes (el backend no tiene mensajería). */
+    val conversations: List<SeedConversation>
+        get() = Instant.now().let { now ->
+            fun at(minutesAgo: Long) = now.minusSeconds(minutesAgo * 60)
+            fun msg(id: Long, text: String, mine: Boolean, minutesAgo: Long) = Message(id, text, mine, at(minutesAgo))
+            listOf(
+                SeedConversation(
+                    Conversation(1, huellitas.name, true, CANELA_ID, "Canela", "Claro, esta semana tenemos visitas el sábado.", at(12), 2),
+                    listOf(
+                        msg(1, "¡Hola! Me encantó Canela. ¿Sigue disponible para adopción?", true, 60 * 26),
+                        msg(2, "¡Hola! Sí, Canela sigue disponible.", false, 60 * 25),
+                        msg(3, "Claro, esta semana tenemos visitas el sábado.", false, 12),
+                    ),
+                ),
+                SeedConversation(
+                    Conversation(2, patitas.name, true, ROCKY_ID, "Rocky", "Gracias por tu interés en Rocky.", at(60 * 30), 0),
+                    listOf(
+                        msg(4, "¿Es posible coordinar una visita para conocer a Rocky?", true, 60 * 31),
+                        msg(5, "Gracias por tu interés en Rocky.", false, 60 * 30),
+                    ),
+                ),
+                SeedConversation(
+                    Conversation(3, patitas.name, true, LUNA_ID, "Luna", "Luna ya fue evaluada por la veterinaria.", at(60 * 24 * 6), 1),
+                    listOf(
+                        msg(6, "Luna ya fue evaluada por la veterinaria.", false, 60 * 24 * 6),
+                    ),
+                ),
+            )
+        }
 
     /** Compatibilidad de ejemplo con la forma real del backend: puntaje, motivo y recomendación. */
     val compatibility: Map<Long, Compatibility> = mapOf(

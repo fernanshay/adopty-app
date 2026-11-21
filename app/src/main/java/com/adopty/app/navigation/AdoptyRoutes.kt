@@ -21,6 +21,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object ProfileRoute
 @Serializable data class PetRoute(val petId: Long)
 
+/** Chat con un albergue (spec 04, 4B). Se abre desde la lista de Mensajes o al contactar desde un perfil. */
+@Serializable data class ChatRoute(val conversationId: Long)
+
 /** Publicar mascota (spec 10). Solo la ve un albergue: el botón central lo lleva aquí (PUB_CA01). */
 @Serializable data object PublicationNewRoute
 

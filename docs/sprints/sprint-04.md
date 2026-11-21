@@ -38,8 +38,12 @@ el Feed "Todos" llamaba a `GET /api/reports`, que ya no existe, y el 401 **cerra
 - [ ] **Bug del backend** (ver spec 07): la solicitud se guarda a nombre del albergue → `mine` vacío y solo una solicitud por publicación. Avisar a Stefany.
 
 ## H2 — Contacto con el albergue y mensajes (specs 08 y 04) con datos falsos
-- [ ] Marcar C1–C4 como `PENDIENTE` y preguntar a Stefany si habrá mensajería o se recorta del MVP.
-- [ ] `FakeConversationRepository` y las pantallas (lista, chat, modal de contacto) con tests.
+- [x] C1–C4 marcados `PENDIENTE` en el contrato; pregunta 13 a Stefany: ¿habrá mensajería en el MVP o se recorta?
+- [x] 🔴🟢 `FakeConversationRepository` (en memoria, 3 conversaciones de ejemplo, el albergue responde a los pocos segundos) y `MessageTimeTest`.
+- [x] 🔴🟢 `ConversationsViewModelTest` (MSG_CA01, CA02, CA07), `ChatViewModelTest` (MSG_CA03–CA06, con reloj de test) y `ContactShelterViewModelTest` (CON_CA01, CA03–CA05).
+- [x] Pantallas con tests de UI y capturas: lista (4A), chat (4B) y modal de contacto (08); el modal de contacto del perfil ya abre el chat.
+- [x] Prueba real en el emulador con el backend actual: pestaña Mensajes, chat con envío y respuesta por sondeo, y contacto desde el perfil de una mascota real.
+- [ ] Fuera de este PR: el punto de no leídos en la barra inferior (hoy siempre apagado) hasta que haya backend.
 
 ## Cierre
 - [ ] `./gradlew testDebugUnitTest`, `lint` y `assembleDebug` en verde; tests de UI en emulador.

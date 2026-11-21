@@ -38,6 +38,11 @@ object RepositoryModule {
     @Singleton
     fun provideUserRepository(remote: RemoteUserRepository): UserRepository = remote
 
+    /** C1–C4 no existen en el backend (`PENDIENTE`): mensajería falsa en memoria. */
+    @Provides
+    @Singleton
+    fun provideConversationRepository(): ConversationRepository = FakeConversationRepository()
+
     @Provides
     @Singleton
     fun provideReportRepository(remote: RemoteReportRepository): ReportRepository = remote
