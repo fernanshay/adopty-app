@@ -19,6 +19,7 @@ import com.adopty.app.domain.model.PetStatus
 import com.adopty.app.feature.adoption.ADOPTION_SEND_TAG
 import com.adopty.app.feature.adoption.AdoptionNotice
 import com.adopty.app.feature.adoption.AdoptionRequestUiState
+import com.adopty.app.feature.contact.ContactUiState
 import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -40,8 +41,14 @@ class PetProfileScreenTest {
     private var sheetOpened = 0
     private var submitted = 0
     private var noticesShown = 0
+    private val openedChats = mutableListOf<Long>()
+    private var conversationsConsumed = 0
 
-    private fun show(state: PetProfileUiState, adoption: AdoptionRequestUiState = AdoptionRequestUiState()) {
+    private fun show(
+        state: PetProfileUiState,
+        adoption: AdoptionRequestUiState = AdoptionRequestUiState(),
+        contact: ContactUiState = ContactUiState(),
+    ) {
         composeRule.setContent {
             AdoptyTheme {
                 PetProfileScreen(
@@ -55,6 +62,9 @@ class PetProfileScreenTest {
                     onAdoptionSheetOpened = { sheetOpened++ },
                     onSubmitAdoption = { submitted++ },
                     onAdoptionNoticeShown = { noticesShown++ },
+                    contact = contact,
+                    onOpenChat = { openedChats += it },
+                    onContactConversationOpened = { conversationsConsumed++ },
                 )
             }
         }
@@ -165,11 +175,19 @@ class PetProfileScreenTest {
     }
 
     @Test
-    fun PET_CA05_contactarAbreElModalDelAlbergueConElPetId() {
+    fun PET_CA05_contactarAbreElModalDelAlbergueConElNombreDeLaMascota() {
         show(PetProfileUiState(pet = PetContent.Success(canela)))
         composeRule.onNodeWithText(context.getString(R.string.pet_contact)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.contact_shelter_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.sheet_coming_soon, canela.id)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.contact_about_pet, canela.name)).assertIsDisplayed()
+    }
+
+    @Test
+    fun CON_CA03_alCrearseLaConversacionSeAbreElChatUnaSolaVez() {
+        show(PetProfileUiState(pet = PetContent.Success(canela)), contact = ContactUiState(conversationId = 42L))
+        composeRule.waitForIdle()
+        assertEquals(listOf(42L), openedChats)
+        assertEquals(1, conversationsConsumed)
     }
 
     @Test

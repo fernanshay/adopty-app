@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -90,6 +91,9 @@ import com.adopty.app.domain.model.AdoptionStatus
 import com.adopty.app.feature.adoption.AdoptionNotice
 import com.adopty.app.feature.adoption.AdoptionRequestUiState
 import com.adopty.app.feature.adoption.AdoptionRequestViewModel
+import com.adopty.app.feature.contact.ContactShelterSheet
+import com.adopty.app.feature.contact.ContactShelterViewModel
+import com.adopty.app.feature.contact.ContactUiState
 import com.adopty.app.domain.model.Compatibility
 import com.adopty.app.domain.model.Gender
 import com.adopty.app.domain.model.Pet
@@ -117,11 +121,14 @@ fun PetProfileScreen(
     onBack: () -> Unit,
     onOpenAdoptionTest: () -> Unit,
     onOpenPet: (petId: Long) -> Unit,
+    onOpenChat: (conversationId: Long) -> Unit,
     viewModel: PetProfileViewModel = hiltViewModel(),
     adoptionViewModel: AdoptionRequestViewModel = hiltViewModel(),
+    contactViewModel: ContactShelterViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val adoption by adoptionViewModel.uiState.collectAsStateWithLifecycle()
+    val contact by contactViewModel.uiState.collectAsStateWithLifecycle()
     PetProfileScreen(
         state = state,
         onBack = onBack,
@@ -134,6 +141,12 @@ fun PetProfileScreen(
         onRetryAdoptionProfile = adoptionViewModel::retryProfile,
         onSubmitAdoption = adoptionViewModel::submit,
         onAdoptionNoticeShown = adoptionViewModel::consumeNotice,
+        contact = contact,
+        onContactTextChange = contactViewModel::onTextChange,
+        onContactSuggestionSelected = contactViewModel::onSuggestionSelected,
+        onContactSubmit = contactViewModel::submit,
+        onContactConversationOpened = contactViewModel::consumeConversation,
+        onOpenChat = onOpenChat,
     )
 }
 
@@ -156,6 +169,12 @@ fun PetProfileScreen(
     onRetryAdoptionProfile: () -> Unit = {},
     onSubmitAdoption: () -> Unit = {},
     onAdoptionNoticeShown: () -> Unit = {},
+    contact: ContactUiState = ContactUiState(),
+    onContactTextChange: (String) -> Unit = {},
+    onContactSuggestionSelected: (String) -> Unit = {},
+    onContactSubmit: (petName: String) -> Unit = {},
+    onContactConversationOpened: () -> Unit = {},
+    onOpenChat: (Long) -> Unit = {},
 ) {
     val loaded = state.pet as? PetContent.Success
     var openSheet by rememberSaveable { mutableStateOf<ProfileSheet?>(null) }
@@ -166,6 +185,14 @@ fun PetProfileScreen(
     // ADP_CA03 y CA05: con la solicitud ya enviada el modal se cierra y el botón del perfil cambia.
     LaunchedEffect(adoption.status) {
         if (adoption.status != null && openSheet == ProfileSheet.ADOPTION_REQUEST) openSheet = null
+    }
+    // CON_CA03: con la conversación creada el modal se cierra y se abre el chat (una sola vez).
+    LaunchedEffect(contact.conversationId) {
+        contact.conversationId?.let { id ->
+            openSheet = null
+            onOpenChat(id)
+            onContactConversationOpened()
+        }
     }
     // El aviso se muestra una vez y se limpia.
     val noticeText = adoption.notice?.let { stringResource(if (it == AdoptionNotice.SENT) R.string.adoption_notice_sent else R.string.adoption_notice_already_sent) }
@@ -225,9 +252,10 @@ fun PetProfileScreen(
 
     val sheet = openSheet
     if (sheet != null && loaded != null) {
-        // PET_CA05: modal 07 (solicitud, real) y 08 (contacto, provisional hasta el H2 del sprint 4).
+        // PET_CA05: modal 07 (solicitud, real) y 08 (contacto, con mensajería falsa: C2 es PENDIENTE).
         ModalBottomSheet(
             onDismissRequest = { openSheet = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), // los formularios se ven completos
             shape = Shapes.bottomSheet,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
@@ -240,7 +268,15 @@ fun PetProfileScreen(
                     onSubmit = onSubmitAdoption,
                     onCancel = { openSheet = null },
                 )
-                ProfileSheet.CONTACT -> ContactShelterSheet(petId = loaded.pet.id)
+                ProfileSheet.CONTACT -> ContactShelterSheet(
+                    petName = loaded.pet.name,
+                    petPhotoUrl = loaded.pet.photoUrls.firstOrNull(),
+                    state = contact,
+                    onTextChange = onContactTextChange,
+                    onSuggestionSelected = onContactSuggestionSelected,
+                    onSubmit = { onContactSubmit(loaded.pet.name) },
+                    onCancel = { openSheet = null },
+                )
             }
         }
     }

@@ -25,6 +25,8 @@ import com.adopty.app.feature.auth.SessionExpiredViewModel
 import com.adopty.app.feature.auth.StartDestination
 import com.adopty.app.feature.auth.StartScreen
 import com.adopty.app.feature.feed.FeedScreen
+import com.adopty.app.feature.messages.ChatScreen
+import com.adopty.app.feature.messages.ConversationsScreen
 import com.adopty.app.feature.petprofile.PetProfileScreen
 import com.adopty.app.feature.profile.AccountScreen
 import androidx.compose.runtime.rememberCoroutineScope
@@ -166,7 +168,16 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                     },
                 )
             }
-            composable<MessagesRoute> { TabPlaceholder(TopLevelDestination.MESSAGES) }
+            composable<MessagesRoute> {
+                ConversationsScreen(onOpenChat = { id -> navController.navigate(ChatRoute(id)) })
+            }
+            composable<ChatRoute> {
+                // El ViewModel lee el conversationId de la ruta (SavedStateHandle).
+                ChatScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPet = { petId -> navController.navigate(PetRoute(petId)) },
+                )
+            }
             composable<ProfileRoute> {
                 // Provisional (spec 00): solo muestra el correo y "Cerrar sesión" hasta la spec 05.
                 AccountScreen(onSignedOut = { navController.navigateClearingStack(LoginRoute()) }) // AUTH_CA07
@@ -177,6 +188,7 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                     onBack = { navController.popBackStack() },
                     onOpenAdoptionTest = { navController.navigate(AdoptionTestRoute) },
                     onOpenPet = { petId -> navController.navigate(PetRoute(petId)) },
+                    onOpenChat = { id -> navController.navigate(ChatRoute(id)) },
                 )
             }
             composable<AdoptionTestRoute> {
