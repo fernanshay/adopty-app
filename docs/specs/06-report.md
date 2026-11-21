@@ -23,10 +23,12 @@ exactamente eso y deja el resto como futuro.
 
 ## Backend real (revisión 21 nov 2026)
 - `POST /api/reports` (JSON): `title` (obligatorio, ≤150), `description` (obligatoria, ≤1000),
-  `location` (obligatoria, texto ≤200), `type` (`LOST` | `FOUND`). Devuelve el reporte con su `idReport`.
+  `location` (obligatoria, texto ≤200), **`latitude` y `longitude` (obligatorias, -90..90 y -180..180)** y
+  `type` (`LOST` | `FOUND`). Devuelve el reporte con su `idReport` y `status` (`OPEN` | `CLOSED`).
+  (Desde el commit `162aa4f` del 18 nov; sin coordenadas responde 400.)
 - `POST /api/reports/{idReport}/photos` (multipart, campo **`file`**, una foto por llamada, 10 MB máx.).
-  Solo el dueño del reporte (o un `ADMIN`) puede subirlas.
-- **Solo los roles `USER` y `ADMIN`** pueden crear reportes y subir sus fotos; `SHELTER` recibe 403.
+  Solo el dueño del reporte puede subirlas.
+- **Solo el rol `USER`** puede crear reportes y subir sus fotos; `SHELTER` y `ADMIN` reciben 403.
 - No hay endpoint para borrar un reporte entero (solo `DELETE /api/reports/photos/{id}`) ni límite de fotos.
 - Las fotos se suben **después** de crear el reporte: puede quedar creado con algunas fotos que fallaron.
 
@@ -37,7 +39,11 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
 3. **Fotos** (obligatorio, de 1 a 5): cuadrícula de miniaturas con "Agregar fotos" (Photo Picker) y una ✕ por foto.
 4. **Título** (obligatorio, máx. 150), con contador. Ejemplo: "Perro perdido en Miraflores".
 5. **Descripción** (obligatoria, máx. 1000), con contador. Ayuda: "Color, tamaño, collar, estado…".
-6. **Última ubicación vista** (obligatoria, texto de máx. 200). Ayuda: "Calle, parque o referencia".
+6. **Última ubicación vista:**
+   - Texto de referencia (obligatorio, máx. 200). Ayuda: "Calle, parque o referencia".
+   - Botón **"Usar mi ubicación actual"** (obligatorio): pide el permiso de ubicación del sistema y obtiene la
+     latitud y la longitud. Muestra "Obteniendo ubicación…" y luego "Ubicación obtenida" con las coordenadas.
+     Sin el permiso o sin GPS muestra el motivo; no se usan coordenadas inventadas.
 7. **Barra inferior fija:** botón **"Publicar reporte"**.
 
 ## Estados de UI
@@ -58,12 +64,13 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
   `CreatingReport`, `UploadingPhotos(current, total)`) y, si falló alguna, la lista de fotos pendientes.
 
 ## Criterios de aceptación
-- **REP_CA01** — Dado un usuario con rol `USER` o `ADMIN`, cuando toca el botón central, entonces se abre
-  este formulario directamente. Un usuario `SHELTER` no llega aquí: su botón central va a "Publicar mascota"
-  (spec 10, PUB_CA01).
+- **REP_CA01** — Dado un usuario con rol `USER`, cuando toca el botón central, entonces se abre este formulario
+  directamente. Un usuario `SHELTER` no llega aquí: su botón central va a "Publicar mascota" (spec 10, PUB_CA01).
+  Un `ADMIN` también llega, pero el backend le responde 403 y verá "Tu cuenta no puede crear reportes."
+  (REP_CA07).
 - **REP_CA02** — Dado el formulario incompleto, entonces "Publicar reporte" está deshabilitado. Hace falta: tipo,
-  de 1 a 5 fotos, título (≤150), descripción (≤1000) y ubicación (≤200), todos sin contar espacios al inicio
-  y al final. Los campos con texto demasiado largo muestran "Máximo N caracteres".
+  de 1 a 5 fotos, título (≤150), descripción (≤1000), ubicación en texto (≤200) y **las coordenadas obtenidas
+  con el botón de ubicación** (REP_CA11), todos los textos sin contar espacios al inicio y al final. Los campos con texto demasiado largo muestran "Máximo N caracteres".
 - **REP_CA03** — Dadas las fotos, cuando el usuario agrega o quita, entonces la lista se actualiza en ese orden;
   no se pueden tener más de 5 ni publicar sin al menos 1.
 - **REP_CA04** — Dado un formulario válido, cuando toca "Publicar reporte", entonces se comprimen **todas** las
@@ -85,6 +92,12 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
   fotos**; al volver a abrir la pantalla se ofrece "Recuperar" o "Descartar" ("Vuelve a elegir las fotos"). Se borra
   al publicar, al descartar (REP_CA10) y al cerrar sesión; una sesión vencida (401) lo conserva. Si el reporte ya se
   creó (sus textos ya están publicados), el borrador se borra y las fotos pendientes se pierden si la app se cierra.
+- **REP_CA11** — Dado el formulario, cuando el usuario toca "Usar mi ubicación actual", entonces se pide el permiso
+  de ubicación y, si se concede, se obtiene la ubicación (estado "Obteniendo ubicación…"). Con éxito se guardan la
+  latitud y la longitud y se muestra "Ubicación obtenida"; sin permiso se muestra "Necesitamos el permiso de
+  ubicación…" y si no hay señal o el GPS está apagado, "No pudimos obtener tu ubicación…". Sin coordenadas no se puede
+  publicar. Al crear el reporte se envían `latitude` y `longitude`. Las coordenadas **no** se guardan en el borrador
+  (REP_CA09): hay que volver a obtenerlas.
 - **REP_CA10** — Dado un formulario con algún dato o foto, cuando el usuario toca atrás, entonces se pide
   confirmar "¿Descartar reporte?"; con el formulario vacío sale directo.
 
@@ -92,6 +105,7 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
 | ID | Test | Capa |
 |---|---|---|
 | REP_CA02 | `ReportFormValidatorTest` (una regla por test) | Unitario (lógica pura) |
+| REP_CA11 | `CreateReportViewModelTest` con un proveedor de ubicación falso; `RemoteReportRepositoryTest` (el JSON lleva `latitude` y `longitude`) | ViewModel y datos |
 | REP_CA02–CA05, CA07 | `CreateReportViewModelTest` con repositorio y compresor falsos | ViewModel |
 | REP_CA06, CA08 | `CreateReportViewModelTest` (éxito total, fallo parcial y reintento solo de las fallidas) | ViewModel |
 | REP_CA05, CA07, CA08 | `RemoteReportRepositoryTest` (MockWebServer: JSON, luego multipart `file` por foto, 403 y 400) | Datos |
@@ -120,7 +134,7 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
 ## Fuera de alcance
 - **Análisis de la foto con IA (R1)** y los campos que prellenaba (especie, tamaño, color, condición, collar).
 - **Asistente conversacional (6A)** y su conmutador "Ver Ficha / Ver Chat".
-- Latitud y longitud, "Usar mi ubicación actual" y mini mapa: el backend solo guarda la ubicación como texto.
+- Mini mapa para elegir o ajustar el punto (necesita una API key de Maps).
 - Nivel de urgencia y la nota "Se notificará a los rescatistas cercanos": el backend no los tiene.
 - Pantalla de detalle del reporte (`ReportDetailRoute` sigue provisional) y "Mis reportes" (R3).
 - Editar o borrar un reporte.

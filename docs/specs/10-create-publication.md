@@ -37,6 +37,8 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 3. **Publicación:**
    - Título (obligatorio, máx. 150), con contador.
    - Detalle de la publicación (obligatorio, máx. 500), con contador.
+   - **Ubicación** (obligatoria, texto de máx. 200, por ejemplo el barrio o distrito) y el botón
+     **"Usar mi ubicación actual"** que obtiene la latitud y la longitud (PUB_CA12).
 4. **Datos de la mascota:**
    - Nombre (obligatorio, máx. 120).
    - Especie: chips **Perro / Gato** (obligatorio).
@@ -82,6 +84,16 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
   - texto demasiado largo → "Máximo N caracteres";
   - edad fuera de 0–50 o no entera → "Ingresa una edad entre 0 y 50";
   - peso vacío, no numérico o ≤ 0 → "Ingresa un peso mayor que 0".
+  Además hacen falta la ubicación en texto (≤200) y las coordenadas (PUB_CA12).
+- **PUB_CA12** — (backend `162aa4f`) Dado el formulario, cuando el usuario toca "Usar mi ubicación actual", entonces
+  se pide el permiso de ubicación y, si se concede, se obtienen la latitud y la longitud ("Obteniendo ubicación…",
+  luego "Ubicación obtenida"). Sin permiso o sin señal se muestra el motivo y no se puede publicar. Al publicar se
+  envían `location`, `latitude` y `longitude`. Las coordenadas no se guardan en el borrador (PUB_CA10).
+- **PUB_CA13** — (backend `162aa4f`) `POST /api/publications/creation` ya no recibe una parte JSON `data`: se envían
+  **campos de formulario planos** (`title`, `detail`, `location`, `latitude`, `longitude`, `pet.name`, `pet.breed`,
+  `pet.age`, `pet.weight`, `pet.description`, `pet.vaccinated`, `pet.sterilized`, `pet.goodWithChildren`,
+  `pet.goodWithOtherPets`, `pet.healthCondition` si hay, `pet.specie`, `pet.gender`, `pet.idealHousing`,
+  `pet.energyLevel`) más una parte `photos` por foto. Los errores `validations` vuelven con esas mismas claves.
 - **PUB_CA03** — Dadas las fotos, cuando el usuario agrega, quita o marca otra como principal, entonces la
   lista se actualiza en ese orden; no se pueden tener más de 5 ni publicar sin al menos 1.
 - **PUB_CA04** — Dado un formulario válido, cuando el usuario toca "Publicar mascota", entonces se llama
@@ -110,6 +122,8 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 |---|---|---|
 | PUB_CA01 | `JwtRoleParserTest` (lee `role` del token) y `CenterButtonDestinationTest` | Unitario |
 | PUB_CA02 | `PublicationFormValidatorTest` (un test por regla) | Unitario (lógica pura) |
+| PUB_CA12 | `CreatePublicationViewModelTest` con un proveedor de ubicación falso | ViewModel |
+| PUB_CA13 | `PublicationMapperTest` (campos planos) y `RemotePublicationRepositoryTest` (partes del multipart) | Datos |
 | PUB_CA02–CA04 | `CreatePublicationViewModelTest` con `FakePublicationRepository` | ViewModel |
 | PUB_CA05–CA09 | `CreatePublicationViewModelTest` (una respuesta del Fake por caso) | ViewModel |
 | PUB_CA06 | `ValidationErrorMapperTest` (`pet.name` → campo Nombre) | Unitario |
