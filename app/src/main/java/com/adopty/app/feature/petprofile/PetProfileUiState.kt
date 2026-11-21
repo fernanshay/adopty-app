@@ -30,6 +30,9 @@ sealed interface CompatibilityContent {
     data class Success(val compatibility: Compatibility) : CompatibilityContent
     /** PET_CA02: el usuario no hizo el test de adopción (la API responde 409). */
     data object TestRequired : CompatibilityContent
+    /** El backend la niega (403): es una cuenta de albergue. La tarjeta no se muestra. */
+    data object Hidden : CompatibilityContent
+
     /** Error discreto: no tapa el resto de la ficha. */
     data object Error : CompatibilityContent
 }

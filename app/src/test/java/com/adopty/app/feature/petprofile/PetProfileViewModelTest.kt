@@ -122,6 +122,17 @@ class PetProfileViewModelTest {
         assertTrue(viewModel.uiState.value.pet is PetContent.Success)
     }
 
+    @Test
+    fun PET_CA02_siElBackendNiegaLaCompatibilidadSeOcultaLaTarjeta() = runTest {
+        // Un albergue (rol SHELTER) recibe 403: la ficha no debe mostrar una tarjeta de error que no le corresponde.
+        repository.compatibilityError = ApiError.Http(403, "Acceso denegado")
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(CompatibilityContent.Hidden, viewModel.uiState.value.compatibility)
+        assertTrue(viewModel.uiState.value.pet is PetContent.Success)
+    }
+
     // --- PET_CA04: favorito optimista ---
 
     @Test

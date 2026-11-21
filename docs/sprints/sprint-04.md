@@ -24,7 +24,7 @@ el Feed "Todos" llamaba a `GET /api/reports`, que ya no existe, y el 401 **cerra
   (spec 06 v3).
 - [ ] **Publicar:** el formulario multipart ahora son campos planos (`pet.name`, …) y exige `location`, `latitude` y
   `longitude` (spec 10 v3).
-- [ ] **Compatibilidad (P2):** existe `GET /api/compatibility/{idPet}` → `{score, reason, recommendation}`, generado por una
+- [x] 🔴🟢 **Compatibilidad (P2) (hecha: puntaje, motivo y recomendación; oculta para albergue):** existe `GET /api/compatibility/{idPet}` → `{score, reason, recommendation}`, generado por una
   IA externa (Groq). Hay que adaptar la tarjeta (spec 02).
 - [ ] **Roles:** solo `USER` puede reportar. Qué hace el botón central de un `ADMIN`.
 

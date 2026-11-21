@@ -30,7 +30,7 @@
 | F2 | `POST /api/posts/{id}/like` · `DELETE /api/posts/{id}/like` | Me gusta | 01 | PENDIENTE |
 | F3 | `GET /api/posts/{id}/comments` · `POST /api/posts/{id}/comments` | Comentarios | 01 | PENDIENTE |
 | P1 | `GET /api/pets/{id}` | Perfil de mascota | 02 | DIFERENTE (conectado en S2) |
-| P2 | `GET /api/pets/{id}/compatibility` | Desglose de compatibilidad | 02 | PENDIENTE |
+| P2 | `GET /api/compatibility/{idPet}` | Compatibilidad (puntaje, motivo, recomendación) | 02 | DIFERENTE |
 | P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE (S2: se aproxima con `GET /api/pets/status?petStatus=AVAILABLE`) |
 | P4 | `POST /api/pets/{id}/favorite` · `DELETE …` | Guardar en favoritos | 02, 05 | PENDIENTE |
 | P5 | `GET /api/users/me/favorites` | Pestaña Favoritos | 05 | PENDIENTE |
@@ -122,20 +122,11 @@
 ```
 
 ### P2 — Compatibilidad
-`GET /api/pets/12/compatibility`
+`GET /api/compatibility/12` (rol `USER`; un albergue recibe 403)
 ```json
-{
-  "score": 96, "maxScore": 100,
-  "summary": "Según tu estilo de vida y hogar",
-  "items": [
-    { "key": "HOUSING", "label": "Vivienda y espacio", "points": 30, "max": 30, "detail": "Departamento con paseos diarios cubiertos." },
-    { "key": "FAMILY",  "label": "Convivencia familiar", "points": 28, "max": 30, "detail": "Excelente con niños y amigable con otros perros." },
-    { "key": "TIME",    "label": "Energía y tiempo disponible", "points": 25, "max": 25, "detail": "Coincide con tus 4h fuera de casa." },
-    { "key": "PREFS",   "label": "Preferencias de adopción", "points": 13, "max": 15, "detail": "Tamaño mediano y pelaje corto-medio deseado." }
-  ]
-}
+{ "score": 87, "reason": "Vives en departamento y Canela es tranquila.", "recommendation": "Pasea 2 veces al día." }
 ```
-Si el usuario no hizo el test de adopción → 409 con `message` explicativo; la app muestra "Haz el test para ver tu compatibilidad".
+La genera una IA externa (Groq): puede tardar o fallar (el backend responde error y la app muestra un mensaje discreto). Sustituye al desglose `items` del diseño original.
 
 ### R1 — Análisis IA de la foto
 `POST /api/reports/analyze-image` · multipart, campo `image`

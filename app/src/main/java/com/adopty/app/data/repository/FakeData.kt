@@ -5,8 +5,6 @@ import com.adopty.app.BuildConfig
 import com.adopty.app.R
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.Compatibility
-import com.adopty.app.domain.model.CompatibilityCategory
-import com.adopty.app.domain.model.CompatibilityItem
 import com.adopty.app.domain.model.FeedPost
 import com.adopty.app.domain.model.Gender
 import com.adopty.app.domain.model.HousingType
@@ -86,27 +84,27 @@ object FakeData {
         ),
     )
 
-    /** Desglose de la tarjeta de compatibilidad del Figma (nodo 71:2). */
+    /** Compatibilidad de ejemplo con la forma real del backend: puntaje, motivo y recomendación. */
     val compatibility: Map<Long, Compatibility> = mapOf(
-        CANELA_ID to compatibility(30, 28, 25, 13),
-        BUDDY_ID to compatibility(18, 24, 20, 10),
-        ROCKY_ID to compatibility(30, 30, 22, 12),
-        LUNA_ID to compatibility(28, 26, 23, 11),
-    )
-
-    private fun compatibility(housing: Int, family: Int, time: Int, prefs: Int) = Compatibility(
-        score = housing + family + time + prefs,
-        maxScore = 100,
-        summary = "Según tu estilo de vida y hogar",
-        items = listOf(
-            CompatibilityItem(CompatibilityCategory.HOUSING, "Vivienda y espacio", housing, 30,
-                "Departamento con paseos diarios cubiertos."),
-            CompatibilityItem(CompatibilityCategory.FAMILY, "Convivencia familiar", family, 30,
-                "Excelente con niños y amigable con otros perros."),
-            CompatibilityItem(CompatibilityCategory.TIME, "Energía y tiempo disponible", time, 25,
-                "Coincide con tus 4h fuera de casa."),
-            CompatibilityItem(CompatibilityCategory.PREFERENCES, "Preferencias de adopción", prefs, 15,
-                "Tamaño mediano y pelaje corto-medio deseado."),
+        CANELA_ID to Compatibility(
+            score = 96,
+            reason = "Vives en departamento con paseos diarios cubiertos y Canela es tranquila, sociable y buena con niños.",
+            recommendation = "Pasea a Canela dos veces al día y preséntale tu hogar con calma durante la primera semana.",
+        ),
+        BUDDY_ID to Compatibility(
+            score = 72,
+            reason = "Buddy tiene mucha energía y pasarías varias horas fuera de casa, pero se lleva bien con otras mascotas.",
+            recommendation = "Planea paseos largos por la mañana y juguetes para que no se aburra cuando estés fuera.",
+        ),
+        ROCKY_ID to Compatibility(
+            score = 94,
+            reason = "Rocky es tranquilo, se adapta a espacios pequeños y coincide con tu tiempo disponible.",
+            recommendation = "Un paseo diario y una rutina estable son suficientes para que esté feliz.",
+        ),
+        LUNA_ID to Compatibility(
+            score = 88,
+            reason = "Luna es cariñosa y de energía media, ideal para tu estilo de vida.",
+            recommendation = "Dedícale tiempo de juego al volver a casa y ofrécele un rincón propio.",
         ),
     )
 

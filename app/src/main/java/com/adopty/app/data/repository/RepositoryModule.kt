@@ -1,5 +1,6 @@
 package com.adopty.app.data.repository
 
+import com.adopty.app.data.remote.CompatibilityApi
 import com.adopty.app.data.remote.PetApi
 import dagger.Module
 import dagger.Provides
@@ -26,8 +27,8 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun providePetRepository(petApi: PetApi): PetRepository =
-        RemotePetRepository(petApi, fallback = FakePetRepository())
+    fun providePetRepository(petApi: PetApi, compatibilityApi: CompatibilityApi): PetRepository =
+        RemotePetRepository(petApi, compatibilityApi, fallback = FakePetRepository())
 
     @Provides
     @Singleton

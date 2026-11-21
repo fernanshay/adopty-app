@@ -20,6 +20,9 @@ class FakePetRepository(
     var forcedError: ApiError? = null
     var testCompleted: Boolean = true
 
+    /** Si se asigna, solo la compatibilidad falla con este error (por ejemplo, 403 para un albergue). */
+    var compatibilityError: ApiError? = null
+
     private val favorites = mutableSetOf<Long>()
 
     override suspend fun getPet(petId: Long): ApiResult<Pet> = respond {
@@ -28,6 +31,7 @@ class FakePetRepository(
     }
 
     override suspend fun getCompatibility(petId: Long): ApiResult<Compatibility> = respond {
+        compatibilityError?.let { return@respond ApiResult.Failure(it) }
         if (!testCompleted) {
             return@respond ApiResult.Failure(ApiError.Http(409, "Completa el test de adopción para ver tu compatibilidad"))
         }

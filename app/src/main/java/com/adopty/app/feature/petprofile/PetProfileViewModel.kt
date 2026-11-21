@@ -69,9 +69,11 @@ class PetProfileViewModel @Inject constructor(
     private fun loadCompatibility() = viewModelScope.launch {
         val compatibility = when (val result = repository.getCompatibility(petId)) {
             is ApiResult.Success -> CompatibilityContent.Success(result.data)
-            is ApiResult.Failure ->
-                if ((result.error as? ApiError.Http)?.status == HTTP_CONFLICT) CompatibilityContent.TestRequired
-                else CompatibilityContent.Error
+            is ApiResult.Failure -> when ((result.error as? ApiError.Http)?.status) {
+                HTTP_CONFLICT -> CompatibilityContent.TestRequired
+                HTTP_FORBIDDEN -> CompatibilityContent.Hidden
+                else -> CompatibilityContent.Error
+            }
         }
         _uiState.update { it.copy(compatibility = compatibility) }
     }
@@ -85,3 +87,4 @@ class PetProfileViewModel @Inject constructor(
 
 /** P2 responde 409 si el usuario no hizo el test de adopción (api-contract.md). */
 private const val HTTP_CONFLICT = 409
+private const val HTTP_FORBIDDEN = 403

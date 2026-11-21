@@ -83,8 +83,6 @@ import com.adopty.app.core.ui.LoadingState
 import com.adopty.app.data.repository.FakeData
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.Compatibility
-import com.adopty.app.domain.model.CompatibilityCategory
-import com.adopty.app.domain.model.CompatibilityItem
 import com.adopty.app.domain.model.Gender
 import com.adopty.app.domain.model.Pet
 import com.adopty.app.domain.model.PetSize
@@ -170,12 +168,14 @@ fun PetProfileScreen(
                 is PetContent.Success -> Column(Modifier.verticalScroll(rememberScrollState())) {
                     PhotoGallery(content.pet)
                     PetInfo(content.pet)
-                    CompatibilitySection(
-                        content = state.compatibility,
-                        petName = content.pet.name,
-                        onOpenAdoptionTest = onOpenAdoptionTest,
-                        modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xl * 2),
-                    )
+                    if (state.compatibility != CompatibilityContent.Hidden) {
+                        CompatibilitySection(
+                            content = state.compatibility,
+                            petName = content.pet.name,
+                            onOpenAdoptionTest = onOpenAdoptionTest,
+                            modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xl * 2),
+                        )
+                    }
                     AboutSection(content.pet)
                     if (state.similarPets.isNotEmpty()) {
                         SimilarPets(state.similarPets, onOpenPet, Modifier.padding(top = Spacing.xxl))
@@ -768,6 +768,7 @@ private fun CompatibilitySection(
                     Text(stringResource(R.string.compat_test_button), style = MaterialTheme.typography.titleSmall)
                 }
             }
+            CompatibilityContent.Hidden -> Unit // no se dibuja (ver el llamado de arriba)
             CompatibilityContent.Error -> Text(
                 stringResource(R.string.compat_error),
                 style = MaterialTheme.typography.bodySmall,
@@ -777,7 +778,7 @@ private fun CompatibilitySection(
     }
 }
 
-/** PET_CA03: puntajes tal como vienen de la API. */
+/** PET_CA03: puntaje, motivo y recomendación tal como vienen del backend (los genera una IA). */
 @Composable
 private fun CompatibilityDetail(compatibility: Compatibility) {
     val divider = WarmBorder.copy(alpha = 0.4f)
@@ -799,7 +800,7 @@ private fun CompatibilityDetail(compatibility: Compatibility) {
                 color = MaterialTheme.colorScheme.onSecondary,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs), modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 Text(
                     stringResource(R.string.post_compatibility, compatibility.score),
@@ -808,15 +809,36 @@ private fun CompatibilityDetail(compatibility: Compatibility) {
                 )
                 Icon(painterResource(R.drawable.ic_pet_sparkle), null, tint = MaterialTheme.colorScheme.primary)
             }
+            if (compatibility.reason.isNotBlank()) {
+                Text(
+                    compatibility.reason,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    if (compatibility.recommendation.isNotBlank()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(Shapes.item)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
+                .border(Sizes.hairline, WarmBorder.copy(alpha = 0.4f), Shapes.item)
+                .padding(Spacing.l + Sizes.hairline),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
             Text(
-                stringResource(R.string.compat_summary, compatibility.summary, compatibility.score, compatibility.maxScore),
+                stringResource(R.string.compat_recommendation_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                compatibility.recommendation,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        compatibility.items.forEach { CompatibilityRow(it) }
     }
     val topDivider = WarmBorder.copy(alpha = 0.3f)
     Row(
@@ -833,49 +855,6 @@ private fun CompatibilityDetail(compatibility: Compatibility) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-@Composable
-private fun CompatibilityRow(item: CompatibilityItem) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(Shapes.item)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
-            .border(Sizes.hairline, WarmBorder.copy(alpha = 0.4f), Shapes.item)
-            .padding(Spacing.l + Sizes.hairline),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(Spacing.xxl), contentAlignment = Alignment.CenterStart) {
-                Icon(painterResource(categoryIcon(item.category)), null, tint = MaterialTheme.colorScheme.primary)
-            }
-            Text(
-                item.label,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                stringResource(R.string.compat_points, item.points, item.max),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Text(
-            item.detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = Spacing.xxl),
-        )
-    }
-}
-
-private fun categoryIcon(category: CompatibilityCategory) = when (category) {
-    CompatibilityCategory.HOUSING -> R.drawable.ic_compat_housing
-    CompatibilityCategory.FAMILY -> R.drawable.ic_compat_family
-    CompatibilityCategory.TIME -> R.drawable.ic_compat_time
-    CompatibilityCategory.PREFERENCES -> R.drawable.ic_compat_preferences
 }
 
 // --- Textos según el sexo de la mascota ---

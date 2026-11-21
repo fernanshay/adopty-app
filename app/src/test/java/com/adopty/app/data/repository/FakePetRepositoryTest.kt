@@ -34,11 +34,19 @@ class FakePetRepositoryTest {
     }
 
     @Test
-    fun compatibilidadEsCoherente() = runTest {
+    fun compatibilidadTraePuntajeMotivoYRecomendacion() = runTest {
         val compatibility = (repository.getCompatibility(FakeData.CANELA_ID) as ApiResult.Success).data
         assertEquals(96, compatibility.score)
-        assertEquals(compatibility.score, compatibility.items.sumOf { it.points })
-        assertEquals(compatibility.maxScore, compatibility.items.sumOf { it.max })
+        assertTrue(compatibility.reason.isNotBlank())
+        assertTrue(compatibility.recommendation.isNotBlank())
+    }
+
+    @Test
+    fun unErrorSoloDeCompatibilidadNoAfectaAlRestoDeLaFicha() = runTest {
+        repository.compatibilityError = ApiError.Http(403, null)
+
+        assertEquals(ApiResult.Failure(ApiError.Http(403, null)), repository.getCompatibility(FakeData.CANELA_ID))
+        assertTrue(repository.getPet(FakeData.CANELA_ID) is ApiResult.Success)
     }
 
     @Test

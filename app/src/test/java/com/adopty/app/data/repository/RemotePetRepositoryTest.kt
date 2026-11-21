@@ -2,7 +2,9 @@ package com.adopty.app.data.repository
 
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
+import com.adopty.app.data.remote.CompatibilityApi
 import com.adopty.app.data.remote.PetApi
+import com.adopty.app.domain.model.Compatibility
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import mockwebserver3.Dispatcher
@@ -35,12 +37,15 @@ class RemotePetRepositoryTest {
         }
         server.start()
         val json = Json { ignoreUnknownKeys = true }
-        val api = Retrofit.Builder()
+        val retrofit = Retrofit.Builder()
             .baseUrl(server.url("/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
-            .create(PetApi::class.java)
-        repository = RemotePetRepository(api, FakePetRepository(delayMillis = 0))
+        repository = RemotePetRepository(
+            petApi = retrofit.create(PetApi::class.java),
+            compatibilityApi = retrofit.create(CompatibilityApi::class.java),
+            fallback = FakePetRepository(delayMillis = 0),
+        )
 
         respond("/api/pets/1", pet(1, "Canela", "DOG"))
         respond(
@@ -80,11 +85,46 @@ class RemotePetRepositoryTest {
     }
 
     @Test
-    fun PET_CA02_sinP2NoSeMuestraLaCompatibilidadFalsaDeOtraMascota() = runTest {
-        // El Fake tiene compatibilidad para el id 1 (Canela falsa); la mascota real con id 1 no debe heredarla.
+    fun PET_CA02_laCompatibilidadSePideAlBackendConElIdDeLaMascota() = runTest {
+        respond(
+            "/api/compatibility/1",
+            """{"score":87,"reason":"Vives en departamento y Canela es tranquila.","recommendation":"Pasea 2 veces al día."}""",
+        )
+
         val result = repository.getCompatibility(1)
 
-        assertEquals(ApiResult.Failure(ApiError.Http(501, null)), result)
+        assertEquals(
+            ApiResult.Success(Compatibility(87, "Vives en departamento y Canela es tranquila.", "Pasea 2 veces al día.")),
+            result,
+        )
+    }
+
+    @Test
+    fun PET_CA02_unAlbergueNoPuedeVerLaCompatibilidad() = runTest {
+        respond("/api/compatibility/1", """{"status":403,"error":"Forbidden","message":"Acceso denegado"}""", code = 403)
+
+        assertEquals(ApiResult.Failure(ApiError.Http(403, "Acceso denegado")), repository.getCompatibility(1))
+    }
+
+    @Test
+    fun PET_CA02_siLaIaDelBackendFallaSeDevuelveElError() = runTest {
+        respond(
+            "/api/compatibility/1",
+            """{"status":503,"error":"Service Unavailable","message":"El servicio de IA no esta disponible"}""",
+            code = 503,
+        )
+
+        assertEquals(
+            ApiResult.Failure(ApiError.Http(503, "El servicio de IA no esta disponible")),
+            repository.getCompatibility(1),
+        )
+    }
+
+    @Test
+    fun PET_CA02_unaRespuestaSinPuntajeEsInesperada() = runTest {
+        respond("/api/compatibility/1", """{"reason":"x","recommendation":"y"}""")
+
+        assertEquals(ApiResult.Failure(ApiError.Unexpected), repository.getCompatibility(1))
     }
 
     @Test
@@ -92,8 +132,8 @@ class RemotePetRepositoryTest {
         assertEquals(ApiResult.Success(Unit), repository.setFavorite(1, favorite = true))
     }
 
-    private fun respond(target: String, body: String) {
-        responses[target] = MockResponse.Builder().code(200).body(body).build()
+    private fun respond(target: String, body: String, code: Int = 200) {
+        responses[target] = MockResponse.Builder().code(code).body(body).build()
     }
 
     private fun pet(id: Int, name: String, specie: String) = """{"idPet":$id,"name":"$name","breed":"Mestiza",

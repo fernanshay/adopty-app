@@ -19,6 +19,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import com.adopty.app.data.remote.CompatibilityApi
 
 /**
  * Cliente HTTP de la app. La URL base sale de `BuildConfig.BASE_URL` (nunca fija en el código).
@@ -69,6 +70,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun providePetApi(retrofit: Retrofit): PetApi = retrofit.create(PetApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCompatibilityApi(retrofit: Retrofit): CompatibilityApi = retrofit.create(CompatibilityApi::class.java)
 
     @Provides
     @Singleton
