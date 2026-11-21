@@ -29,6 +29,8 @@ data class CreatePublicationUiState(
     /** Errores que devolvió el backend; se quitan al editar el campo. */
     val serverErrors: Map<PublicationField, FieldError> = emptyMap(),
     val error: PublishError? = null,
+    /** Borrador guardado que se ofrece recuperar al abrir la pantalla (PUB_CA10); las fotos no se guardan. */
+    val draftOffer: PublicationForm? = null,
 ) {
     val isSubmitting: Boolean get() = phase != PublishPhase.Idle
 

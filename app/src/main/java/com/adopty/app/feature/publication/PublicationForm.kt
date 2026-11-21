@@ -7,14 +7,17 @@ import com.adopty.app.domain.model.HousingType
 import com.adopty.app.domain.model.NewPet
 import com.adopty.app.domain.model.NewPublication
 import com.adopty.app.domain.model.Specie
+import kotlinx.serialization.Serializable
 
 /** Campos de texto del formulario que pueden mostrar error. */
 enum class PublicationField { TITLE, DETAIL, NAME, BREED, AGE, WEIGHT, DESCRIPTION, HEALTH_CONDITION }
 
 /**
- * Lo que el albergue escribe y elige (spec 10). Edad y peso se guardan como texto mientras se escriben.
+ * Lo que el albergue escribe y elige (spec 10). Es serializable porque se guarda como borrador (PUB_CA10).
+ * Edad y peso se guardan como texto mientras se escriben.
  * Las cuatro elecciones son `null` hasta que el usuario elige.
  */
+@Serializable
 data class PublicationForm(
     val title: String = "",
     val detail: String = "",

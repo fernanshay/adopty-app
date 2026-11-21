@@ -6,6 +6,7 @@ import com.adopty.app.core.form.FieldError
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.domain.model.ReportType
+import com.adopty.app.testutil.FakeDraftStore
 import com.adopty.app.testutil.FakeImageCompressor
 import com.adopty.app.testutil.FakeReportRepository
 import com.adopty.app.testutil.MainDispatcherRule
@@ -26,10 +27,11 @@ class CreateReportViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeReportRepository()
+    private val drafts = FakeDraftStore<ReportForm>()
     private val compressor = FakeImageCompressor()
     private val photos = List(3) { mockk<Uri>() }
 
-    private fun viewModel() = CreateReportViewModel(repository, compressor)
+    private fun viewModel() = CreateReportViewModel(repository, compressor, drafts)
 
     private fun CreateReportViewModel.fillValidForm() = onFormChange {
         it.copy(
@@ -106,7 +108,7 @@ class CreateReportViewModelTest {
 
     @Test
     fun REP_CA04_unaFotoIlegibleCancelaTodoSinCrearElReporte() {
-        val viewModel = CreateReportViewModel(repository, FakeImageCompressor(failOnCall = 2))
+        val viewModel = CreateReportViewModel(repository, FakeImageCompressor(failOnCall = 2), drafts)
         viewModel.readyToSubmit(photoCount = 3)
 
         viewModel.submit()
@@ -370,5 +372,115 @@ class CreateReportViewModelTest {
         val onlyPhotos = viewModel()
         onlyPhotos.onPhotosPicked(photos.take(1))
         assertTrue(onlyPhotos.state.hasChanges)
+    }
+
+    // --- REP_CA09 (v2): borrador de textos ---
+
+    private val draft = ReportForm(type = ReportType.FOUND, title = "Gato encontrado", location = "Surco")
+
+    @Test
+    fun REP_CA09_alEditarSeGuardaElBorradorSinLasFotos() {
+        val viewModel = viewModel()
+
+        viewModel.onFormChange { it.copy(title = "Gato encontrado") }
+        viewModel.onPhotosPicked(photos.take(1))
+
+        assertEquals("Gato encontrado", drafts.stored!!.title)
+        assertEquals("elegir fotos no guarda nada", 1, drafts.saves)
+    }
+
+    @Test
+    fun REP_CA09_volverAVaciarElFormularioBorraElBorrador() {
+        val viewModel = viewModel()
+        viewModel.onFormChange { it.copy(title = "Gato") }
+
+        viewModel.onFormChange { ReportForm() }
+
+        assertNull(drafts.stored)
+    }
+
+    @Test
+    fun REP_CA09_alVolverAEntrarSeOfreceRecuperarElBorrador() {
+        drafts.stored = draft
+
+        val viewModel = viewModel()
+
+        assertEquals(draft, viewModel.state.draftOffer)
+        assertEquals("todavía no se aplica", ReportForm(), viewModel.state.form)
+
+        viewModel.restoreDraft()
+
+        assertEquals(draft, viewModel.state.form)
+        assertNull(viewModel.state.draftOffer)
+    }
+
+    @Test
+    fun REP_CA09_descartarElBorradorLoBorraYQuitaLaOferta() {
+        drafts.stored = draft
+        val viewModel = viewModel()
+
+        viewModel.discardDraft()
+
+        assertNull(drafts.stored)
+        assertNull(viewModel.state.draftOffer)
+    }
+
+    @Test
+    fun REP_CA09_alEscribirSinRecuperarSeQuitaLaOfertaYSeReemplazaElBorrador() {
+        drafts.stored = draft
+        val viewModel = viewModel()
+
+        viewModel.onFormChange { it.copy(title = "Otro") }
+
+        assertNull(viewModel.state.draftOffer)
+        assertEquals("Otro", drafts.stored!!.title)
+    }
+
+    @Test
+    fun REP_CA09_alPublicarSeBorraElBorrador() = runTest {
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+        assertTrue(drafts.stored != null)
+
+        viewModel.events.test {
+            viewModel.submit()
+            awaitItem()
+        }
+
+        assertNull(drafts.stored)
+    }
+
+    @Test
+    fun REP_CA09_siElReporteSeCreoElBorradorSeBorraAunqueFallenFotos() {
+        repository.failUpload(1)
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.submit()
+
+        assertEquals(ReportPhase.PhotosPending(failed = 1), viewModel.state.phase)
+        assertNull("los textos ya están publicados", drafts.stored)
+    }
+
+    @Test
+    fun REP_CA09_unaSesionVencida401ConservaElBorrador() {
+        repository.createResult = ApiResult.Failure(ApiError.Http(401, "Unauthorized"))
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.submit()
+
+        assertEquals("Parque Kennedy", drafts.stored!!.location)
+    }
+
+    @Test
+    fun REP_CA09_unErrorDeConexionConservaElBorrador() {
+        repository.createResult = ApiResult.Failure(ApiError.Network)
+        val viewModel = viewModel()
+        viewModel.readyToSubmit()
+
+        viewModel.submit()
+
+        assertEquals("Parque Kennedy", drafts.stored!!.location)
     }
 }
