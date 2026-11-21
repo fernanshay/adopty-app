@@ -17,6 +17,8 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import com.adopty.app.core.location.LocationStatus
+import com.adopty.app.domain.model.GeoPoint
 
 /**
  * No verifica nada: dibuja cada estado de "Publicar mascota" y guarda una captura en
@@ -40,6 +42,7 @@ class PublicationScreenshotsTest {
         breed = "Mestiza", age = "2", weight = "12,5", description = "Juguetona, sociable y muy tranquila en casa.",
         specie = Specie.DOG, gender = Gender.FEMALE, idealHousing = HousingType.HOUSE, energyLevel = ActivityLevel.MEDIUM,
         vaccinated = true, goodWithChildren = true,
+        location = "Miraflores, Lima", point = GeoPoint(-12.1211, -77.0297),
     )
 
     private fun capture(name: String, state: CreatePublicationUiState, scrollTo: String? = null) {
@@ -86,4 +89,17 @@ class PublicationScreenshotsTest {
 
     @Test
     fun p08_con_borrador() = capture("08-con-borrador", CreatePublicationUiState(draftOffer = form))
+
+    @Test
+    fun p09_ubicacion_obtenida() = capture(
+        "09-ubicacion-obtenida", CreatePublicationUiState(form, photos, locationStatus = LocationStatus.Obtained),
+        scrollTo = "Usar mi ubicación actual",
+    )
+
+    @Test
+    fun p10_ubicacion_sin_permiso() = capture(
+        "10-ubicacion-sin-permiso",
+        CreatePublicationUiState(form.copy(point = null), photos, locationStatus = LocationStatus.PermissionDenied),
+        scrollTo = "Usar mi ubicación actual",
+    )
 }

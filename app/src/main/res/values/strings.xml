@@ -248,6 +248,14 @@
     <string name="draft_found">Tienes un borrador guardado. Vuelve a elegir las fotos.</string>
     <string name="draft_restore">Recuperar</string>
     <string name="draft_discard">Descartar</string>
+    <string name="location_use_current">Usar mi ubicación actual</string>
+    <string name="location_locating">Obteniendo ubicación…</string>
+    <string name="location_obtained">Ubicación obtenida (%1$s)</string>
+    <string name="location_required_hint">Hace falta para publicar.</string>
+    <string name="location_permission_denied">Necesitamos el permiso de ubicación para continuar.</string>
+    <string name="location_open_settings">Abrir ajustes</string>
+    <string name="location_unavailable">No pudimos obtener tu ubicación. Activa el GPS y vuelve a intentarlo.</string>
+    <string name="publication_field_location">Ubicación (barrio o distrito)</string>
 
     <!-- Reportar animal (spec 06) -->
     <string name="report_title">Reportar animal</string>

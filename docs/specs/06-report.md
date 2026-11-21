@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Hecha (21 nov 2026). Falta solo la subida de fotos con éxito contra Cloudinary real y medir el tiempo |
+| Estado | Hecha y adaptada al backend actual (21 nov 2026). Falta solo la subida de fotos con éxito contra Cloudinary real y medir el tiempo |
 | Sprint | S3 (después de la spec 10) |
 | Figma | 6B "Crear Reporte" node-id `71:1459` como referencia de estilo. 6A (asistente) queda fuera de alcance. |
 | Endpoints | R2 `POST /api/reports` y `POST /api/reports/{id}/photos` (ver `api-contract.md`). R1 (IA) queda fuera de alcance. |
@@ -130,6 +130,14 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
   tests con el backend simulado.
 - **Borrador (REP_CA09, v2):** el mismo mecanismo que Publicar mascota (`core/draft`): solo textos y tipo, no fotos. Se
   borra también cuando el reporte ya se creó (sus textos ya están publicados). Captura: `07-con-borrador.png`.
+
+## Ubicación con GPS (backend `162aa4f`, 21 nov 2026)
+- `core/location`: `LocationProvider` (`AndroidLocationProvider` con `LocationManager`, sin Play Services), el permiso con
+  `rememberLocationPermissionRequester` y `LocationSection` (el botón y su estado), compartidos con Publicar mascota.
+- Probado en el emulador contra el backend actual con una ubicación simulada (`adb emu geo fix`): sin permiso se muestra el
+  motivo con "Abrir ajustes" y se vuelve a pedir al reintentar; con permiso se obtiene "Ubicación obtenida
+  (-12.12110, -77.02970)" y el reporte llega al backend con `latitude -12.1211` y `longitude -77.0297`.
+- Capturas de los estados nuevos: `docs/specs/capturas/06-reporte/08` a `10`.
 
 ## Fuera de alcance
 - **Análisis de la foto con IA (R1)** y los campos que prellenaba (especie, tamaño, color, condición, collar).

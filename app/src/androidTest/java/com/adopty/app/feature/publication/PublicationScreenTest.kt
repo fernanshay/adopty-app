@@ -23,6 +23,8 @@ import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.adopty.app.core.location.LocationStatus
+import com.adopty.app.domain.model.GeoPoint
 
 /** Pantalla "Publicar mascota" (spec 10) en Compose: botón, fotos, fases de envío y errores. */
 class PublicationScreenTest {
@@ -41,12 +43,14 @@ class PublicationScreenTest {
         title = "Canela busca hogar", detail = "Rescatada en Miraflores", name = "Canela", breed = "Mestiza",
         age = "2", weight = "12,5", description = "Juguetona",
         specie = Specie.DOG, gender = Gender.FEMALE, idealHousing = HousingType.HOUSE, energyLevel = ActivityLevel.MEDIUM,
+        location = "Miraflores, Lima", point = GeoPoint(-12.1211, -77.0297),
     )
 
     private var submits = 0
     private var addClicks = 0
     private var restores = 0
     private var discards = 0
+    private var locationClicks = 0
     private val removed = mutableListOf<Uri>()
     private val madePrimary = mutableListOf<Uri>()
 
@@ -63,6 +67,7 @@ class PublicationScreenTest {
                     onBack = {},
                     onRestoreDraft = { restores++ },
                     onDiscardDraft = { discards++ },
+                    onUseLocation = { locationClicks++ },
                 )
             }
         }
@@ -180,5 +185,44 @@ class PublicationScreenTest {
         show(CreatePublicationUiState())
 
         composeRule.onNodeWithText(text(R.string.draft_found)).assertDoesNotExist()
+    }
+
+    @Test
+    fun PUB_CA12_elBotonDeUbicacionAvisaAlTocarlo() {
+        show(CreatePublicationUiState(form.copy(point = null), photos))
+
+        composeRule.onNodeWithText(text(R.string.location_use_current)).performScrollTo().performClick()
+
+        assertEquals(1, locationClicks)
+    }
+
+    @Test
+    fun PUB_CA12_sinCoordenadasNoSePuedePublicar() {
+        show(CreatePublicationUiState(form.copy(point = null), photos))
+
+        submitButton().assertIsNotEnabled()
+        composeRule.onNodeWithText(text(R.string.location_required_hint)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun PUB_CA12_conCoordenadasMuestraUbicacionObtenida() {
+        show(CreatePublicationUiState(form, photos, locationStatus = LocationStatus.Obtained))
+
+        composeRule.onNodeWithText(context.getString(R.string.location_obtained, "-12.12110, -77.02970"))
+            .performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun PUB_CA12_sinPermisoOSinSenalMuestraElMotivo() {
+        show(CreatePublicationUiState(form.copy(point = null), photos, locationStatus = LocationStatus.PermissionDenied))
+        composeRule.onNodeWithText(text(R.string.location_permission_denied)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun PUB_CA12_laUbicacionEnTextoEsUnCampoDelFormulario() {
+        show(CreatePublicationUiState(form.copy(location = "a".repeat(201)), photos))
+
+        composeRule.onNodeWithText(context.getString(R.string.field_error_too_long, 200)).performScrollTo().assertIsDisplayed()
+        submitButton().assertIsNotEnabled()
     }
 }

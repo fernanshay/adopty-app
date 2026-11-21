@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Hecha (21 nov 2026). Falta solo publicar de punta a punta con fotos reales y medir el tiempo (IMG_CA10) |
+| Estado | Hecha y adaptada al backend actual (21 nov 2026). Falta solo publicar de punta a punta con fotos reales y medir el tiempo (IMG_CA10) |
 | Sprint | S3 (propuesto: necesita el login y el `NetworkModule` de S2) |
 | Figma | Sin pantalla propia: **se aprueba con las previews de Compose** (decisión del 17 nov). Entrada: botón central de la barra inferior ("Crear nuevo reporte o publicar mascota", nodo `70:3`). Estilo del formulario: 6B "Crear Reporte" (`71:1459`) |
 | Endpoints | PC1 `POST /api/publications/creation` (ver `api-contract.md`) |
@@ -145,6 +145,16 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
   los textos y las elecciones; al volver a abrir la pantalla `DraftBanner` ofrece "Recuperar" o "Descartar" ("Vuelve a elegir
   las fotos"). Se borra al publicar, al descartar y al cerrar sesión; una sesión vencida (401) lo conserva. Probado en el
   emulador (se conserva al matar la app, se recupera, se descarta y cerrar sesión lo borra). Captura: `08-con-borrador.png`.
+
+## Ubicación y formato del backend actual (`162aa4f`, 21 nov 2026)
+- Campo "Ubicación (barrio o distrito)" y botón "Usar mi ubicación actual" (PUB_CA12), con los mismos componentes de
+  `core/location` que Reportar. Capturas: `docs/specs/capturas/10-publicacion/09` y `10`.
+- `POST /api/publications/creation` se envía como campos planos (PUB_CA13): `PublicationCreationRequestDto.toFormFields()` y
+  `@PartMap` en `PublicationApi`.
+- Verificado contra el backend real: con el cuerpo viejo (parte JSON `data`) responde 400; con los campos planos pasa la
+  validación y falla recién al subir la foto, porque el Cloudinary de la prueba era falso (500). **Sin probar:** publicar con
+  éxito de punta a punta (necesita un Cloudinary real). En el emulador, con una cuenta de albergue, se probó obtener la
+  ubicación.
 
 ## Fuera de alcance
 - Editar o cerrar una publicación existente, y ver la lista "Mis publicaciones" del albergue.
