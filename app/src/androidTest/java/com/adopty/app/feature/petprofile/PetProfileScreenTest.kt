@@ -62,13 +62,36 @@ class PetProfileScreenTest {
     }
 
     @Test
-    fun PET_CA03_muestraLosPuntosTalComoVienenDeLaApi() {
+    fun PET_CA03_muestraElPuntajeElMotivoYLaRecomendacionTalComoVienenDelBackend() {
         show(PetProfileUiState(pet = PetContent.Success(canela), compatibility = CompatibilityContent.Success(compatibility)))
-        compatibility.items.forEach { item ->
-            composeRule.onNodeWithText(context.getString(R.string.compat_points, item.points, item.max), useUnmergedTree = true)
-                .performScrollTo()
-                .assertIsDisplayed()
-        }
+
+        composeRule.onNodeWithText(context.getString(R.string.post_compatibility, compatibility.score))
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(compatibility.reason).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.compat_recommendation_title)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(compatibility.recommendation).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun PET_CA03_sinRecomendacionNoSeDibujaElRecuadroVacio() {
+        show(
+            PetProfileUiState(
+                pet = PetContent.Success(canela),
+                compatibility = CompatibilityContent.Success(compatibility.copy(recommendation = "")),
+            ),
+        )
+
+        composeRule.onNodeWithText(compatibility.reason).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.compat_recommendation_title)).assertDoesNotExist()
+    }
+
+    @Test
+    fun PET_CA02_unAlbergueNoVeLaTarjetaDeCompatibilidadNiUnError() {
+        show(PetProfileUiState(pet = PetContent.Success(canela), compatibility = CompatibilityContent.Hidden))
+
+        composeRule.onNodeWithText(context.getString(R.string.compat_error)).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.compat_disclaimer)).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.pet_gender_female)).assertIsDisplayed()
     }
 
     @Test

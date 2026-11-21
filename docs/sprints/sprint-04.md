@@ -24,8 +24,8 @@ el Feed "Todos" llamaba a `GET /api/reports`, que ya no existe, y el 401 **cerra
   probado en el emulador contra el backend actual.
 - [x] 🔴🟢 **Publicar:** campos planos (`pet.name`, …) y `location`, `latitude`, `longitude` con GPS (PUB_CA12 y CA13, spec 10).
   Falta probar la publicación con éxito de punta a punta (Cloudinary real).
-- [ ] **Compatibilidad (P2):** existe `GET /api/compatibility/{idPet}` → `{score, reason, recommendation}`, generado por una
-  IA externa (Groq). Hay que adaptar la tarjeta (spec 02).
+- [x] 🔴🟢 **Compatibilidad (P2) (hecha: puntaje, motivo y recomendación; oculta para albergue):** existe `GET /api/compatibility/{idPet}` → `{score, reason, recommendation}`, generado por una
+  IA externa (Groq).
 - [x] **Roles:** solo `USER` puede reportar. El botón central de un `ADMIN` se queda como está: el backend responde 403 y se muestra "Tu cuenta no puede crear reportes."
 
 ## H1 — Solicitud de adopción (spec 07 v2, pendiente de reescribir)

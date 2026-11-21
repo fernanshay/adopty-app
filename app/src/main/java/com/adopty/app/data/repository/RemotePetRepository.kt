@@ -1,6 +1,5 @@
 package com.adopty.app.data.repository
 
-import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.core.network.safeApiCall
 import com.adopty.app.data.mapper.toPet
@@ -9,15 +8,18 @@ import com.adopty.app.domain.model.Compatibility
 import com.adopty.app.domain.model.Pet
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import com.adopty.app.data.mapper.toCompatibility
+import com.adopty.app.data.remote.CompatibilityApi
 
 /**
  * Perfil de mascota con el backend real (spec 02). P1 es real; "similares" usa `GET /api/pets/status`
  * (disponibles de la misma especie) porque P3 no existe. Favoritos (P4) no existe y sigue en [fallback].
- * Compatibilidad (P2) tampoco existe, pero **no** se delega al Fake: sus ids se cruzan con los reales y
- * mostraría el porcentaje de otra mascota. Se responde error y la tarjeta muestra "No pudimos calcular…".
+ * Compatibilidad (P2) es real desde el backend `162aa4f` (solo rol `USER`; un albergue recibe 403). Nunca se delega al Fake:
+ * sus ids se cruzan con los reales y mostraría el porcentaje de otra mascota.
  */
 class RemotePetRepository(
     private val petApi: PetApi,
+    private val compatibilityApi: CompatibilityApi,
     private val fallback: PetRepository,
 ) : PetRepository {
 
@@ -36,7 +38,7 @@ class RemotePetRepository(
     }
 
     override suspend fun getCompatibility(petId: Long): ApiResult<Compatibility> =
-        ApiResult.Failure(ApiError.Http(HTTP_NOT_IMPLEMENTED, message = null)) // P2 PENDIENTE en el backend
+        safeApiCall { compatibilityApi.get(petId).toCompatibility() }
 
     override suspend fun setFavorite(petId: Long, favorite: Boolean): ApiResult<Unit> =
         fallback.setFavorite(petId, favorite)
@@ -44,6 +46,5 @@ class RemotePetRepository(
     private companion object {
         const val AVAILABLE = "AVAILABLE"
         const val MAX_SIMILAR = 6
-        const val HTTP_NOT_IMPLEMENTED = 501
     }
 }
