@@ -14,7 +14,7 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 
 ## Piezas compartidas
 - [x] Selector de fotos: `PhotoList` (máx. 5 y orden) y `PhotoPickerSection` compartidos (PUB_CA03, REP_CA03). El Photo Picker se lanza desde cada pantalla.
-- [ ] Borrador en DataStore con permiso persistente de las `Uri` (PUB_CA10, REP_CA09).
+- [ ] Borrador en DataStore **solo de textos** (decisión del 21 nov: las fotos se vuelven a elegir) (PUB_CA10, REP_CA09).
 - [x] "Preparando fotos…" → "Publicando…" (Publicar, con `onPhotosPrepared`) y "Preparando fotos…" → "Publicando reporte…" → "Subiendo foto i de n…" (Reportar).
 
 ## H1 — Publicar mascota (spec 10)
@@ -36,7 +36,8 @@ Ramas: `feature/s3-publicar-mascota`, `feature/s3-reportar`. Cada tarea ≤ medi
 - [x] Diálogo de descarte (REP_CA10). Con fotos pendientes, "atrás" equivale a "Ahora no".
 
 ## Decisiones pendientes
-- **Borrador (PUB_CA10 y REP_CA09):** las specs piden guardar textos y fotos, pero las `Uri` del Photo Picker son permisos
+- ~~**Borrador (PUB_CA10 y REP_CA09)**~~ **Decidido el 21 nov:** se guardan solo los textos y las fotos se eligen de nuevo.
+  Motivo original: las specs pedían guardar textos y fotos, pero las `Uri` del Photo Picker son permisos
   temporales y no está confirmado que se puedan conservar tras cerrar sesión. Propuesta: guardar solo los textos y pedir
   elegir las fotos de nuevo. Hay que aprobar el cambio en las dos specs antes de programarlo.
 

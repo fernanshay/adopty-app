@@ -81,10 +81,10 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
   fotos pendientes". "Reintentar fotos" vuelve a subir **solo** las que fallaron, al mismo `idReport`, sin crear
   otro reporte. Si todas suben, ocurre REP_CA06. "Ahora no" vuelve al Feed con "Tu reporte se publicó sin
   algunas fotos".
-- **REP_CA09** — Dado un 401 (token vencido, dura 15 min), entonces el borrador (textos y fotos) se guarda antes
-  de volver al Login (AUTH_CA06) y al volver a entrar se ofrece "Recuperar borrador". Si el 401 llega con el
-  reporte ya creado, solo se guardan las fotos pendientes y se ofrece reintentarlas. Usa el mismo mecanismo
-  de borrador que PUB_CA10.
+- **REP_CA09** — (v2, 21 nov) Mismo borrador que PUB_CA10: se guardan al editar **solo los textos y el tipo, no las
+  fotos**; al volver a abrir la pantalla se ofrece "Recuperar" o "Descartar" ("Vuelve a elegir las fotos"). Se borra
+  al publicar, al descartar (REP_CA10) y al cerrar sesión; una sesión vencida (401) lo conserva. Si el reporte ya se
+  creó (sus textos ya están publicados), el borrador se borra y las fotos pendientes se pierden si la app se cierra.
 - **REP_CA10** — Dado un formulario con algún dato o foto, cuando el usuario toca atrás, entonces se pide
   confirmar "¿Descartar reporte?"; con el formulario vacío sale directo.
 
@@ -96,7 +96,7 @@ Una sola pantalla desplazable con el estilo de 6B (tarjetas blancas, botón degr
 | REP_CA06, CA08 | `CreateReportViewModelTest` (éxito total, fallo parcial y reintento solo de las fallidas) | ViewModel |
 | REP_CA05, CA07, CA08 | `RemoteReportRepositoryTest` (MockWebServer: JSON, luego multipart `file` por foto, 403 y 400) | Datos |
 | — | `ReportMapperTest` (`NewReport` → DTO, enum `LOST`/`FOUND`) | Datos |
-| REP_CA09 | `ReportDraftStoreTest` (comparte el mecanismo de `PublicationDraftStoreTest`) | Unitario |
+| REP_CA09 | `DraftStoreTest` (DataStore) y los casos de borrador de `CreateReportViewModelTest` | Datos y ViewModel |
 | REP_CA03, CA08, CA10 | `CreateReportScreenTest` (miniaturas, estado de fotos pendientes, diálogo de descarte) | UI (Compose) |
 
 ## Implementación (21 nov 2026)
