@@ -32,7 +32,7 @@ Pantallas del prototipo de Figma:
 | 3 | Mapa comunitario | `specs/03-map.md` |
 | 4A/4B | Lista de conversaciones / chat | `specs/04-messages.md` |
 | 5 | Perfil de usuario y compatibilidad IA | `specs/05-user-profile.md` |
-| 6A/6B | Reportar: asistente conversacional / formulario | `specs/06-report.md` |
+| 6B | Reportar animal: formulario (el asistente 6A y la IA quedaron fuera, ver spec) | `specs/06-report.md` |
 | 7 | Modal de solicitud de adopción | `specs/07-adoption-request.md` |
 | 8 | Modal de contacto con albergue | `specs/08-contact-shelter.md` |
 | — | Compresión de fotos antes de subirlas (sin pantalla) | `specs/09-photo-compression.md` |

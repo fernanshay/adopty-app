@@ -19,10 +19,10 @@ Como **albergue verificado** quiero **publicar una mascota con sus fotos y datos
 - Solo para usuarios con rol `SHELTER`. El rol se lee del claim `role` del token JWT al iniciar sesión
   (el backend lo firma con `security.jwt.role-claim=role`) y se guarda en la sesión junto con el token.
   `GET /api/users/me` todavía no devuelve el rol (pregunta 3 a Stefany).
-- Botón central de la barra inferior:
-  - Rol `USER`: abre Reportar directamente (spec 06, sin cambios).
-  - Rol `SHELTER`: abre una hoja inferior con dos opciones: **"Reportar animal"** (spec 06) y
-    **"Publicar mascota en adopción"** (esta pantalla).
+- Botón central de la barra inferior (decisión del 21 nov: el backend solo deja reportar a `USER` y `ADMIN`):
+  - Rol `USER` o `ADMIN`: abre Reportar directamente (spec 06).
+  - Rol `SHELTER`: abre **directamente esta pantalla**, sin hoja de opciones. Si Stefany permite que los albergues
+    reporten (pregunta 11 del contrato), se vuelve a una hoja con "Reportar animal" y "Publicar mascota".
 - Ruta nueva: `publication/new`.
 
 ## Elementos de la pantalla
@@ -74,8 +74,8 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
   el estado de envío (`Idle`, `CompressingPhotos`, `Publishing`) y un evento de una sola vez para el éxito.
 
 ## Criterios de aceptación
-- **PUB_CA01** — Dado un usuario con rol `SHELTER`, cuando toca el botón central, entonces ve la opción
-  "Publicar mascota en adopción"; dado un usuario `USER`, entonces el botón abre Reportar como hasta ahora.
+- **PUB_CA01** — Dado un usuario con rol `SHELTER`, cuando toca el botón central, entonces se abre esta pantalla
+  directamente; dado un usuario `USER` o `ADMIN`, entonces se abre Reportar (spec 06).
 - **PUB_CA02** — Dado el formulario incompleto o con algún campo inválido, entonces "Publicar mascota"
   está deshabilitado. Cada campo que el usuario ya tocó muestra su mensaje:
   - obligatorio vacío → "Este campo es obligatorio";
@@ -105,7 +105,7 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
 ## Tests previstos
 | ID | Test | Capa |
 |---|---|---|
-| PUB_CA01 | `JwtRoleParserTest` (lee `role` del token) y `BottomNavReportActionTest` | Unitario |
+| PUB_CA01 | `JwtRoleParserTest` (lee `role` del token) y `CenterButtonDestinationTest` | Unitario |
 | PUB_CA02 | `PublicationFormValidatorTest` (un test por regla) | Unitario (lógica pura) |
 | PUB_CA02–CA04 | `CreatePublicationViewModelTest` con `FakePublicationRepository` | ViewModel |
 | PUB_CA05–CA09 | `CreatePublicationViewModelTest` (una respuesta del Fake por caso) | ViewModel |
@@ -129,4 +129,4 @@ De arriba hacia abajo, en una sola pantalla desplazable (mismo estilo de tarjeta
    Si luego se quiere agregar la tarjeta localmente, se cambia en esta spec.
 5. **Diseño:** no se diseña en Figma. La pantalla se aprueba con previews de Compose de todos los estados:
    vacío, completo, con errores de validación, "Preparando fotos…", "Publicando…" y error de envío,
-   además de la hoja de opciones del botón central. Deben seguir el estilo de 6B y usar solo `ui/theme`.
+   además del botón central según el rol. Deben seguir el estilo de 6B y usar solo `ui/theme`.
