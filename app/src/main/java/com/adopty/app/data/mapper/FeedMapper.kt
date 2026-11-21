@@ -27,7 +27,7 @@ fun PublicationResponseDto.toFeedPost(pet: PetResponseDto, likedByMe: Boolean) =
         ageYears = pet.age,
         photoUrls = pet.photos.sortedPhotoUrls(),
     ),
-    district = null,
+    district = location?.takeIf { it.isNotBlank() },
     createdAt = (publicationDate ?: pet.createdAt).toBackendDateTime("publicationDate"),
     description = detail ?: pet.description.orEmpty(),
     tags = emptyList(),

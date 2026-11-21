@@ -21,7 +21,7 @@ import javax.inject.Singleton
 
 /**
  * Feed con el backend real (spec 01, F1). El backend no tiene un feed unificado: se combinan las
- * publicaciones de adopción (cada una con su mascota, pedidas en paralelo) y los reportes, ordenados del
+ * publicaciones de adopción (cada una con su mascota, pedidas en paralelo) y los reportes abiertos, ordenados del
  * más reciente al más antiguo. El backend no pagina, así que todo llega en la página 0.
  * Los "me gusta" se guardan en memoria hasta que exista F2.
  */
@@ -43,11 +43,18 @@ class RemoteFeedRepository @Inject constructor(
                     null
                 }
                 val reports = when (filter) {
-                    FeedFilter.ALL -> async { feedApi.getReports() }
+                    // La lista completa `GET /api/reports` ya no existe: se piden los dos tipos.
+                    FeedFilter.ALL -> async {
+                        listOf(REPORT_LOST, REPORT_FOUND)
+                            .map { type -> async { feedApi.getReportsByType(type) } }
+                            .awaitAll()
+                            .flatten()
+                    }
                     FeedFilter.LOST, FeedFilter.FOUND -> async { feedApi.getReportsByType(filter.name) }
                     FeedFilter.ADOPTION -> null
                 }
-                val posts = adoption?.await().orEmpty() + reports?.await().orEmpty().map { it.toPost() }
+                val openReports = reports?.await().orEmpty().filter { it.status != STATUS_CLOSED }
+                val posts = adoption?.await().orEmpty() + openReports.map { it.toPost() }
                 FeedPage(posts.sortedByDescending { it.createdAt }, page = 0, hasMore = false)
             }
         }
@@ -86,5 +93,10 @@ class RemoteFeedRepository @Inject constructor(
 
     private companion object {
         const val HTTP_NOT_FOUND = 404
+        const val REPORT_LOST = "LOST"
+        const val REPORT_FOUND = "FOUND"
+
+        /** Un reporte cerrado (el animal ya apareció o se resolvió) deja de mostrarse. */
+        const val STATUS_CLOSED = "CLOSED"
     }
 }

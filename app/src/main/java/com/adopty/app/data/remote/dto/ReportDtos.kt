@@ -11,14 +11,18 @@ data class ReportRequestDto(
     val type: String,
 )
 
-/** ReportResponseDTO del backend (`GET /api/reports`, `GET /api/reports/type?type=`). */
+/** ReportResponseDTO del backend (`GET /api/reports/type?type=`; la lista completa `GET /api/reports` ya no existe). */
 @Serializable
 data class ReportResponseDto(
     val idReport: Long,
     val title: String = "",
     val description: String? = null,
     val location: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val type: String? = null,
+    /** `OPEN` o `CLOSED`. Los reportes cerrados ya no se muestran en el Feed. Ausente en un backend anterior. */
+    val status: String? = null,
     val reportDate: String? = null,
     val photos: List<ReportPhotoDto> = emptyList(),
 )

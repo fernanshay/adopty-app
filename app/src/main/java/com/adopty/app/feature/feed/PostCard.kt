@@ -95,10 +95,14 @@ private fun PostHeader(post: FeedPost, now: LocalDateTime) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
+                // Un título largo cede espacio y se recorta: la etiqueta de estado nunca se parte en varias líneas.
                 Text(
                     text = post.pet.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 StatusChip(
                     text = stringResource(post.status.labelRes),

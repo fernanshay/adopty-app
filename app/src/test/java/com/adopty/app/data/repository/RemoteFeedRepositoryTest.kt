@@ -59,7 +59,6 @@ class RemoteFeedRepositoryTest {
         val reports = """[
             {"idReport":9,"title":"Perdido","description":"Collar rojo","location":"Surco","type":"LOST","reportDate":"2026-11-16T10:00:00","photos":[]}
         ]"""
-        respond("/api/reports", reports)
         respond("/api/reports/type?type=LOST", reports)
         respond("/api/reports/type?type=FOUND", "[]")
     }
@@ -115,7 +114,7 @@ class RemoteFeedRepositoryTest {
 
     @Test
     fun FEED_CA03_errorDelServidorDevuelveFailure() = runTest {
-        respond("/api/reports", "", code = 500)
+        respond("/api/reports/type?type=LOST", "", code = 500)
 
         val result = repository.getFeed(FeedFilter.ALL, page = 0)
 
@@ -141,4 +140,62 @@ class RemoteFeedRepositoryTest {
         "description":"x","vaccinated":true,"sterilized":false,"goodWithChildren":true,"goodWithOtherPets":true,
         "healthCondition":null,"specie":"DOG","gender":"MALE","petStatus":"AVAILABLE","idealHousing":"HOUSE",
         "energyLevel":"LOW","createdAt":"2026-11-01T00:00:00","photos":[]}"""
+
+    @Test
+    fun FEED_CA01_todosPideReportesPerdidosYEncontradosPorqueYaNoExisteLaListaCompleta() = runTest {
+        repository.getFeed(FeedFilter.ALL, page = 0)
+
+        assertTrue(paths.contains("/api/reports/type?type=LOST"))
+        assertTrue(paths.contains("/api/reports/type?type=FOUND"))
+        assertFalse("`GET /api/reports` ya no existe en el backend", paths.contains("/api/reports"))
+    }
+
+    @Test
+    fun FEED_CA01_todosMezclaReportesPerdidosYEncontradosOrdenadosPorFecha() = runTest {
+        respond(
+            "/api/reports/type?type=FOUND",
+            """[{"idReport":12,"title":"Gato encontrado","description":"Siamés","location":"Surco","type":"FOUND","status":"OPEN","reportDate":"2026-11-18T10:00:00","photos":[]}]""",
+        )
+
+        val page = (repository.getFeed(FeedFilter.ALL, page = 0) as ApiResult.Success).data
+
+        // 18 nov (reporte 12) > 17 nov (adopción 2) > 16 nov (reporte 9) > 15 nov (adopción 1)
+        assertEquals(listOf("REPORT-12", "ADOPTION-2", "REPORT-9", "ADOPTION-1"), page.posts.map { it.key })
+    }
+
+    @Test
+    fun FEED_CA01_losReportesCerradosYaNoSeMuestran() = runTest {
+        respond(
+            "/api/reports/type?type=LOST",
+            """[
+                {"idReport":9,"title":"Perdido","description":"x","location":"Surco","type":"LOST","status":"OPEN","reportDate":"2026-11-16T10:00:00","photos":[]},
+                {"idReport":11,"title":"Ya apareció","description":"x","location":"Surco","type":"LOST","status":"CLOSED","reportDate":"2026-11-17T10:00:00","photos":[]}
+            ]""",
+        )
+
+        val page = (repository.getFeed(FeedFilter.LOST, page = 0) as ApiResult.Success).data
+
+        assertEquals(listOf("REPORT-9"), page.posts.map { it.key })
+    }
+
+    @Test
+    fun FEED_CA01_unReporteSinEstadoDeUnBackendAnteriorSeConsideraAbierto() = runTest {
+        // El `setUp` responde un reporte sin `status`.
+        val page = (repository.getFeed(FeedFilter.LOST, page = 0) as ApiResult.Success).data
+
+        assertEquals(listOf("REPORT-9"), page.posts.map { it.key })
+    }
+
+    @Test
+    fun FEED_CA01_laUbicacionDeLaPublicacionSeMuestraComoDistrito() = runTest {
+        respond(
+            "/api/publications/type?publicationType=ADOPTION",
+            """[{"title":"Canela","detail":"Cariñosa","location":"Miraflores","latitude":-12.12,"longitude":-77.03,
+                "publicationDate":"2026-11-15T10:00:00","publicationType":"ADOPTION","petId":1}]""",
+        )
+
+        val post = (repository.getFeed(FeedFilter.ADOPTION, page = 0) as ApiResult.Success).data.posts.single()
+
+        assertEquals("Miraflores", post.district)
+    }
 }

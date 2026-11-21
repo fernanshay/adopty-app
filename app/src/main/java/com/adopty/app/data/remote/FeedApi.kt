@@ -14,9 +14,6 @@ interface FeedApi {
     @GET("api/publications/type")
     suspend fun getPublications(@Query("publicationType") type: String = "ADOPTION"): List<PublicationResponseDto>
 
-    @GET("api/reports")
-    suspend fun getReports(): List<ReportResponseDto>
-
     /** [type] = `LOST` | `FOUND`. */
     @GET("api/reports/type")
     suspend fun getReportsByType(@Query("type") type: String): List<ReportResponseDto>

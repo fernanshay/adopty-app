@@ -9,7 +9,7 @@ plugins {
 }
 
 // Valores locales (no se suben al repo): permiten cambiar la URL del backend,
-// por ejemplo para un celular físico: adopty.baseUrl=http://192.168.1.20:8081/
+// por ejemplo para un celular físico: adopty.baseUrl=http://192.168.1.20:8080/
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -31,7 +31,7 @@ android {
 
     buildTypes {
         debug {
-            val baseUrl = localProperties.getProperty("adopty.baseUrl", "http://10.0.2.2:8081/")
+            val baseUrl = localProperties.getProperty("adopty.baseUrl", "http://10.0.2.2:8080/")
             buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         }
         release {
