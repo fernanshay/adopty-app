@@ -28,13 +28,14 @@ el Feed "Todos" llamaba a `GET /api/reports`, que ya no existe, y el 401 **cerra
   IA externa (Groq).
 - [x] **Roles:** solo `USER` puede reportar. El botón central de un `ADMIN` se queda como está: el backend responde 403 y se muestra "Tu cuenta no puede crear reportes."
 
-## H1 — Solicitud de adopción (spec 07 v2, pendiente de reescribir)
-- [ ] Reescribir la spec 07: resumen del perfil (`GET /api/users/me`) y "Enviar solicitud" con `{idPet}`; sin repetir las
+## H1 — Solicitud de adopción (spec 07 v2)
+- [x] Reescribir la spec 07: resumen del perfil (`GET /api/users/me`) y "Enviar solicitud" con `{idPet}`; sin repetir las
   preguntas del Figma (el backend no las guarda).
-- [ ] 🔴🟢 `RemoteAdoptionRepositoryTest`: `POST /api/adoption-requests`, `GET /api/adoption-requests/mine`, 404 y 409.
-- [ ] 🔴🟢 ViewModel del perfil: botón "Solicitud enviada" si ya existe (`mine`); 409 → "Ya enviaste una solicitud".
-- [ ] UI del modal con previews y capturas.
-- [ ] Prueba real: sembrar una mascota con publicación (`POST /api/pets` y `POST /api/publications`, sin Cloudinary).
+- [x] 🔴🟢 `RemoteAdoptionRepositoryTest`, `AdoptionMapperTest`: `POST /api/adoption-requests`, `GET /api/adoption-requests/mine`, `GET /api/users/me`, 404, 403 y 409.
+- [x] 🔴🟢 `AdoptionRequestViewModelTest` (ADP_CA01–CA08): botón "Solicitud enviada" si ya existe (`mine`); 409 → "Ya enviaste una solicitud".
+- [x] UI del modal y del botón del perfil, con tests de UI y capturas.
+- [x] Prueba real: mascota con publicación sembrada por API; el modal carga el resumen desde `users/me` y el envío da 201.
+- [ ] **Bug del backend** (ver spec 07): la solicitud se guarda a nombre del albergue → `mine` vacío y solo una solicitud por publicación. Avisar a Stefany.
 
 ## H2 — Contacto con el albergue y mensajes (specs 08 y 04) con datos falsos
 - [ ] Marcar C1–C4 como `PENDIENTE` y preguntar a Stefany si habrá mensajería o se recorta del MVP.
