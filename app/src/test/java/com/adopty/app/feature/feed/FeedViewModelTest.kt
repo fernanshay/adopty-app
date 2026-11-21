@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -274,5 +275,23 @@ class FeedViewModelTest {
         advanceUntilIdle()
 
         assertEquals(others, viewModel.successContent().posts.drop(1))
+    }
+
+    @Test
+    fun PUB_CA05_alPublicarRecargaElFeedYMuestraElAvisoHastaQueSeCierra() = runTest {
+        val viewModel = FeedViewModel(repository())
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.notice)
+
+        viewModel.onPublished(FeedNotice.PetPublished(petId = 42, petName = "Canela"))
+
+        assertEquals(FeedNotice.PetPublished(42, "Canela"), viewModel.uiState.value.notice)
+        assertEquals("recarga la lista", FeedContent.Loading, viewModel.uiState.value.content)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.content is FeedContent.Success)
+        assertEquals("el aviso sigue visible tras recargar", FeedNotice.PetPublished(42, "Canela"), viewModel.uiState.value.notice)
+
+        viewModel.onNoticeShown()
+        assertNull(viewModel.uiState.value.notice)
     }
 }

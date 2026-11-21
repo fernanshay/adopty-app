@@ -11,7 +11,15 @@ import com.adopty.app.domain.model.FeedPost
 data class FeedUiState(
     val selectedFilter: FeedFilter = FeedFilter.ALL,
     val content: FeedContent = FeedContent.Loading,
+    /** Aviso de una sola vez (p. ej. "¡Canela ya está publicada!") que la pantalla muestra y luego cierra. */
+    val notice: FeedNotice? = null,
 )
+
+/** Avisos que otra pantalla deja al volver al Feed. */
+sealed interface FeedNotice {
+    /** Se publicó una mascota (PUB_CA05): "Ver ficha" abre `pet/{petId}`. */
+    data class PetPublished(val petId: Long, val petName: String) : FeedNotice
+}
 
 sealed interface FeedContent {
     data object Loading : FeedContent

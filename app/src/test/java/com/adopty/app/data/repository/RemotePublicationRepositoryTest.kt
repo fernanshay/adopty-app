@@ -139,6 +139,39 @@ class RemotePublicationRepositoryTest {
         assertEquals(ApiResult.Failure(ApiError.Http(403, "Solo albergues")), result)
     }
 
+    @Test
+    fun PUB_CA04_avisaQueLasFotosEstanListasAntesDeLlamarAlBackend() = runTest {
+        server.enqueue(MockResponse.Builder().code(201).body("""{"petId":42}""").build())
+        var prepared = 0
+        var requestsWhenPrepared = -1
+
+        RemotePublicationRepository(api, FakeImageCompressor(), json).createPublication(
+            publication,
+            listOf(mockk<Uri>(), mockk<Uri>()),
+            onPhotosPrepared = {
+                prepared++
+                requestsWhenPrepared = server.requestCount
+            },
+        )
+
+        assertEquals(1, prepared)
+        assertEquals("el aviso llega antes de la petición", 0, requestsWhenPrepared)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun PUB_CA08_siUnaFotoNoSePuedeLeerNoAvisaQueEstanListas() = runTest {
+        var prepared = 0
+
+        RemotePublicationRepository(api, FakeImageCompressor(failOnCall = 1), json).createPublication(
+            publication,
+            listOf(mockk<Uri>()),
+            onPhotosPrepared = { prepared++ },
+        )
+
+        assertEquals(0, prepared)
+    }
+
     private class Part(val name: String?, val fileName: String?, val contentType: String?, val body: ByteArray)
 
     private fun readParts(body: ByteArray, contentType: String): List<Part> {
