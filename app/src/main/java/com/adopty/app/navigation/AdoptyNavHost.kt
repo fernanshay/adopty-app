@@ -159,7 +159,9 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                     },
                 )
             }
-            composable<MapRoute> { MapScreen() }
+            composable<MapRoute> {
+                MapScreen(onOpenPet = { petId -> navController.navigate(PetRoute(petId)) }) // MAP_CA05
+            }
             composable<ReportAssistantRoute> { ReportAssistantScreen() }
             composable<FavoritesRoute> { FavoritesScreen() }
             composable<NotificationsRoute> { NotificationsScreen() }

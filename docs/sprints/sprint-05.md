@@ -26,7 +26,7 @@ Backlog: `docs/historias-de-usuario.md`. Contrato: `docs/api-contract.md`.
 | 09 IA en fotos | Falta | 3 | En evaluación |
 | 10 Revisar y publicar | Parcial (sin precarga) | 2 | — |
 | 11 Solicitud | Parcial: falta "En revisión", aprobar/rechazar y aviso | 1 · A (etiqueta), 3 (resto) | Bug del backend (contrato, pregunta 12) |
-| 12 Mapa | Falta | 1 · B | — |
+| 12 Mapa | Hecha (fotos reales y celular físico sin probar) | 1 · B | — |
 | 13 Mensajes | Hecha con datos falsos | 3 | Endpoints en desarrollo |
 | 14 Notificaciones | Falta | 3 | Endpoints |
 | 15 Interacción | Parcial | 2 (compartir), 3 | Endpoints |
@@ -50,8 +50,10 @@ Hecho el 24 nov en `feature/s5-perfil`, y probado en emulador contra el backend 
 **Archivos propios:** `feature/profile/`, `feature/auth/`, `feature/petprofile/`, `feature/adoption/`, `strings_profile.xml`, `strings.xml`.
 
 ### Sesión B · mapa
-- [ ] HU-12 (spec 03): mapa centrado en el usuario (Lima si niega el permiso), marcadores de reportes `LOST`/`FOUND` abiertos y de publicaciones en adopción, chips y vista previa con foto.
+- [x] HU-12 (spec 03): mapa centrado en el usuario (Lima si niega el permiso), marcadores de reportes `LOST`/`FOUND` abiertos y de publicaciones en adopción, chips y vista previa con foto.
   Datos: `GET /api/reports/type?type=` y `GET /api/publications/type?publicationType=ADOPTION` (M1 no existe; se filtra en la app).
+
+Hecho el 25 nov en `feature/s5-mapa`, y probado en emulador contra la copia local del backend `master`, con ubicación simulada y mascota sin fotos.
 
 **Archivos propios:** `feature/map/`, `core/location/`, `strings_map.xml`, `AndroidManifest.xml`, `app/build.gradle.kts`, `gradle/libs.versions.toml`.
 
