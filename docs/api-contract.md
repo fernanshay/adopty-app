@@ -34,7 +34,7 @@
 | P3 | `GET /api/pets/{id}/similar` | Mascotas similares | 02 | PENDIENTE (S2: se aproxima con `GET /api/pets/status?petStatus=AVAILABLE`) |
 | P4 | `POST /api/pets/{id}/favorite` · `DELETE …` | Guardar en favoritos | 02, 05 | PENDIENTE |
 | P5 | `GET /api/users/me/favorites` | Pestaña Favoritos | 05 | PENDIENTE |
-| M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE |
+| M1 | `GET /api/map/markers?lat=&lng=&radiusKm=&filter=` | Mapa comunitario | 03 | PENDIENTE (no se usa: el mapa arma los marcadores en la app) |
 | S1 | `GET /api/shelters/{id}` | Datos del albergue | 02, 08 | PENDIENTE |
 | PC1 | `POST /api/publications/creation` (multipart: `data` JSON + `photos[]`) | Crear mascota + fotos + publicación en una llamada (rol `SHELTER`) | 09, 10 | CONFIRMADO (existe en backend; no estaba en el borrador) |
 | R1 | `POST /api/reports/analyze-image` (multipart) | Análisis IA de la foto | 06 | PENDIENTE (fuera de alcance del MVP, 21 nov) |
@@ -188,7 +188,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | F2, F3 | Likes y comentarios | No existe | PENDIENTE | Fake. |
 | P1 | `GET /api/pets/{id}` | Existe (público) → `{idPet, name, breed, age (int), weight, description, vaccinated, sterilized, goodWithChildren, goodWithOtherPets, healthCondition, specie, gender, petStatus, idealHousing, energyLevel, createdAt, photos[{idPhotoPet, imageUrl, primaryPhoto, displayOrder}]}`. Sin tamaño, distrito ni albergue | DIFERENTE | Usar el del backend; tamaño y albergue quedan Fake/ocultos. |
 | P2–P5 | Compatibilidad, similares, favoritos | No existen. Extras: `GET /api/pets/search?name=`, `GET /api/pets/status?petStatus=` | PENDIENTE | Fake. |
-| M1 | Marcadores del mapa | No existe | PENDIENTE | Fake. |
+| M1 | Marcadores del mapa | No existe | PENDIENTE | No se usa (spec 03): `GET /api/reports/type?type=LOST\|FOUND`, `GET /api/publications/type?publicationType=ADOPTION` y `GET /api/pets/{id}` al tocar una adopción. |
 | S1 | `GET /api/shelters/{id}` | No existe (albergue es solo un rol de usuario) | PENDIENTE | Fake. |
 | R1 | Análisis IA de la foto | No existe (`GeminiService` vacío) | PENDIENTE | Fake; la app permite llenar a mano (REP_CA03). |
 | R2 | `POST /api/reports` multipart con lat/lng y rasgos | `POST /api/reports` **JSON** `{title, description, location (texto ≤200), type LOST\|FOUND}` → luego `POST /api/reports/{id}/photos` (multipart, campo `file`). Solo rol `USER`/`ADMIN` | DIFERENTE | Usar el del backend (2 llamadas). Pedir lat/lng, especie, tamaño, colores, condición, urgencia. |
