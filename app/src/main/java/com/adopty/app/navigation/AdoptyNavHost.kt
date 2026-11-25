@@ -1,5 +1,6 @@
 package com.adopty.app.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -8,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -190,7 +190,11 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable<ProfileRoute> {
-                ProfileScreen(onSignedOut = { navController.navigateClearingStack(LoginRoute()) }) // AUTH_CA07
+                ProfileScreen(
+                    onSignedOut = { navController.navigateClearingStack(LoginRoute()) }, // AUTH_CA07
+                    // El margen de la barra inferior ya está aplicado: sin esto el teclado lo sumaría otra vez.
+                    modifier = Modifier.consumeWindowInsets(innerPadding),
+                )
             }
             composable<PetRoute> {
                 // El ViewModel lee el petId de la ruta (SavedStateHandle).
@@ -220,20 +224,3 @@ private const val KEY_PUBLISHED_PET_NAME = "published_pet_name"
 private const val KEY_REPORT_NOTICE = "report_notice"
 private const val REPORT_PUBLISHED = "published"
 private const val REPORT_PUBLISHED_WITHOUT_PHOTOS = "published_without_photos"
-
-/** Navega a [route] vaciando toda la pila: no se puede volver atrás al Login ni a la pantalla inicial. */
-private fun NavHostController.navigateClearingStack(route: Any) {
-    navigate(route) { popUpTo(graph.id) { inclusive = true } }
-}
-
-/**
- * Navega a una pestaña sin apilar pantallas: vuelve al inicio del grafo, guarda el estado
- * de la pestaña que se deja y restaura el de la pestaña elegida.
- */
-private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
-    navigate(destination.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-}

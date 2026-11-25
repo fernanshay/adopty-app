@@ -47,6 +47,13 @@ Como **adoptante** quiero **ver un feed de mascotas y reportes cerca de mí** pa
 - **FEED_CA10** — Si falla la carga de la página siguiente, entonces se conservan las publicaciones ya cargadas, se muestra "Reintentar" al final de la lista y al volver a llegar al final (o pulsar "Reintentar") se vuelve a pedir esa página. *(Agregado el 10 nov 2026.)*
 - **NAV_CA01** — La barra inferior permite ir a Inicio, Mapa, Reportar, Mensajes y Perfil, y marca la pestaña activa.
 
+## Navegación entre pestañas (barra inferior) — corrección del 24 nov 2026
+- **NAV_CA01** — Alternar pestañas no apila pantallas: desde cualquier pestaña, un "atrás" vuelve a Inicio y otro sale de la app.
+- **NAV_CA02** — Tocar "Inicio" vuelve al Feed que ya estaba abierto, sin crear otro.
+- **NAV_CA03** — Al volver a una pestaña se conserva su estado.
+- **NAV_CA04** — Al cerrar sesión o vencer, no queda guardado el estado de ninguna pestaña: otra cuenta empieza de cero.
+- Tests: `TabNavigationTest` (requiere emulador).
+
 ## Tests previstos
 | ID | Test | Capa |
 |---|---|---|
