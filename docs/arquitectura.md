@@ -58,7 +58,7 @@ app/src/main/java/<paquete>/
 | JSON | kotlinx.serialization (o Gson) |
 | Imágenes | Coil (coil-compose) |
 | Sesión | DataStore Preferences |
-| Mapa | Maps Compose (Google Maps) — requiere API key, ver sprint 3 |
+| Mapa | OpenStreetMap con MapLibre Native (sin API key; decidido el 24 nov, ver spec 03) |
 | Cámara / galería | Photo Picker (`ActivityResultContracts.PickVisualMedia`) |
 | Orientación de fotos | `androidx.exifinterface` (compresión antes de subir, spec 09) |
 | Ubicación | Fused Location Provider |

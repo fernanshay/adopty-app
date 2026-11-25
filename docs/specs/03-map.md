@@ -12,7 +12,7 @@ Ver en un mapa las mascotas en adopción, los reportes de animales y los albergu
 
 ## Elementos
 - Misma cabecera y chips que el Feed, con el chip "En mapa" activo.
-- Mapa (Google Maps Compose) con marcadores diferenciados por tipo: adopción, perdido/avistado, albergue.
+- Mapa (OpenStreetMap con MapLibre) con marcadores diferenciados por tipo: adopción, perdido/avistado, albergue.
 - Al tocar un marcador: tarjeta inferior con foto, nombre, raza • peso y botón para ver el detalle.
 - Botón "Mi ubicación".
 
@@ -26,11 +26,11 @@ Ver en un mapa las mascotas en adopción, los reportes de animales y los albergu
 `MapViewModelTest` (CA01–CA03 con ubicación falsa), mapper de marcadores.
 
 ## Requisitos técnicos
-- API key de Google Maps en `local.properties` (no se sube al repo) → `MAPS_API_KEY`.
+- Sin API key. El proveedor de teselas (los datos del dibujo del mapa) se elige al actualizar esta spec: debe permitir el uso desde una app y la atribución "© OpenStreetMap contributors" debe verse sobre el mapa.
 - Permiso `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` solicitado en tiempo de ejecución.
 
 ## Decisiones (24 nov 2026, HU-12)
-- Se usa lo ya definido: **Maps Compose (Google Maps)**. Falta `MAPS_API_KEY` en `local.properties`.
+- Se usa **OpenStreetMap con MapLibre Native** en lugar de Google Maps, que exige API key con facturación.
 - Las coordenadas salen de `GET /api/reports/type?type=LOST|FOUND` (traen `photos`) y de
   `GET /api/publications/type?publicationType=ADOPTION` (traen `petId`; la foto sale de `GET /api/pets/{id}`).
   **M1 no existe ni se necesita**: los marcadores se arman y filtran en la app. Esto ajusta MAP_CA02.
