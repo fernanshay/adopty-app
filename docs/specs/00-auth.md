@@ -98,7 +98,7 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
 | — | `AuthRoutesTest` (las pantallas de acceso no llevan barra inferior) | Navegación |
 | AUTH_CA01, CA03, CA04, CA06, CA09, CA10, CA13 | `AuthScreensTest` (Compose en emulador) | UI |
 
-| AUTH_CA14 | `RegisterNavigationTest` (la pantalla pide la navegación; requiere emulador). El destino en `AdoptyNavHost` se comprueba a mano | UI |
+| AUTH_CA14 | `RegisterNavigationTest` (la pantalla pide la navegación; requiere emulador). El destino en `AdoptyNavHost` se comprobó a mano el 24 nov (queda el Feed; "atrás" sale de la app) | UI |
 
 ## Implementación (21 nov 2026)
 - `core/session`: `Session`, `JwtRoleParser`, `SessionRepository` (DataStore), `AuthInterceptor`, `SessionEvents`.

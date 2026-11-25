@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador. La parte "S5 · Perfil de adoptante (HU-03)" se aprobó e implementó el 24 nov (falta probarla en emulador); el resto sigue en borrador |
+| Estado | Borrador. La parte "S5 · Perfil de adoptante (HU-03)" se aprobó e implementó el 24 nov y se probó en emulador contra el backend `162aa4f`; el resto sigue en borrador |
 | Sprint | S5 (pestañas Favoritos/Mis reportes se pueden adelantar a S4) |
 | Figma | node-id `71:698` |
 | Endpoints | U1, U2, P5, R3, T1, T2, AD2 |
