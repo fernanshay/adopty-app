@@ -45,6 +45,7 @@ class AdoptionMapperTest {
             UserProfile(
                 fullName = "Ana Torres", phone = "987654321", housingType = HousingType.HOUSE_WITH_GARDEN,
                 hoursAwayPerDay = 4, hasChildren = true, hasOtherPets = false, activityLevel = ActivityLevel.HIGH,
+                firstName = "Ana", lastName = "Torres", email = "ana@mail.com",
             ),
             dto.toUserProfile(),
         )

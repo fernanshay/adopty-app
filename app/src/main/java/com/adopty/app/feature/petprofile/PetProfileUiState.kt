@@ -14,6 +14,8 @@ data class PetProfileUiState(
     val compatibility: CompatibilityContent = CompatibilityContent.Loading,
     /** Si falla o está vacía, la sección se oculta (spec 02). */
     val similarPets: List<Pet> = emptyList(),
+    /** Barrio o distrito de su publicación (PET_CA08); `null` si no hay. */
+    val location: String? = null,
 )
 
 sealed interface PetContent {

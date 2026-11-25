@@ -8,8 +8,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.HousingType
-import com.adopty.app.feature.profile.AccountScreen
-import com.adopty.app.feature.profile.AccountUiState
 import com.adopty.app.ui.theme.AdoptyTheme
 import org.junit.Rule
 import org.junit.Test
@@ -106,9 +104,4 @@ class AuthScreenshotsTest {
         "11-registro-correo-repetido",
         RegisterUiState(form = step1, serverErrors = mapOf(RegisterField.EMAIL to FieldError.EmailTaken)),
     )
-
-    @Test
-    fun cuenta_12_cerrar_sesion() = capture("12-perfil-cerrar-sesion") {
-        AccountScreen(AccountUiState(email = "mariana@mail.com"), onSignOut = {})
-    }
 }

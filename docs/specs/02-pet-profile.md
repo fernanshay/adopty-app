@@ -40,6 +40,13 @@ Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mas
 - **PET_CA06** — Si `status` es `ADOPTED`, el botón "Solicitar adopción" se deshabilita y se muestra "Ya adoptada". (El backend solo tiene `PetStatus {AVAILABLE, ADOPTED}`; "En proceso" queda fuera hasta que exista.)
 - **PET_CA07** — Al pulsar una mascota similar, se abre su perfil.
 
+## Ubicación aproximada (HU-05) y compatibilidad al día — aprobada el 24 nov 2026
+- La ubicación es el texto `location` de la publicación activa (barrio o distrito), de `GET /api/publications/type?publicationType=ADOPTION` filtrando por `petId`. No se muestran coordenadas ni mapa.
+- **PET_CA08** — La línea de ubicación muestra ese texto, recortado. Se pide en paralelo a la ficha.
+- **PET_CA09** — Si no hay publicación activa (por ejemplo, ya adoptada), el texto está vacío o la consulta falla, la línea se oculta y el resto de la ficha no cambia.
+- La compatibilidad se vuelve a pedir cuando el usuario cambia su estilo de vida (spec 05, PROF_CA10).
+- Tests: `PetProfileViewModelTest`, `RemotePublicationLocationRepositoryTest` (MockWebServer), `PetProfileScreenTest` (emulador).
+
 ## Tests previstos
 `PetProfileViewModelTest` (CA01–CA04, CA06), `PetProfileLogicTest` (chips y peso), `PetProfileScreenTest` (CA01–CA04, CA06 en Compose UI), `CompatibilityMapperTest` (S2), UI test de CA05 y CA07.
 

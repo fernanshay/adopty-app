@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textos del perfil de adoptante (HU-03). -->
 <resources>
+    <string name="profile_title">Mi perfil</string>
+    <string name="profile_edit_title">Editar perfil</string>
+    <string name="profile_lifestyle_title">Tu estilo de vida</string>
+    <string name="profile_activity">Nivel de actividad</string>
+    <string name="profile_no_data">Sin dato</string>
+    <string name="profile_edit">Editar perfil</string>
+    <string name="profile_save">Guardar</string>
+    <string name="profile_cancel">Cancelar</string>
+    <string name="profile_saved">Perfil actualizado</string>
+    <string name="profile_email_readonly">El correo no se puede cambiar</string>
+    <string name="profile_error_network">No pudimos guardar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="profile_error_generic">Algo salió mal al guardar. Inténtalo de nuevo.</string>
 </resources>

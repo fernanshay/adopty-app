@@ -232,7 +232,7 @@ fun PetProfileScreen(
                 is PetContent.Error -> ErrorState(onRetry = onRetry)
                 is PetContent.Success -> Column(Modifier.verticalScroll(rememberScrollState())) {
                     PhotoGallery(content.pet)
-                    PetInfo(content.pet)
+                    PetInfo(content.pet, state.location)
                     if (state.compatibility != CompatibilityContent.Hidden) {
                         CompatibilitySection(
                             content = state.compatibility,
@@ -700,7 +700,7 @@ private fun PageIndicator(count: Int, current: Int, modifier: Modifier) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PetInfo(pet: Pet) {
+private fun PetInfo(pet: Pet, location: String?) {
     Column(
         modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.screen),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -730,7 +730,7 @@ private fun PetInfo(pet: Pet) {
             }
         }
         Text(text = attributesLine(pet), style = AdoptyTextStyles.petAttributes, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LocationLine(pet)
+        LocationLine(pet, location)
         FlowRow(
             modifier = Modifier.padding(top = Spacing.m),
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -783,8 +783,8 @@ private fun attributesLine(pet: Pet) = buildAnnotatedString {
 }
 
 @Composable
-private fun LocationLine(pet: Pet) {
-    val district = pet.district ?: pet.shelter?.district ?: return
+private fun LocationLine(pet: Pet, location: String?) {
+    val district = location ?: pet.district ?: pet.shelter?.district ?: return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Icon(painterResource(R.drawable.ic_pet_location), null, tint = MaterialTheme.colorScheme.primary)
         Text(district, style = MaterialTheme.typography.labelLarge, color = Rust)

@@ -1,20 +1,14 @@
 package com.adopty.app.feature.auth
 
-import app.cash.turbine.test
 import com.adopty.app.core.session.Session
 import com.adopty.app.domain.model.Role
-import com.adopty.app.feature.profile.AccountViewModel
-import com.adopty.app.feature.publication.PublicationForm
-import com.adopty.app.feature.report.ReportForm
-import com.adopty.app.testutil.FakeDraftStore
 import com.adopty.app.testutil.FakeSessionRepository
 import com.adopty.app.testutil.MainDispatcherRule
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** AUTH_CA08 (qué pantalla abre la app) y AUTH_CA07 (cerrar sesión). */
+/** AUTH_CA08: qué pantalla abre la app. AUTH_CA07 (cerrar sesión) se prueba en `ProfileViewModelTest`. */
 class StartAndAccountViewModelTest {
 
     @get:Rule
@@ -36,26 +30,5 @@ class StartAndAccountViewModelTest {
         sessions.session = null
 
         assertEquals(StartDestination.LOGIN, StartViewModel(sessions).destination.value)
-    }
-
-    @Test
-    fun AUTH_CA07_cerrarSesionBorraLaSesionYVaAlLogin() = runTest {
-        sessions.session = session
-        sessions.email = "mariana@mail.com"
-        val publicationDrafts = FakeDraftStore(PublicationForm(name = "Canela"))
-        val reportDrafts = FakeDraftStore(ReportForm(title = "Gato"))
-        val viewModel = AccountViewModel(sessions, publicationDrafts, reportDrafts)
-        assertEquals("mariana@mail.com", viewModel.uiState.value.email)
-
-        viewModel.events.test {
-            viewModel.signOut()
-
-            assertEquals(AuthEvent.SignedOut, awaitItem())
-        }
-        assertEquals(1, sessions.clearCalls)
-        assertEquals(null, sessions.session)
-        assertEquals("cerrar sesión borra los borradores", null, publicationDrafts.stored)
-        assertEquals(null, reportDrafts.stored)
-        assertEquals("mariana@mail.com", sessions.email)
     }
 }

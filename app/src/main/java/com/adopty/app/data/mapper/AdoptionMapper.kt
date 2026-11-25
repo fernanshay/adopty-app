@@ -2,6 +2,8 @@ package com.adopty.app.data.mapper
 
 import com.adopty.app.data.remote.dto.AdoptionRequestResponseDto
 import com.adopty.app.data.remote.dto.UserMeResponseDto
+import com.adopty.app.data.remote.dto.UserUpdateRequestDto
+import com.adopty.app.domain.model.ProfileUpdate
 import com.adopty.app.domain.model.ActivityLevel
 import com.adopty.app.domain.model.AdoptionRequest
 import com.adopty.app.domain.model.AdoptionStatus
@@ -25,4 +27,18 @@ fun UserMeResponseDto.toUserProfile() = UserProfile(
     hasChildren = hasChildren,
     hasOtherPets = hasOtherPets,
     activityLevel = activityLevel.toEnumOrNull<ActivityLevel>(),
+    firstName = firstName?.trim().orEmpty(),
+    lastName = lastName?.trim().orEmpty(),
+    email = email?.trim().orEmpty(),
+)
+
+fun ProfileUpdate.toDto() = UserUpdateRequestDto(
+    firstName = firstName,
+    lastName = lastName,
+    phone = phone,
+    hoursAwayPerDay = hoursAwayPerDay,
+    hasChildren = hasChildren,
+    hasOtherPets = hasOtherPets,
+    housingType = housingType.name,
+    activityLevel = activityLevel.name,
 )

@@ -9,6 +9,7 @@ import com.adopty.app.testutil.ANA
 import com.adopty.app.testutil.FakeAdoptionRepository
 import com.adopty.app.testutil.FakeUserRepository
 import com.adopty.app.testutil.MainDispatcherRule
+import com.adopty.app.feature.profile.ProfileChanges
 import com.adopty.app.testutil.httpError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,13 +33,29 @@ class AdoptionRequestViewModelTest {
     private val petId = 5L
     private val adoptions = FakeAdoptionRepository(petId)
     private val users = FakeUserRepository()
+    private val changes = ProfileChanges()
 
-    private fun viewModel() = AdoptionRequestViewModel(SavedStateHandle(mapOf("petId" to petId)), adoptions, users)
+    private fun viewModel() = AdoptionRequestViewModel(SavedStateHandle(mapOf("petId" to petId)), adoptions, users, changes)
 
     private fun request(pet: Long = petId, status: AdoptionStatus = AdoptionStatus.PENDING) =
         AdoptionRequest(id = 1L, petId = pet, status = status)
 
     // --- ADP_CA01 y CA02: el resumen del usuario ---
+
+    @Test
+    fun PROF_CA10_siElPerfilCambioElModalLoVuelveAPedir() = runTest {
+        val viewModel = viewModel()
+        viewModel.onSheetOpened()
+        advanceUntilIdle()
+
+        users.meResult = ApiResult.Success(ANA.copy(phone = "999999999"))
+        changes.onSaved(lifestyleChanged = false)
+        viewModel.onSheetOpened()
+        advanceUntilIdle()
+
+        assertEquals(ProfileContent.Success(ANA.copy(phone = "999999999")), viewModel.uiState.value.profile)
+        assertEquals(2, users.meCalls)
+    }
 
     @Test
     fun ADP_CA01_alAbrirElModalSePideElPerfilYSeMuestra() = runTest {

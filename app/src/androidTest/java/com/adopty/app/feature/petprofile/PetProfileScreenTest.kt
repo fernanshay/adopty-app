@@ -71,6 +71,20 @@ class PetProfileScreenTest {
     }
 
     @Test
+    fun PET_CA08_muestraLaUbicacionDeLaPublicacion() {
+        val real = canela.copy(district = null, shelter = null) // como llega del backend real
+        show(PetProfileUiState(pet = PetContent.Success(real), location = "Surco"))
+        composeRule.onNodeWithText("Surco").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun PET_CA09_sinUbicacionNoSeMuestraLaLinea() {
+        val real = canela.copy(district = null, shelter = null)
+        show(PetProfileUiState(pet = PetContent.Success(real)))
+        composeRule.onNodeWithText("Surco").assertDoesNotExist()
+    }
+
+    @Test
     fun PET_CA01_muestraLosDatosDeLaMascota() {
         show(PetProfileUiState(pet = PetContent.Success(canela)))
         composeRule.onNodeWithText(context.getString(R.string.pet_gender_female)).assertIsDisplayed()
