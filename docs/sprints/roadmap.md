@@ -31,7 +31,7 @@
 ## Cambios del 24 nov 2026 (S5)
 - El equipo compartió el backlog de historias (`docs/historias-de-usuario.md`). El S5 pasa a completarlas, con sesiones en
   paralelo (`sprint-05.md`).
-- El Mapa ya no depende de M1: usa las coordenadas de reportes y publicaciones. Solo necesita la API key de Google Maps.
+- El Mapa ya no depende de M1: usa las coordenadas de reportes y publicaciones. Pasa de Google Maps a **OpenStreetMap con MapLibre**, sin API key.
 
 ## Riesgos
 | Riesgo | Mitigación |
@@ -39,7 +39,7 @@
 | Endpoints distintos a lo esperado | Validar `api-contract.md` con Stefany en S0; cambios solo vía contrato. |
 | Curva de aprendizaje de Compose | Empezar con el Feed (componentes básicos) y reutilizar `core/ui`. |
 | No hay diseño de Login | Diseñarlo con el estilo del prototipo (spec 00) en S2. |
-| Google Maps requiere API key y facturación | Pedir la key en S0; plan B: osmdroid (OpenStreetMap). |
+| Teselas de OpenStreetMap: el proveedor gratuito tiene reglas de uso | Elegirlo en la spec 03 y mostrar la atribución. |
 | IA de imágenes no lista | La app permite completar el reporte a mano (REP_CA03). |
 | AGP 9.5 con Kotlin integrado: compatibilidad de Hilt/KSP | Probar al inicio de S0; si falla, proponer alternativa antes de cambiar. |
 | Token de 15 min sin refresh | Manejo de 401 (AUTH_CA06); pedir token más largo o refresh. |

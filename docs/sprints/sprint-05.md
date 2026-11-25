@@ -10,8 +10,7 @@ Backlog: `docs/historias-de-usuario.md`. Contrato: `docs/api-contract.md`.
 
 ## Decisiones del equipo (24 nov)
 - Aprobar y rechazar solicitudes **va en esta app** (pantalla para el albergue).
-- El mapa usa la implementación ya definida: **Maps Compose (Google Maps)** con las coordenadas de reportes y publicaciones.
-  Requiere `MAPS_API_KEY` en `local.properties` (hoy **no está**): sin ella el mapa se ve en blanco.
+- El mapa usa **OpenStreetMap con MapLibre Native** (sin API key) con las coordenadas de reportes y publicaciones.
 
 ## Estado por historia
 | HU | Estado | Ola | Bloqueo |
@@ -27,7 +26,7 @@ Backlog: `docs/historias-de-usuario.md`. Contrato: `docs/api-contract.md`.
 | 09 IA en fotos | Falta | 3 | En evaluación |
 | 10 Revisar y publicar | Parcial (sin precarga) | 2 | — |
 | 11 Solicitud | Parcial: falta "En revisión", aprobar/rechazar y aviso | 1 · A (etiqueta), 3 (resto) | Bug del backend (contrato, pregunta 12) |
-| 12 Mapa | Falta | 1 · B | `MAPS_API_KEY` |
+| 12 Mapa | Falta | 1 · B | — |
 | 13 Mensajes | Hecha con datos falsos | 3 | Endpoints en desarrollo |
 | 14 Notificaciones | Falta | 3 | Endpoints |
 | 15 Interacción | Parcial | 2 (compartir), 3 | Endpoints |
