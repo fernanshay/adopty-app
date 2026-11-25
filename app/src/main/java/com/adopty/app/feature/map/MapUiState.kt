@@ -38,6 +38,10 @@ data class MapUiState(
     val preview: MapPreview? = null,
     /** MAP_CA01: el permiso se pide una vez al entrar; después, solo con "Mi ubicación". */
     val askLocationPermission: Boolean = true,
+    /** MAP_CA12: no se pudo cargar el dibujo del mapa. */
+    val mapFailed: Boolean = false,
+    /** Cambia al reintentar, para crear el mapa de nuevo. */
+    val mapAttempt: Int = 0,
 ) {
     val visibleCases: List<MapCase>
         get() = cases.filter { filter.type == null || it.type == filter.type }

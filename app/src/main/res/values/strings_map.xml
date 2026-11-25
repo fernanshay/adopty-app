@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textos del mapa (HU-12). Solo los edita la sesión del mapa. -->
 <resources>
-    <string name="map_coming_soon">Mapa · en construcción</string>
+    <string name="map_title">Mapa Comunitario</string>
+    <plurals name="map_case_count">
+        <item quantity="one">%d caso</item>
+        <item quantity="other">%d casos</item>
+    </plurals>
+
+    <string name="map_filter_all">Todos (%d)</string>
+    <string name="map_filter_adoption">En adopción</string>
+    <string name="map_filter_lost">Perdidos</string>
+    <string name="map_filter_found">Encontrados</string>
+
+    <string name="map_type_adoption">En adopción</string>
+    <string name="map_type_lost">Perdido</string>
+    <string name="map_type_found">Encontrado</string>
+
+    <string name="map_loading">Cargando casos…</string>
+    <string name="map_empty">Todavía no hay casos en el mapa.</string>
+    <string name="map_empty_filter">No hay casos de este tipo.</string>
+    <string name="map_error">No pudimos cargar los casos.</string>
+    <string name="map_partial">Faltan algunos casos por cargar.</string>
+    <string name="map_retry">Reintentar</string>
+
+    <string name="map_permission_denied">Sin permiso de ubicación: el mapa muestra el centro de Lima.</string>
+    <string name="map_location_unavailable">No pudimos obtener tu ubicación. Revisa que esté activada.</string>
+    <string name="map_open_settings">Abrir ajustes</string>
+    <string name="map_tiles_error">No pudimos cargar el dibujo del mapa.</string>
+
+    <string name="map_my_location">Mi ubicación</string>
+    <string name="map_you_are_here">Tú estás aquí</string>
+
+    <string name="map_attribution" translatable="false">OpenFreeMap © OpenMapTiles Data from OpenStreetMap</string>
+
+    <string name="map_pet_breed_weight">%1$s • %2$s kg</string>
+    <string name="map_pet_error">No pudimos cargar la mascota.</string>
+    <string name="map_view_pet">Ver ficha completa</string>
+    <string name="map_photo_description">Foto de %s</string>
+    <string name="map_distance_meters">~%d m</string>
+    <string name="map_distance_km">~%s km</string>
 </resources>

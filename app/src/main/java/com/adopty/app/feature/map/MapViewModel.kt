@@ -75,6 +75,10 @@ class MapViewModel @Inject constructor(
     fun onPermissionDenied() =
         _uiState.update { it.copy(userLocation = null, locationNotice = MapLocationNotice.PermissionDenied) }
 
+    fun onMapLoadFailed() = _uiState.update { it.copy(mapFailed = true) }
+
+    fun retryMap() = _uiState.update { it.copy(mapFailed = false, mapAttempt = it.mapAttempt + 1) }
+
     /** MAP_CA03: filtra lo ya cargado. */
     fun onFilterSelected(filter: MapCaseFilter) {
         _uiState.update { state ->

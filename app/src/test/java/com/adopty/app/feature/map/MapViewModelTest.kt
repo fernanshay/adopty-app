@@ -95,6 +95,20 @@ class MapViewModelTest {
         assertEquals(1, location.calls)
     }
 
+    // --- CA12: dibujo del mapa ---
+
+    @Test
+    fun MAP_CA12_siElDibujoDelMapaFallaSeAvisaYReintentarLoVuelveACargar() {
+        val viewModel = viewModel()
+        viewModel.onMapLoadFailed()
+        assertTrue(viewModel.state.mapFailed)
+
+        viewModel.retryMap()
+
+        assertFalse(viewModel.state.mapFailed)
+        assertEquals(1, viewModel.state.mapAttempt)
+    }
+
     // --- CA02, CA03, CA07, CA08: casos ---
 
     @Test

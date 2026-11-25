@@ -15,6 +15,10 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Estilo del mapa (spec 03). Configurable para poder cambiar de proveedor sin tocar el código.
+val mapStyleUrl: String =
+    localProperties.getProperty("adopty.mapStyleUrl", "https://tiles.openfreemap.org/styles/liberty")
+
 android {
     namespace = "com.adopty.app"
     compileSdk = 37
@@ -27,6 +31,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "MAP_STYLE_URL", "\"$mapStyleUrl\"")
     }
 
     buildTypes {
@@ -78,6 +83,9 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.datastore.preferences)
+
+    // Mapa de OpenStreetMap sin API key (spec 03)
+    implementation(libs.maplibre.android)
 
     // Orientación EXIF de las fotos antes de comprimirlas (spec 09)
     implementation(libs.androidx.exifinterface)
