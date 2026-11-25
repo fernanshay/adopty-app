@@ -78,6 +78,9 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
   del sistema puede sugerirla.
 - **AUTH_CA13** — Si A1 responde 201 pero el login automático falla, se va al Login con "Cuenta creada. Ingresa con
   tu correo y contraseña." y el correo ya escrito; no se vuelve a pedir el registro.
+- **AUTH_CA14** *(HU-01, aprobado 24 nov)* — Dado un registro correcto con inicio de sesión automático
+  exitoso, entonces se ve la pantalla Principal (Feed) con la barra inferior, y "atrás" no regresa al registro ni al
+  Login. La única excepción es AUTH_CA13.
 - **AUTH_CA11** — El rol se obtiene del claim `role` del token; si falta o no se reconoce se toma `USER`.
 
 ## Tests previstos
@@ -95,10 +98,12 @@ adopciones, reportar animales y, si soy albergue, publicar mascotas**.
 | — | `AuthRoutesTest` (las pantallas de acceso no llevan barra inferior) | Navegación |
 | AUTH_CA01, CA03, CA04, CA06, CA09, CA10, CA13 | `AuthScreensTest` (Compose en emulador) | UI |
 
+| AUTH_CA14 | `RegisterNavigationTest` (la pantalla pide la navegación; requiere emulador). El destino en `AdoptyNavHost` se comprueba a mano | UI |
+
 ## Implementación (21 nov 2026)
 - `core/session`: `Session`, `JwtRoleParser`, `SessionRepository` (DataStore), `AuthInterceptor`, `SessionEvents`.
 - `data`: `AuthApi`, `RemoteAuthRepository`, DTOs y mapper. `feature/auth`: validador, `LoginViewModel`,
-  `RegisterViewModel`, `StartViewModel` y sus pantallas. `feature/profile`: `AccountScreen` (provisional).
+  `RegisterViewModel`, `StartViewModel` y sus pantallas. `feature/profile`: `AccountScreen` (provisional, reemplazada el 24 nov por `ProfileScreen`, spec 05).
 - Capturas de todos los estados para aprobar el diseño: `docs/specs/capturas/00-auth/` (se regeneran con
   `AuthScreenshotsTest`; ver su comentario).
 - Probado en emulador contra el backend real: registro de 2 pasos, login, credenciales incorrectas, reabrir con

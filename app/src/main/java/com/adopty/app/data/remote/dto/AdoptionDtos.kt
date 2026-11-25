@@ -29,3 +29,16 @@ data class UserMeResponseDto(
     val activityLevel: String? = null,
     val registrationDate: String? = null,
 )
+
+/** UserUpdateRequestDTO (`PUT /api/users/me`): el perfil completo, sin correo ni contraseña. */
+@Serializable
+data class UserUpdateRequestDto(
+    val firstName: String,
+    val lastName: String,
+    val phone: String? = null,
+    val hoursAwayPerDay: Int,
+    val hasChildren: Boolean,
+    val hasOtherPets: Boolean,
+    val housingType: String,
+    val activityLevel: String,
+)

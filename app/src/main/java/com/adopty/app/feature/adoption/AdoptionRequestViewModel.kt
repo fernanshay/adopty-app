@@ -7,6 +7,7 @@ import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.AdoptionRepository
 import com.adopty.app.data.repository.UserRepository
+import com.adopty.app.feature.profile.ProfileChanges
 import com.adopty.app.domain.model.AdoptionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ class AdoptionRequestViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val adoptions: AdoptionRepository,
     private val users: UserRepository,
+    private val changes: ProfileChanges,
 ) : ViewModel() {
 
     private val petId: Long = checkNotNull(savedStateHandle["petId"]) { "PetRoute sin petId" }
@@ -32,15 +34,16 @@ class AdoptionRequestViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AdoptionRequestUiState())
     val uiState: StateFlow<AdoptionRequestUiState> = _uiState.asStateFlow()
 
-    private var profileRequested = false
+    /** Versión del perfil del usuario que se pidió; `null` si todavía no se pidió. */
+    private var requestedProfileVersion: Int? = null
 
     init {
         loadExistingRequest()
     }
 
-    /** ADP_CA01: pide el perfil la primera vez que se abre el modal. */
+    /** ADP_CA01: pide el perfil la primera vez que se abre el modal, y otra vez si el usuario lo cambió (PROF_CA10). */
     fun onSheetOpened() {
-        if (profileRequested) return
+        if (requestedProfileVersion == changes.profile.value) return
         loadProfile()
     }
 
@@ -81,7 +84,7 @@ class AdoptionRequestViewModel @Inject constructor(
     private fun fail(error: AdoptionError) = _uiState.update { it.copy(sending = false, error = error) }
 
     private fun loadProfile() {
-        profileRequested = true
+        requestedProfileVersion = changes.profile.value
         _uiState.update { it.copy(profile = ProfileContent.Loading) }
         viewModelScope.launch {
             val profile = when (val result = users.me()) {

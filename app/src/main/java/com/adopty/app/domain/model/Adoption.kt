@@ -15,4 +15,20 @@ data class UserProfile(
     val hasChildren: Boolean,
     val hasOtherPets: Boolean,
     val activityLevel: ActivityLevel?,
+    /** Nombre y apellido por separado y correo: los usa la pestaña Perfil para editar (spec 05). */
+    val firstName: String = "",
+    val lastName: String = "",
+    val email: String = "",
+)
+
+/** Perfil completo que pide `PUT /api/users/me` (U2). El correo no se puede cambiar. */
+data class ProfileUpdate(
+    val firstName: String,
+    val lastName: String,
+    val phone: String?,
+    val hoursAwayPerDay: Int,
+    val hasChildren: Boolean,
+    val hasOtherPets: Boolean,
+    val housingType: HousingType,
+    val activityLevel: ActivityLevel,
 )

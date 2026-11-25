@@ -153,7 +153,7 @@
     <string name="adoption_error_failed">No pudimos enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="adoption_notice_sent">Solicitud enviada. El albergue te contactará.</string>
     <string name="adoption_notice_already_sent">Ya enviaste una solicitud para esta mascota.</string>
-    <string name="adoption_status_pending">Solicitud enviada</string>
+    <string name="adoption_status_pending">En revisión</string>
     <string name="adoption_status_approved">Solicitud aprobada</string>
     <string name="adoption_status_rejected">Solicitud no aprobada</string>
     <string name="contact_shelter_title">Contactar al albergue</string>
@@ -333,9 +333,7 @@
     <string name="report_published">Reporte publicado</string>
     <string name="report_published_without_photos">Tu reporte se publicó sin algunas fotos</string>
 
-    <!-- Cuenta provisional en Perfil (spec 00, AUTH_CA07; la reemplaza la spec 05) -->
-    <string name="account_title">Mi cuenta</string>
-    <string name="account_signed_in_as">Sesión iniciada como</string>
+    <!-- Cerrar sesión en la pestaña Perfil (spec 00, AUTH_CA07) -->
     <string name="account_sign_out">Cerrar sesión</string>
 
     <!-- Textos de ejemplo para @Preview -->

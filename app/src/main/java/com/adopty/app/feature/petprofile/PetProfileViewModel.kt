@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.PetRepository
+import com.adopty.app.data.repository.PublicationLocationRepository
+import com.adopty.app.feature.profile.ProfileChanges
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +22,8 @@ import javax.inject.Inject
 class PetProfileViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: PetRepository,
+    private val locations: PublicationLocationRepository,
+    private val changes: ProfileChanges,
 ) : ViewModel() {
 
     private val petId: Long = checkNotNull(savedStateHandle["petId"]) { "PetRoute sin petId" }
@@ -28,9 +32,20 @@ class PetProfileViewModel @Inject constructor(
     val uiState: StateFlow<PetProfileUiState> = _uiState.asStateFlow()
 
     private var loadJobs: List<Job> = emptyList()
+    private var compatibilityJob: Job? = null
 
     init {
+        // Se mira antes de cargar: un guardado posterior a este punto obliga a volver a pedir (PROF_CA10).
+        var seenLifestyle = changes.lifestyle.value
         load()
+        viewModelScope.launch {
+            changes.lifestyle.collect { version ->
+                if (version != seenLifestyle) {
+                    seenLifestyle = version
+                    reloadCompatibility()
+                }
+            }
+        }
     }
 
     /** "Reintentar" del error a pantalla completa (P1). */
@@ -55,7 +70,20 @@ class PetProfileViewModel @Inject constructor(
     private fun load() {
         loadJobs.forEach { it.cancel() } // una respuesta de la carga anterior ya no sirve
         _uiState.value = PetProfileUiState()
-        loadJobs = listOf(loadPet(), loadCompatibility(), loadSimilarPets())
+        loadJobs = listOf(loadPet(), loadSimilarPets(), loadLocation())
+        reloadCompatibility()
+    }
+
+    private fun reloadCompatibility() {
+        compatibilityJob?.cancel()
+        _uiState.update { it.copy(compatibility = CompatibilityContent.Loading) }
+        compatibilityJob = loadCompatibility()
+    }
+
+    /** PET_CA08 y CA09: si no hay ubicación o falla, la línea simplemente no se muestra. */
+    private fun loadLocation() = viewModelScope.launch {
+        val location = (locations.locationOf(petId) as? ApiResult.Success)?.data
+        _uiState.update { it.copy(location = location) }
     }
 
     private fun loadPet() = viewModelScope.launch {

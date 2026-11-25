@@ -40,10 +40,12 @@ Backlog: `docs/historias-de-usuario.md`. Contrato: `docs/api-contract.md`.
 ## Ola 1 — dos sesiones en paralelo
 
 ### Sesión A · perfil
-- [ ] HU-03: ver y editar el perfil de adoptante (`GET`/`PUT /api/users/me`); al guardar, la compatibilidad se vuelve a pedir (spec 05).
-- [ ] HU-01: tras registrarse, entrar y ver la pantalla Principal (actualizar spec 00, AUTH_CA13).
-- [ ] HU-05: ubicación aproximada en la ficha, tomada de la publicación.
-- [ ] HU-11: la solicitud pendiente se muestra como "En revisión" (spec 07).
+- [x] HU-03: ver y editar el perfil de adoptante (`GET`/`PUT /api/users/me`); al guardar, la compatibilidad se vuelve a pedir (spec 05).
+- [x] HU-01: tras registrarse, entrar y ver la pantalla Principal (actualizar spec 00, AUTH_CA13).
+- [x] HU-05: ubicación aproximada en la ficha, tomada de la publicación.
+- [x] HU-11: la solicitud pendiente se muestra como "En revisión" (spec 07).
+
+Hecho el 24 nov en `feature/s5-perfil`, con tests unitarios. **Falta probar en emulador** (pruebas de UI y contra el backend).
 
 **Archivos propios:** `feature/profile/`, `feature/auth/`, `feature/petprofile/`, `feature/adoption/`, `strings_profile.xml`, `strings.xml`.
 

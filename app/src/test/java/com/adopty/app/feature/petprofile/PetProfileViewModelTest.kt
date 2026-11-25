@@ -6,6 +6,8 @@ import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.FakeData
 import com.adopty.app.data.repository.FakePetRepository
 import com.adopty.app.testutil.MainDispatcherRule
+import com.adopty.app.feature.profile.ProfileChanges
+import com.adopty.app.testutil.FakePublicationLocationRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -13,6 +15,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -27,8 +30,11 @@ class PetProfileViewModelTest {
     private val delayMillis = 800L
     private val repository = FakePetRepository(delayMillis = delayMillis)
 
+    private val locations = FakePublicationLocationRepository()
+    private val changes = ProfileChanges()
+
     private fun viewModel(petId: Long = FakeData.CANELA_ID) =
-        PetProfileViewModel(SavedStateHandle(mapOf("petId" to petId)), repository)
+        PetProfileViewModel(SavedStateHandle(mapOf("petId" to petId)), repository, locations, changes)
 
     private fun PetProfileViewModel.petContent() = uiState.value.pet as PetContent.Success
 
@@ -115,7 +121,7 @@ class PetProfileViewModelTest {
     @Test
     fun PET_CA02_otroErrorDeCompatibilidadEsDiscretoYNoTapaLaFicha() = runTest {
         val noCompatibility = FakePetRepository(delayMillis = delayMillis, compatibility = emptyMap()) // responde 404
-        val viewModel = PetProfileViewModel(SavedStateHandle(mapOf("petId" to FakeData.CANELA_ID)), noCompatibility)
+        val viewModel = PetProfileViewModel(SavedStateHandle(mapOf("petId" to FakeData.CANELA_ID)), noCompatibility, locations, changes)
         advanceUntilIdle()
 
         assertEquals(CompatibilityContent.Error, viewModel.uiState.value.compatibility)
@@ -180,5 +186,56 @@ class PetProfileViewModelTest {
         val similar = viewModel.uiState.value.similarPets
         assertTrue(similar.isNotEmpty())
         assertTrue(similar.none { it.id == FakeData.CANELA_ID })
+    }
+
+    // --- HU-05: ubicación aproximada ---
+
+    @Test
+    fun PET_CA08_muestraLaUbicacionDeLaPublicacion() = runTest {
+        locations.result = ApiResult.Success("Miraflores")
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals("Miraflores", viewModel.uiState.value.location)
+    }
+
+    @Test
+    fun PET_CA09_siLaUbicacionFallaLaFichaSigueIgual() = runTest {
+        locations.result = ApiResult.Failure(ApiError.Network)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.location)
+        assertTrue(viewModel.uiState.value.pet is PetContent.Success)
+    }
+
+    // --- PROF_CA10: la compatibilidad se vuelve a pedir ---
+
+    @Test
+    fun PROF_CA10_alCambiarElEstiloDeVidaSeVuelveAPedirLaCompatibilidad() = runTest {
+        repository.testCompleted = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertEquals(CompatibilityContent.TestRequired, viewModel.uiState.value.compatibility)
+
+        repository.testCompleted = true
+        changes.onSaved(lifestyleChanged = true)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.compatibility is CompatibilityContent.Success)
+        assertTrue("la ficha no se vuelve a cargar", viewModel.uiState.value.pet is PetContent.Success)
+    }
+
+    @Test
+    fun PROF_CA10_siNoCambiaElEstiloDeVidaNoSeVuelveAPedir() = runTest {
+        repository.testCompleted = false
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        repository.testCompleted = true
+        changes.onSaved(lifestyleChanged = false)
+        advanceUntilIdle()
+
+        assertEquals(CompatibilityContent.TestRequired, viewModel.uiState.value.compatibility)
     }
 }
