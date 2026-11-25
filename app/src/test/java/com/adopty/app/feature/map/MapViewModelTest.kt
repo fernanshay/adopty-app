@@ -109,6 +109,35 @@ class MapViewModelTest {
         assertEquals(1, viewModel.state.mapAttempt)
     }
 
+    @Test
+    fun MAP_CA12_alVolverALaPestanaOlvidaElFalloDelDibujoAnterior() {
+        val viewModel = loaded()
+        viewModel.onMapLoadFailed()
+
+        viewModel.onScreenShown() // la pestaña conserva el ViewModel, pero crea el mapa de nuevo
+
+        assertFalse(viewModel.state.mapFailed)
+    }
+
+    // --- Volver a la pestaña ---
+
+    @Test
+    fun MAP_CA02_alVolverALaPestanaPideLosCasosYConservaChipYVistaPrevia() {
+        val viewModel = viewModel()
+        viewModel.onScreenShown()
+        val lost = viewModel.state.cases.first { it.type == MapCaseType.LOST }
+        viewModel.onFilterSelected(MapCaseFilter.LOST)
+        viewModel.onMarkerClick(lost.key)
+        repository.casesGate = CompletableDeferred()
+
+        viewModel.onScreenShown()
+
+        assertEquals(MapLoad.Loading, viewModel.state.load)
+        assertTrue(viewModel.state.cases.isNotEmpty())
+        assertEquals(MapCaseFilter.LOST, viewModel.state.filter)
+        assertEquals(lost.key, viewModel.state.preview?.case?.key)
+    }
+
     // --- CA02, CA03, CA07, CA08: casos ---
 
     @Test

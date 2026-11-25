@@ -44,7 +44,10 @@ Ver en un mapa los reportes de animales perdidos o encontrados y las mascotas en
 - **MAP_CA09** — En la vista previa de adopción, si falla la petición de la mascota se muestra el error dentro de la tarjeta con "Reintentar"; una respuesta que llega tarde no reemplaza la vista de otro marcador.
 - **MAP_CA10** — Con ubicación conocida, la vista previa indica la distancia en línea recta (`~850 m`, `~2.3 km`); sin ella, no se muestra.
 - **MAP_CA11** — La atribución "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" se ve sobre el mapa en todo momento, sin quedar tapada por la vista previa ni por los controles.
-- **MAP_CA12** — Si no se puede cargar el dibujo del mapa, se avisa y se puede reintentar.
+- **MAP_CA12** — Si no se puede cargar el dibujo del mapa, se avisa y se puede reintentar. Al volver a la pestaña se intenta de nuevo y el aviso anterior no se conserva. (Aprobado el 25 nov 2026.)
+
+## Al volver a la pestaña
+La navegación conserva el estado de cada pestaña (NAV_CA03): se mantienen el chip, la vista previa, la ubicación y la posición de la cámara; el permiso no se vuelve a pedir y los casos se piden otra vez.
 
 ## Proveedor de teselas
 **OpenFreeMap** (`https://tiles.openfreemap.org/styles/liberty`), teselas vectoriales de datos OpenStreetMap.
@@ -61,15 +64,15 @@ Descartado: `tile.openstreetmap.org`. Su [política](https://operations.osmfound
 - MapLibre Native Android (`org.maplibre.gl:android-sdk` 13.7.1) dentro de `AndroidView`, sin librerías de envoltura para Compose.
 - La dirección del estilo va en `BuildConfig.MAP_STYLE_URL` (se puede cambiar con `adopty.mapStyleUrl` en `local.properties`), para cambiar de proveedor sin tocar el código.
 - Permisos `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` (ya declarados); se reutiliza `core/location`.
-- Código en `feature/map/`, incluidos repositorio, mapper y módulo de Hilt (`MapModule`).
+- Código en `feature/map/`, incluidos repositorio, mapper y módulo de Hilt (`MapCasesModule`).
 - `MapScreen` recibe el mapa como contenido intercambiable, para probar chips, tarjetas y estados sin motor gráfico ni red.
 - Colores solo desde `ui/theme`; textos en `strings_map.xml`.
 
 ## Tests previstos
-- `MapMapperTest`: CA02 (cerrados, coordenadas), foto principal.
-- `RemoteMapRepositoryTest` (MockWebServer): CA02, CA08, CA09.
+- `MapCaseMapperTest`: CA02 (cerrados, coordenadas), foto principal.
+- `RemoteMapCasesRepositoryTest` (MockWebServer): CA02, CA08, CA09.
 - `MapViewModelTest` con ubicación y repositorio falsos: CA01, CA03–CA10.
-- Cálculo de distancia y formato: CA10.
+- `MapDistanceTest`: cálculo de distancia y formato (CA10).
 - `MapScreenTest` (UI): CA03, CA05, CA07, CA08, CA11.
 - A mano en el emulador: teselas, marcadores, toques sobre el mapa y permiso (CA01, CA04, CA06, CA11).
 

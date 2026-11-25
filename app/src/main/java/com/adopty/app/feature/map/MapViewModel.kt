@@ -28,7 +28,16 @@ class MapViewModel @Inject constructor(
     private var locationJob: Job? = null
     private var petJob: Job? = null
 
-    /** Al entrar a la pestaña y con "Reintentar": pide los casos sin borrar los que ya se ven. */
+    /**
+     * Cada vez que se muestra la pestaña. El ViewModel sobrevive al cambiar de pestaña, pero el dibujo del mapa se crea
+     * de nuevo: un fallo anterior ya no vale (MAP_CA12).
+     */
+    fun onScreenShown() {
+        _uiState.update { it.copy(mapFailed = false) }
+        loadCases()
+    }
+
+    /** Al mostrar la pestaña y con "Reintentar": pide los casos sin borrar los que ya se ven. */
     fun loadCases() {
         casesJob?.cancel()
         _uiState.update { it.copy(load = MapLoad.Loading) }

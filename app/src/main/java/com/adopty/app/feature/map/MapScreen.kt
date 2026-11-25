@@ -65,7 +65,7 @@ fun MapScreen(
         onDenied = viewModel::onPermissionDenied,
     )
     // Cada vez que se entra a la pestaña se vuelven a pedir los casos.
-    LaunchedEffect(viewModel) { viewModel.loadCases() }
+    LaunchedEffect(viewModel) { viewModel.onScreenShown() }
     // MAP_CA01: el permiso se pide solo la primera vez.
     LaunchedEffect(state.askLocationPermission) {
         if (state.askLocationPermission) {
