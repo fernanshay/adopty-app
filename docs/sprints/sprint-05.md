@@ -45,7 +45,7 @@ Backlog: `docs/historias-de-usuario.md`. Contrato: `docs/api-contract.md`.
 - [x] HU-05: ubicación aproximada en la ficha, tomada de la publicación.
 - [x] HU-11: la solicitud pendiente se muestra como "En revisión" (spec 07).
 
-Hecho el 24 nov en `feature/s5-perfil`, con tests unitarios. **Falta probar en emulador** (pruebas de UI y contra el backend).
+Hecho el 24 nov en `feature/s5-perfil`, y probado en emulador contra el backend `162aa4f` (compatibilidad con un sustituto local de Groq). La prueba destapó que las pestañas se acumulaban; corregido en `fix/s5-pestanas-y-teclado`.
 
 **Archivos propios:** `feature/profile/`, `feature/auth/`, `feature/petprofile/`, `feature/adoption/`, `strings_profile.xml`, `strings.xml`.
 

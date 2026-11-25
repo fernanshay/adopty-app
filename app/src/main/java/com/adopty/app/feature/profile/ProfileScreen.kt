@@ -52,7 +52,11 @@ private const val SAVED_NOTICE_MILLIS = 4_000L
 
 /** Pestaña Perfil con estado (spec 05, HU-03). */
 @Composable
-fun ProfileScreen(onSignedOut: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(
+    onSignedOut: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { if (it == AuthEvent.SignedOut) onSignedOut() }
@@ -72,6 +76,7 @@ fun ProfileScreen(onSignedOut: () -> Unit, viewModel: ProfileViewModel = hiltVie
         onFormChange = viewModel::onFormChange,
         onSave = viewModel::save,
         onSignOut = viewModel::signOut,
+        modifier = modifier,
     )
 }
 

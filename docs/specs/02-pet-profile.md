@@ -45,6 +45,7 @@ Como **adoptante** quiero **ver la ficha completa y mi compatibilidad con la mas
 - **PET_CA08** — La línea de ubicación muestra ese texto, recortado. Se pide en paralelo a la ficha.
 - **PET_CA09** — Si no hay publicación activa (por ejemplo, ya adoptada), el texto está vacío o la consulta falla, la línea se oculta y el resto de la ficha no cambia.
 - La compatibilidad se vuelve a pedir cuando el usuario cambia su estilo de vida (spec 05, PROF_CA10).
+- Verificado el 24 nov en emulador contra el backend `162aa4f`. La compatibilidad se probó con un sustituto local de Groq, no con la IA real.
 - Tests: `PetProfileViewModelTest`, `RemotePublicationLocationRepositoryTest` (MockWebServer), `PetProfileScreenTest` (emulador).
 
 ## Tests previstos
