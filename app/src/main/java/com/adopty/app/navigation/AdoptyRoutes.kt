@@ -30,5 +30,19 @@ import kotlinx.serialization.Serializable
 /** Detalle de un reporte: provisional hasta que tenga spec (spec 01, FEED_CA09). */
 @Serializable data class ReportDetailRoute(val reportId: Long)
 
+// Rutas de las funcionalidades del sprint 5 que todavía no tienen una entrada en la interfaz.
+
+/** Reporte guiado con asistente (HU-08). */
+@Serializable data object ReportAssistantRoute
+
+/** Lista de favoritos (HU-16). */
+@Serializable data object FavoritesRoute
+
+/** Notificaciones dentro de la app (HU-14). */
+@Serializable data object NotificationsRoute
+
+/** Solicitudes que recibe un albergue (HU-11). */
+@Serializable data object ShelterRequestsRoute
+
 /** Test de adopción: provisional hasta S5 (spec 05). Se llega desde PET_CA02. */
 @Serializable data object AdoptionTestRoute

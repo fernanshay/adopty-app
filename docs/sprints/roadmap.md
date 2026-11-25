@@ -28,6 +28,11 @@
 - Reportar pierde el asistente conversacional y el análisis con IA (R1 no existe): queda un formulario con
   tipo, título, descripción, ubicación escrita y fotos (spec 06 v2).
 
+## Cambios del 24 nov 2026 (S5)
+- El equipo compartió el backlog de historias (`docs/historias-de-usuario.md`). El S5 pasa a completarlas, con sesiones en
+  paralelo (`sprint-05.md`).
+- El Mapa ya no depende de M1: usa las coordenadas de reportes y publicaciones. Solo necesita la API key de Google Maps.
+
 ## Riesgos
 | Riesgo | Mitigación |
 |---|---|

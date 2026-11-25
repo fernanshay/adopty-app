@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos del asistente de reporte (HU-08 y HU-10). -->
+<resources>
+    <string name="assistant_coming_soon">Asistente de reporte · en construcción</string>
+</resources>

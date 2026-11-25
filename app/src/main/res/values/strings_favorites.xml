@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de favoritos (HU-16). -->
+<resources>
+    <string name="favorites_coming_soon">Favoritos · en construcción</string>
+</resources>

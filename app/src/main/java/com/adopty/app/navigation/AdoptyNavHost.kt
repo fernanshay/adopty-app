@@ -24,11 +24,16 @@ import com.adopty.app.feature.auth.RegisterScreen
 import com.adopty.app.feature.auth.SessionExpiredViewModel
 import com.adopty.app.feature.auth.StartDestination
 import com.adopty.app.feature.auth.StartScreen
+import com.adopty.app.feature.assistant.ReportAssistantScreen
+import com.adopty.app.feature.favorites.FavoritesScreen
 import com.adopty.app.feature.feed.FeedScreen
+import com.adopty.app.feature.map.MapScreen
 import com.adopty.app.feature.messages.ChatScreen
 import com.adopty.app.feature.messages.ConversationsScreen
+import com.adopty.app.feature.notifications.NotificationsScreen
 import com.adopty.app.feature.petprofile.PetProfileScreen
-import com.adopty.app.feature.profile.AccountScreen
+import com.adopty.app.feature.profile.ProfileScreen
+import com.adopty.app.feature.requests.ShelterRequestsScreen
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adopty.app.feature.feed.FeedNotice
@@ -154,7 +159,11 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                     },
                 )
             }
-            composable<MapRoute> { TabPlaceholder(TopLevelDestination.MAP) }
+            composable<MapRoute> { MapScreen() }
+            composable<ReportAssistantRoute> { ReportAssistantScreen() }
+            composable<FavoritesRoute> { FavoritesScreen() }
+            composable<NotificationsRoute> { NotificationsScreen() }
+            composable<ShelterRequestsRoute> { ShelterRequestsScreen() }
             composable<ReportRoute> {
                 CreateReportScreen(
                     onBack = { navController.popBackStack() },
@@ -179,8 +188,7 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable<ProfileRoute> {
-                // Provisional (spec 00): solo muestra el correo y "Cerrar sesión" hasta la spec 05.
-                AccountScreen(onSignedOut = { navController.navigateClearingStack(LoginRoute()) }) // AUTH_CA07
+                ProfileScreen(onSignedOut = { navController.navigateClearingStack(LoginRoute()) }) // AUTH_CA07
             }
             composable<PetRoute> {
                 // El ViewModel lee el petId de la ruta (SavedStateHandle).
@@ -200,11 +208,6 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             }
         }
     }
-}
-
-@Composable
-private fun TabPlaceholder(destination: TopLevelDestination) {
-    PlaceholderScreen(text = stringResource(R.string.placeholder_coming_soon, stringResource(destination.labelRes)))
 }
 
 // Resultado de Publicar mascota que el Feed recoge para mostrar el aviso (PUB_CA05).

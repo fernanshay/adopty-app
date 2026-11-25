@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de las solicitudes recibidas (HU-11). -->
+<resources>
+    <string name="requests_coming_soon">Solicitudes recibidas · en construcción</string>
+</resources>
