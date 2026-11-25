@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos del mapa (HU-12). Solo los edita la sesión del mapa. -->
+<resources>
+    <string name="map_coming_soon">Mapa · en construcción</string>
+</resources>

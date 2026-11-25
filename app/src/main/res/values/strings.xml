@@ -17,7 +17,6 @@
     <string name="nav_unread_messages">Mensajes sin leer</string>
 
     <!-- Pantallas en construcción (S0) -->
-    <string name="placeholder_coming_soon">%1$s · en construcción</string>
     <string name="placeholder_adoption_test">Test de adopción · en construcción</string>
 
     <!-- Estados genéricos -->

@@ -29,6 +29,13 @@ Ver en un mapa las mascotas en adopción, los reportes de animales y los albergu
 - API key de Google Maps en `local.properties` (no se sube al repo) → `MAPS_API_KEY`.
 - Permiso `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` solicitado en tiempo de ejecución.
 
+## Decisiones (24 nov 2026, HU-12)
+- Se usa lo ya definido: **Maps Compose (Google Maps)**. Falta `MAPS_API_KEY` en `local.properties`.
+- Las coordenadas salen de `GET /api/reports/type?type=LOST|FOUND` (traen `photos`) y de
+  `GET /api/publications/type?publicationType=ADOPTION` (traen `petId`; la foto sale de `GET /api/pets/{id}`).
+  **M1 no existe ni se necesita**: los marcadores se arman y filtran en la app. Esto ajusta MAP_CA02.
+- No hay albergues con coordenadas: sus marcadores quedan fuera.
+
 ## Diferencias con Figma y backend (revisión 9 nov 2026)
 - Cabecera y chips del Feed con "En mapa" activo; dentro del mapa, tarjeta "Mapa Comunitario • Lima" con contador ("6 rescates").
 - Chips internos: **Todos (n) · En adopción · Avistados · Urgentes**. Los marcadores llevan etiqueta ("Canela • 96% Match", "Buddy • Urgente", "Pelusa (Visto)").

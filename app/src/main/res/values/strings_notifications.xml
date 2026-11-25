@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de notificaciones (HU-14). -->
+<resources>
+    <string name="notifications_coming_soon">Notificaciones · en construcción</string>
+</resources>
