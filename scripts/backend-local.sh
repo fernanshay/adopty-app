@@ -6,9 +6,9 @@
 # Para probar fotos o compatibilidad de verdad, edita ese archivo (nunca lo subas al repositorio).
 set -euo pipefail
 
-BACKEND_DIR="${BACKEND_DIR:-$HOME/development/adopty-backend-master}"
+BACKEND_DIR="${BACKEND_DIR:-$HOME/development/adopty-backend-8823d53}"
 ENV_FILE="${ADOPTY_ENV:-$HOME/.config/adopty/backend.env}"
-CONTAINER=adopty-mysql-pruebas
+CONTAINER="${ADOPTY_DB_CONTAINER:-adopty-mysql-pruebas}"
 DB_PORT=3308
 
 [ -f "$BACKEND_DIR/pom.xml" ] || { echo "No encuentro el backend en $BACKEND_DIR (define BACKEND_DIR)"; exit 1; }
@@ -30,6 +30,8 @@ export CLOUDINARY_URL=cloudinary://clave:secreto@nube-falsa-para-pruebas
 # Para probarla: pon tu clave y modelo reales de Groq y BORRA la línea GROQ_ENDPOINT.
 export GROQ_API_KEY=clave-falsa
 export GROQ_MODEL=modelo-falso
+# Modelo de visión para el análisis de fotos (backend desde 8823d53).
+export GROQ_VISION_MODEL=modelo-falso
 export GROQ_ENDPOINT=http://localhost:9/falso
 EOF
   )
@@ -37,6 +39,8 @@ EOF
 fi
 # shellcheck disable=SC1090
 source "$ENV_FILE"
+# Variables que el backend 8823d53 exige; un backend.env antiguo puede no tenerlas.
+export GROQ_VISION_MODEL="${GROQ_VISION_MODEL:-modelo-falso}" PORT=8080 DB_PORT
 
 # La base se conserva entre ejecuciones (así no pierdes tus datos de prueba).
 if docker container inspect "$CONTAINER" >/dev/null 2>&1; then

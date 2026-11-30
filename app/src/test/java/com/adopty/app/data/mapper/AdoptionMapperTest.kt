@@ -24,9 +24,15 @@ class AdoptionMapperTest {
         assertEquals(AdoptionRequest(id = 12, petId = 5, status = AdoptionStatus.APPROVED), dto.toAdoptionRequest())
     }
 
+    @Test
+    fun ADP_CA07_reconoceLosEstadosCanceladaYNoSeleccionadaDelBackend() {
+        assertEquals(AdoptionStatus.CANCELLED, AdoptionRequestResponseDto(1, "CANCELLED", null, 5).toAdoptionRequest().status)
+        assertEquals(AdoptionStatus.NOT_SELECTED, AdoptionRequestResponseDto(1, "NOT_SELECTED", null, 5).toAdoptionRequest().status)
+    }
+
     @Test(expected = SerializationException::class)
     fun ADP_CA03_unEstadoDesconocidoEsUnaRespuestaInesperada() {
-        AdoptionRequestResponseDto(1, "CANCELLED", null, 5).toAdoptionRequest()
+        AdoptionRequestResponseDto(1, "OTRO", null, 5).toAdoptionRequest()
     }
 
     @Test(expected = SerializationException::class)
