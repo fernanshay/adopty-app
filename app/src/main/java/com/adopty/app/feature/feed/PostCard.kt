@@ -63,6 +63,11 @@ fun PostCard(
     onDetailClick: () -> Unit,
     modifier: Modifier = Modifier,
     now: LocalDateTime = LocalDateTime.now(),
+    onCommentClick: () -> Unit = {},
+    onShareClick: () -> Unit = {},
+    onSaveClick: () -> Unit = {},
+    /** Falso en reportes (y si no cargó la parte social): solo se puede compartir. */
+    interactive: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -74,7 +79,7 @@ fun PostCard(
     ) {
         PostHeader(post, now)
         PostPhoto(post)
-        PostActions(post, onLikeClick)
+        PostActions(post, interactive, onLikeClick, onCommentClick, onShareClick, onSaveClick)
         PostDescription(post)
         PostFooter(post, onDetailClick)
     }
@@ -270,7 +275,14 @@ private fun PhotoPill(
 }
 
 @Composable
-private fun PostActions(post: FeedPost, onLikeClick: () -> Unit) {
+private fun PostActions(
+    post: FeedPost,
+    interactive: Boolean,
+    onLikeClick: () -> Unit,
+    onCommentClick: () -> Unit,
+    onShareClick: () -> Unit,
+    onSaveClick: () -> Unit,
+) {
     val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier
@@ -283,31 +295,38 @@ private fun PostActions(post: FeedPost, onLikeClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            Counter(
-                icon = if (post.likedByMe) R.drawable.ic_post_like else R.drawable.ic_post_like_outline,
-                iconTint = if (post.likedByMe) MaterialTheme.colorScheme.primary else iconTint,
-                count = post.likeCount,
-                contentDescription = stringResource(if (post.likedByMe) R.string.post_liked else R.string.post_like),
-                modifier = Modifier.clickable(role = Role.Button, onClick = onLikeClick),
-            )
-            Counter(
-                icon = R.drawable.ic_post_comment,
-                iconTint = iconTint,
-                count = post.commentCount,
-                contentDescription = stringResource(R.string.post_comments),
-            )
+            if (interactive) {
+                Counter(
+                    icon = if (post.likedByMe) R.drawable.ic_post_like else R.drawable.ic_post_like_outline,
+                    iconTint = if (post.likedByMe) MaterialTheme.colorScheme.primary else iconTint,
+                    count = post.likeCount,
+                    contentDescription = stringResource(if (post.likedByMe) R.string.post_liked else R.string.post_like),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onLikeClick),
+                )
+                Counter(
+                    icon = R.drawable.ic_post_comment,
+                    iconTint = iconTint,
+                    count = post.commentCount,
+                    contentDescription = stringResource(R.string.post_comments),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onCommentClick),
+                )
+            }
             Icon(
                 painter = painterResource(R.drawable.ic_post_share),
                 contentDescription = stringResource(R.string.post_share),
                 tint = iconTint,
+                modifier = Modifier.clickable(role = Role.Button, onClick = onShareClick),
             )
         }
-        // "Guardar" en ambas variantes (spec 01, Decisiones).
-        Icon(
-            painter = painterResource(R.drawable.ic_post_bookmark),
-            contentDescription = stringResource(R.string.post_save),
-            tint = iconTint,
-        )
+        if (interactive) {
+            // "Guardar" = favorito (spec 11); guardado se pinta con el color de marca.
+            Icon(
+                painter = painterResource(R.drawable.ic_post_bookmark),
+                contentDescription = stringResource(if (post.savedByMe) R.string.post_saved else R.string.post_save),
+                tint = if (post.savedByMe) MaterialTheme.colorScheme.primary else iconTint,
+                modifier = Modifier.clickable(role = Role.Button, onClick = onSaveClick),
+            )
+        }
     }
 }
 

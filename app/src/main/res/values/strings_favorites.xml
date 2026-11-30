@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos de favoritos (HU-16). -->
+<!-- Textos de favoritos (HU-16) e interacción en publicaciones (HU-15), spec 11. -->
 <resources>
-    <string name="favorites_coming_soon">Favoritos · en construcción</string>
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorites_empty">Aún no guardaste publicaciones</string>
+    <string name="favorites_unavailable">Publicación cerrada</string>
+    <string name="favorites_remove">Quitar</string>
+    <string name="favorites_remove_error">No pudimos quitarlo. Inténtalo de nuevo.</string>
+
+    <string name="post_saved">Guardado</string>
+    <string name="social_action_error">No pudimos guardar el cambio. Inténtalo de nuevo.</string>
+    <string name="comments_title">Comentarios</string>
+    <string name="comments_empty">Sé la primera persona en comentar</string>
+    <string name="comments_load_error">No pudimos cargar los comentarios</string>
+    <string name="comments_send_error">No pudimos enviar tu comentario</string>
+    <string name="comments_hint">Escribe un comentario</string>
+    <string name="comments_send">Enviar</string>
+    <string name="share_headline">%1$s busca un hogar en Adopty</string>
+    <string name="share_report_headline">Reporte en Adopty: %1$s</string>
+    <string name="share_chooser">Compartir publicación</string>
 </resources>

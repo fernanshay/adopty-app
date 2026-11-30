@@ -47,3 +47,7 @@ fun relativeTime(from: LocalDateTime, now: LocalDateTime): RelativeTime {
  */
 fun shouldLoadMore(lastVisibleIndex: Int, totalItems: Int, threshold: Int = 2): Boolean =
     lastVisibleIndex >= 0 && lastVisibleIndex >= totalItems - 1 - threshold
+
+/** SOC_CA05: texto que se comparte. [headline] ya viene traducido; las partes vacías se omiten. */
+fun shareText(headline: String, description: String, place: String?): String =
+    listOfNotNull(headline, description, place).filter { it.isNotBlank() }.joinToString("\n")
