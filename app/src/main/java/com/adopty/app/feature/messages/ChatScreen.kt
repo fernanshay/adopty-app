@@ -98,7 +98,7 @@ fun ChatScreen(
 ) {
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         Header(state, onBack)
-        state.conversation?.let { RequestCard(it.petName) { onOpenPet(it.petId) } }
+        state.conversation?.takeIf { it.petName.isNotEmpty() }?.let { RequestCard(it.petName) { onOpenPet(it.petId) } }
         Box(Modifier.weight(1f)) {
             when (state.content) {
                 ChatContent.Loading -> LoadingState()

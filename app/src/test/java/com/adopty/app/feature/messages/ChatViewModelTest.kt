@@ -296,4 +296,13 @@ class ChatViewModelTest {
         assertTrue(repository.messagesCalls >= 3)
         viewModel.onStop()
     }
+
+    @Test
+    fun MSG_CA14_elCampoNoPasaDeLos2000CaracteresQueAdmiteElBackend() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onDraftChange("a".repeat(2_001))
+
+        assertEquals(2_000, viewModel.uiState.value.draft.length)
+    }
 }

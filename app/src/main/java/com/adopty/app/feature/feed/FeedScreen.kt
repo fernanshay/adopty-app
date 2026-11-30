@@ -54,6 +54,7 @@ import androidx.compose.material3.SnackbarResult
 fun FeedScreen(
     onOpenPet: (petId: Long) -> Unit,
     onOpenReport: (reportId: Long) -> Unit,
+    onOpenNotifications: () -> Unit = {},
     viewModel: FeedViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -66,6 +67,7 @@ fun FeedScreen(
         onOpenPost = { post -> post.openWith(onOpenPet, onOpenReport) },
         onNoticeShown = viewModel::onNoticeShown,
         onOpenNoticePet = onOpenPet,
+        onNotificationsClick = onOpenNotifications,
     )
 }
 
@@ -89,6 +91,7 @@ fun FeedScreen(
     modifier: Modifier = Modifier,
     onNoticeShown: () -> Unit = {},
     onOpenNoticePet: (petId: Long) -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -97,7 +100,7 @@ fun FeedScreen(
             hasUnreadNotifications = true, // se conecta con notificaciones más adelante
             onLocationClick = {},
             onFiltersClick = {},
-            onNotificationsClick = {},
+            onNotificationsClick = onNotificationsClick,
         )
         SearchField(
             placeholder = stringResource(R.string.feed_search_placeholder),

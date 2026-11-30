@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos de notificaciones (HU-14). -->
+<!-- Textos de notificaciones (HU-14) y del contacto no disponible (spec 11). -->
 <resources>
-    <string name="notifications_coming_soon">Notificaciones · en construcción</string>
+    <string name="notifications_title">Notificaciones</string>
+    <string name="notifications_back">Volver</string>
+    <string name="notifications_mark_all">Marcar todas</string>
+    <string name="notifications_empty">No tienes notificaciones</string>
+    <string name="contact_unavailable">El contacto no está disponible para esta publicación.</string>
 </resources>

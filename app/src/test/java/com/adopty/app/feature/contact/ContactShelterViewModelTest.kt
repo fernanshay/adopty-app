@@ -3,6 +3,7 @@ package com.adopty.app.feature.contact
 import androidx.lifecycle.SavedStateHandle
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
+import com.adopty.app.feature.messages.CONTACT_UNAVAILABLE
 import com.adopty.app.testutil.MainDispatcherRule
 import com.adopty.app.testutil.ScriptedConversationRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -149,5 +150,20 @@ class ContactShelterViewModelTest {
         viewModel.onTextChange("Hola, ¿me ayudas?")
 
         assertFalse(viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun CON_CA07_siElContactoNoEstaDisponibleLoDiceYNoDejaReintentar() = runTest {
+        repository.startResult = ApiResult.Failure(CONTACT_UNAVAILABLE)
+        val viewModel = viewModel()
+        viewModel.onTextChange("Hola")
+
+        viewModel.submit("Canela")
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.unavailable)
+        assertFalse("no es un error que se arregle reintentando", viewModel.uiState.value.error)
+        viewModel.onTextChange("Otra vez")
+        assertFalse(viewModel.uiState.value.canSend)
     }
 }

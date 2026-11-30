@@ -24,7 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: ConversationRepository,
+    @RemoteMessaging private val repository: ConversationRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -66,7 +66,8 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch { load() }
     }
 
-    fun onDraftChange(text: String) = _uiState.update { it.copy(draft = text) }
+    /** MSG_CA14: el backend rechaza más de [MAX_LENGTH] caracteres. */
+    fun onDraftChange(text: String) = _uiState.update { it.copy(draft = text.take(MAX_LENGTH)) }
 
     /** Una respuesta rápida pasa al campo, donde se puede editar. */
     fun onQuickReply(text: String) = onDraftChange(text)
@@ -139,5 +140,6 @@ class ChatViewModel @Inject constructor(
 
     private companion object {
         const val POLL_MILLIS = 5_000L
+        const val MAX_LENGTH = 2_000
     }
 }

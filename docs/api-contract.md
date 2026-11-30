@@ -44,10 +44,10 @@
 | T2 | `POST /api/adoption-test/answers` | Enviar test | 05 | PENDIENTE |
 | AD1 | `POST /api/adoption-requests` | Solicitud de adopción | 07 | DIFERENTE |
 | AD2 | `GET /api/users/me/adoption-requests` | Seguimiento de solicitudes | 05 | DIFERENTE |
-| C1 | `GET /api/conversations` | Lista de conversaciones | 04 | PENDIENTE |
-| C2 | `POST /api/conversations` | Iniciar chat con albergue (modal de contacto) | 08 | PENDIENTE |
-| C3 | `GET /api/conversations/{id}/messages?page=` | Hilo de chat | 04 | PENDIENTE |
-| C4 | `POST /api/conversations/{id}/messages` | Enviar mensaje | 04 | PENDIENTE |
+| C1 | `GET /api/conversations/mine` | Lista de conversaciones | 04, 11 | CONFIRMADO |
+| C2 | `POST /api/conversations/{otherUserId}` | Crear o reutilizar la conversación (el mensaje va por C4) | 08, 11 | CONFIRMADO |
+| C3 | `GET /api/conversations/{id}/messages` | Hilo de chat (sin paginación); `PATCH /api/messages/{id}/read` marca leído | 04, 11 | CONFIRMADO |
+| C4 | `POST /api/conversations/{id}/messages` | Enviar mensaje `{content}` | 04, 11 | CONFIRMADO |
 
 ## Detalle de los endpoints principales
 
@@ -197,7 +197,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | T1, T2 | Test de adopción | No existe (el estilo de vida va en el registro y en `PUT /api/users/me`) | PENDIENTE | Fake / usar datos de U1. |
 | AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN`. Desde `eb0e697`: 409 si el usuario ya pidió esa mascota en la publicación vigente; 404 si la mascota no tiene publicación activa | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. | **Conectado el 21 nov (spec 07), pero ver el bug de la pregunta 12: la solicitud se guarda a nombre del albergue.**
 | AD2 | `GET /api/users/me/adoption-requests` | `GET /api/adoption-requests/mine` | DIFERENTE | Usar el del backend. | **Conectado, pero devuelve `[]` por el mismo bug (pregunta 12).**
-| C1–C4 | Conversaciones y mensajes | No existe | PENDIENTE | Fake. |
+| C1–C4 | Conversaciones y mensajes | Existen desde la copia local `8823d53` (30 nov). Ver "Mensajería y notificaciones (30 nov)" | CONFIRMADO | Real (spec 11). |
 
 ### Diferencias transversales
 | Tema | Contrato dice | Backend tiene |
@@ -264,3 +264,10 @@ Verificado levantando el backend actual y llamando a cada endpoint (no solo leye
 12. **Solicitudes de adopción (bug, 21 nov, `162aa4f`):** `AdoptionRequestMapperImpl.toEntity` asigna `user = publication.getUser()` (el albergue) en vez del usuario que envía. Efectos verificados con una base limpia: `GET /api/adoption-requests/mine` devuelve `[]` aunque la solicitud exista, y un segundo usuario recibe 409 para una mascota que nunca pidió (solo cabe una solicitud por publicación). ¿Se corrige con `@Mapping(target = "user", source = "user")`? Además, tras un rechazo (`REJECTED`) el mismo usuario no puede volver a solicitar: ¿es lo deseado?
 13. **Mensajería (C1–C4):** el backend actual no la tiene. La app ya tiene las pantallas (specs 04 y 08) con un repositorio falso en memoria. ¿Habrá mensajería en el MVP? Si sí, la app espera: `GET /api/conversations` → `[{id, title, verified, petId, petName, lastMessage, lastMessageAt, unreadCount}]`; `POST /api/conversations` con `{petId, message}` → `{id}` (reutiliza la conversación si ya existe para esa mascota; **sin `shelterId`**: el backend debería deducir el albergue desde la publicación, porque la app no lo recibe); `GET /api/conversations/{id}/messages` → `[{id, text, mine, sentAt}]` (abrirla la marca como leída); `POST /api/conversations/{id}/messages` con `{text}` → el mensaje guardado. La app consulta los mensajes cada 5 s mientras el chat está a la vista.
 14. **Respuestas de Stefany (24 nov):** mensajería en desarrollo (todavía no en `master`, `162aa4f`); los bugs de solicitudes (pregunta 12) se corrigen **después** de la HU-13; sí habrá notificaciones, favoritos, "me gusta" y comentarios; el análisis de fotos está en evaluación. **Por pedir** cuando publique: formato de cada endpoint nuevo, enlace público para compartir una publicación (HU-15), y datos del solicitante en las solicitudes que ve el albergue (HU-11: hoy la respuesta solo trae `idPet`).
+
+### Mensajería y notificaciones (30 nov)
+Leído en la copia local `~/development/adopty-backend-8823d53`. Reemplaza lo propuesto en las secciones de C1–C4.
+- Conversación: `{idConversation, userId, userName, lastMessage, lastMessageDate}`. Sin mascota ni no leídos; `lastMessage` y la fecha pueden ser nulos.
+- Mensaje: `{idMessage, senderId, content, sentAt, read}`. El id propio es el `sub` del JWT.
+- Notificaciones: `GET /api/notifications` → `[{idNotification, title, message, type, read, createdAt}]`; `PATCH …/{id}/read` y `…/read-all` → 204.
+- `PublicationResponseDTO.userId` (dueño): agregado el 30 nov **solo en la copia local**; falta subirlo al repositorio del backend. Sin él, "Contactar" no está disponible.
