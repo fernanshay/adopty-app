@@ -18,6 +18,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -55,8 +60,20 @@ fun FeedScreen(
     onOpenPet: (petId: Long) -> Unit,
     onOpenReport: (reportId: Long) -> Unit,
     viewModel: FeedViewModel = hiltViewModel(),
+    commentsViewModel: CommentsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val comments by commentsViewModel.uiState.collectAsStateWithLifecycle()
+    // Publicación con la hoja de comentarios abierta (su FeedPost.key).
+    var commentsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val openId = commentsFor?.let { (state.content as? FeedContent.Success)?.publicationIds?.get(it) }
+    LaunchedEffect(openId) { openId?.let(commentsViewModel::open) }
+    LaunchedEffect(Unit) { viewModel.refreshSocial() }
+
+    val context = LocalContext.current
+    val adoptionHeadline = stringResource(R.string.share_headline)
+    val reportHeadline = stringResource(R.string.share_report_headline)
+    val chooserTitle = stringResource(R.string.share_chooser)
     FeedScreen(
         state = state,
         onFilterSelected = viewModel::onFilterSelected,
@@ -66,7 +83,26 @@ fun FeedScreen(
         onOpenPost = { post -> post.openWith(onOpenPet, onOpenReport) },
         onNoticeShown = viewModel::onNoticeShown,
         onOpenNoticePet = onOpenPet,
+        onCommentClick = { post -> commentsFor = post.key },
+        onShareClick = { post ->
+            val headline = if (post.type == PostType.ADOPTION) adoptionHeadline else reportHeadline
+            val text = shareText(headline.format(post.pet.name), post.description, post.district ?: post.lastSeenText)
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            context.startActivity(Intent.createChooser(send, chooserTitle))
+        },
+        onSaveClick = viewModel::onSaveClick,
+        onActionErrorShown = viewModel::onActionErrorShown,
     )
+    val key = commentsFor
+    if (key != null && openId != null) {
+        CommentsSheet(
+            state = comments,
+            onDraftChange = commentsViewModel::onDraftChange,
+            onSend = { commentsViewModel.send { viewModel.onCommentAdded(key) } },
+            onRetry = commentsViewModel::load,
+            onDismiss = { commentsFor = null },
+        )
+    }
 }
 
 /** FEED_CA09: "Ver ficha" abre el perfil de la mascota y "Ver reporte" el detalle del reporte. */
@@ -89,6 +125,10 @@ fun FeedScreen(
     modifier: Modifier = Modifier,
     onNoticeShown: () -> Unit = {},
     onOpenNoticePet: (petId: Long) -> Unit = {},
+    onCommentClick: (FeedPost) -> Unit = {},
+    onShareClick: (FeedPost) -> Unit = {},
+    onSaveClick: (FeedPost) -> Unit = {},
+    onActionErrorShown: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -115,11 +155,26 @@ fun FeedScreen(
             FeedContent.Loading -> LoadingState()
             FeedContent.Empty -> EmptyState(message = stringResource(R.string.feed_empty))
             is FeedContent.Error -> ErrorState(onRetry = onRetry, message = errorMessage(content.error))
-            is FeedContent.Success -> PostList(content, onLoadMore, onLikeClick, onOpenPost)
+            is FeedContent.Success -> PostList(content, onLoadMore, onLikeClick, onOpenPost, onCommentClick, onShareClick, onSaveClick)
         }
     }
+    ActionErrorHost(state.actionFailed, onActionErrorShown, Modifier.align(Alignment.BottomCenter))
     FeedNoticeHost(state.notice, onNoticeShown, onOpenNoticePet, Modifier.align(Alignment.BottomCenter))
     }
+}
+
+/** Un "me gusta" o "guardar" que falló. */
+@Composable
+private fun ActionErrorHost(failed: Boolean, onShown: () -> Unit, modifier: Modifier = Modifier) {
+    val hostState = remember { SnackbarHostState() }
+    val message = stringResource(R.string.social_action_error)
+    LaunchedEffect(failed) {
+        if (failed) {
+            hostState.showSnackbar(message)
+            onShown()
+        }
+    }
+    SnackbarHost(hostState = hostState, modifier = modifier)
 }
 
 /** Aviso al volver de otra pantalla: "¡Canela ya está publicada!" con "Ver ficha" (PUB_CA05) o "Reporte publicado" (REP_CA06). */
@@ -155,6 +210,9 @@ private fun PostList(
     onLoadMore: () -> Unit,
     onLikeClick: (FeedPost) -> Unit,
     onOpenPost: (FeedPost) -> Unit,
+    onCommentClick: (FeedPost) -> Unit,
+    onShareClick: (FeedPost) -> Unit,
+    onSaveClick: (FeedPost) -> Unit,
     listState: LazyListState = rememberLazyListState(),
 ) {
     // FEED_CA07 y CA10: al acercarse al final se pide la página siguiente. El ViewModel ignora el pedido
@@ -179,6 +237,10 @@ private fun PostList(
                 post = post,
                 onLikeClick = { onLikeClick(post) },
                 onDetailClick = { onOpenPost(post) },
+                onCommentClick = { onCommentClick(post) },
+                onShareClick = { onShareClick(post) },
+                onSaveClick = { onSaveClick(post) },
+                interactive = post.key in content.publicationIds,
             )
         }
         if (content.isLoadingMore) {

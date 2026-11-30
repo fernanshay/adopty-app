@@ -13,6 +13,8 @@ data class FeedUiState(
     val content: FeedContent = FeedContent.Loading,
     /** Aviso de una sola vez (p. ej. "¡Canela ya está publicada!") que la pantalla muestra y luego cierra. */
     val notice: FeedNotice? = null,
+    /** Falló un "me gusta" o un "guardar" y ya se deshizo. */
+    val actionFailed: Boolean = false,
 )
 
 /** Avisos que otra pantalla deja al volver al Feed. */
@@ -41,5 +43,7 @@ sealed interface FeedContent {
         val page: Int = 0,
         val isLoadingMore: Boolean = false,
         val loadMoreFailed: Boolean = false,
+        /** Id de publicación por [FeedPost.key]. Solo estas admiten like, comentarios y guardar. */
+        val publicationIds: Map<String, Long> = emptyMap(),
     ) : FeedContent
 }
