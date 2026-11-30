@@ -533,6 +533,8 @@ private fun AdoptionStatus.label() = when (this) {
     AdoptionStatus.PENDING -> R.string.adoption_status_pending
     AdoptionStatus.APPROVED -> R.string.adoption_status_approved
     AdoptionStatus.REJECTED -> R.string.adoption_status_rejected
+    AdoptionStatus.NOT_SELECTED -> R.string.adoption_status_not_selected
+    AdoptionStatus.CANCELLED -> R.string.adoption_status_cancelled
 }
 
 // --- Barra superior (71:210) ---

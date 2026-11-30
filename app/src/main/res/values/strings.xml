@@ -156,6 +156,8 @@
     <string name="adoption_status_pending">En revisión</string>
     <string name="adoption_status_approved">Solicitud aprobada</string>
     <string name="adoption_status_rejected">Solicitud no aprobada</string>
+    <string name="adoption_status_not_selected">No fuiste seleccionado</string>
+    <string name="adoption_status_cancelled">Solicitud cancelada</string>
     <string name="contact_shelter_title">Contactar al albergue</string>
     <string name="contact_about_pet">Sobre %1$s</string>
     <string name="contact_suggestions_title">Preguntas rápidas</string>

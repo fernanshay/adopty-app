@@ -1,7 +1,7 @@
 package com.adopty.app.domain.model
 
 /** Estado de una solicitud de adopción en el backend. */
-enum class AdoptionStatus { PENDING, APPROVED, REJECTED }
+enum class AdoptionStatus { PENDING, APPROVED, REJECTED, NOT_SELECTED, CANCELLED }
 
 /** Solicitud de adopción del usuario (AD1/AD2). El backend solo guarda a qué mascota se pidió y en qué estado está. */
 data class AdoptionRequest(val id: Long, val petId: Long, val status: AdoptionStatus)
