@@ -62,8 +62,8 @@ Hecho el 25 nov en `feature/s5-mapa`, y probado en emulador contra la copia loca
 - [ ] HU-15: compartir una publicación con el menú del sistema.
 
 ## Ola 3 (según vaya publicando Stefany)
-- [ ] HU-13: repositorio remoto de mensajes.
-- [ ] HU-14: notificaciones (`feature/notifications/`).
+- [x] HU-13: repositorio remoto de mensajes (spec 12; sin probar en celular).
+- [x] HU-14: notificaciones (`feature/notifications/`) (spec 12; sin probar en celular).
 - [ ] HU-16: lista de favoritos (`feature/favorites/`).
 - [ ] HU-15: "me gusta" y comentarios.
 - [ ] HU-11: aprobar y rechazar (`feature/requests/`), tras la corrección del bug.

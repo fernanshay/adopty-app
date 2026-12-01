@@ -16,7 +16,7 @@ import javax.inject.Inject
 /** Lista de conversaciones (spec 04, 4A). */
 @HiltViewModel
 class ConversationsViewModel @Inject constructor(
-    private val repository: ConversationRepository,
+    @RemoteMessaging private val repository: ConversationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ConversationsUiState())
