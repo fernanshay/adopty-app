@@ -1,5 +1,14 @@
 package com.adopty.app.navigation
 
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -46,9 +55,19 @@ import com.adopty.app.feature.feed.FeedViewModel
 import com.adopty.app.feature.publication.CreatePublicationScreen
 import kotlinx.coroutines.launch
 import com.adopty.app.feature.report.CreateReportScreen
+import com.adopty.app.feature.report.ReportDetailScreen
 import com.adopty.app.feature.report.ReportEvent
 
 /** Raíz de la app: barra inferior + grafo de navegación. */
+private const val BACK_MILLIS = 260
+
+private val backEnter = fadeIn(tween(BACK_MILLIS, easing = LinearOutSlowInEasing)) +
+    scaleIn(tween(BACK_MILLIS, easing = FastOutSlowInEasing), initialScale = 0.98f)
+
+private val backExit = fadeOut(tween(BACK_MILLIS * 2 / 3, easing = FastOutLinearInEasing)) +
+    scaleOut(tween(BACK_MILLIS, easing = FastOutSlowInEasing), targetScale = 0.94f) +
+    slideOutHorizontally(tween(BACK_MILLIS, easing = FastOutSlowInEasing)) { width -> width / 12 }
+
 @Composable
 fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -96,6 +115,9 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             navController = navController,
             startDestination = StartRoute,
             modifier = Modifier.padding(innerPadding),
+            // Al retroceder: la pantalla que se cierra se encoge apenas y se desvanece; la anterior reaparece suave.
+            popEnterTransition = { backEnter },
+            popExitTransition = { backExit },
         ) {
             composable<StartRoute> {
                 StartScreen(
@@ -243,9 +265,9 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             composable<AdoptionTestRoute> {
                 PlaceholderScreen(text = stringResource(R.string.placeholder_adoption_test))
             }
-            composable<ReportDetailRoute> { entry ->
-                val report = entry.toRoute<ReportDetailRoute>()
-                PlaceholderScreen(text = stringResource(R.string.placeholder_report, report.reportId))
+            composable<ReportDetailRoute> {
+                // El ViewModel lee el reportId de la ruta (SavedStateHandle).
+                ReportDetailScreen(onBack = { navController.popBackStack() })
             }
         }
     }
