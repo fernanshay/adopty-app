@@ -118,6 +118,9 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             // Al retroceder: la pantalla que se cierra se encoge apenas y se desvanece; la anterior reaparece suave.
             popEnterTransition = { backEnter },
             popExitTransition = { backExit },
+            // El gesto de retroceso (deslizar desde el borde) tiene sus propios ajustes: se usa la misma animación.
+            predictivePopEnterTransition = { backEnter },
+            predictivePopExitTransition = { backExit },
         ) {
             composable<StartRoute> {
                 StartScreen(
