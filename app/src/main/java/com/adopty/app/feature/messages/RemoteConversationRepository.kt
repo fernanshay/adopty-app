@@ -19,7 +19,7 @@ import javax.inject.Inject
 val CONTACT_UNAVAILABLE = ApiError.Http(status = 0, message = "contact_unavailable")
 
 /**
- * Mensajería real (spec 11). El backend no relaciona la conversación con una mascota (`petId` queda en 0 y `petName`
+ * Mensajería real (spec 12). El backend no relaciona la conversación con una mascota (`petId` queda en 0 y `petName`
  * vacío) ni cuenta los no leídos: se calculan con los mensajes de cada conversación.
  */
 class RemoteConversationRepository @Inject constructor(

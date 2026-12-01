@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos de notificaciones (HU-14) y del contacto no disponible (spec 11). -->
+<!-- Textos de notificaciones (HU-14) y del contacto no disponible (spec 12). -->
 <resources>
     <string name="notifications_title">Notificaciones</string>
     <string name="notifications_back">Volver</string>

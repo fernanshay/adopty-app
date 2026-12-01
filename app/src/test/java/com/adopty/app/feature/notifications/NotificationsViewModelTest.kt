@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** Lista de notificaciones (docs/specs/11-messaging-notifications.md). */
+/** Lista de notificaciones (docs/specs/12-messaging-notifications.md). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotificationsViewModelTest {
 

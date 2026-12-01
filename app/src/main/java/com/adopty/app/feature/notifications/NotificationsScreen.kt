@@ -48,7 +48,7 @@ import com.adopty.app.ui.theme.WarmBorder
 import java.time.Instant
 import java.time.ZoneId
 
-/** Notificaciones dentro de la app (HU-14, spec 11) conectadas a su ViewModel. */
+/** Notificaciones dentro de la app (HU-14, spec 12) conectadas a su ViewModel. */
 @Composable
 fun NotificationsScreen(viewModel: NotificationsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

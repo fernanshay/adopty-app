@@ -44,10 +44,10 @@
 | T2 | `POST /api/adoption-test/answers` | Enviar test | 05 | PENDIENTE |
 | AD1 | `POST /api/adoption-requests` | Solicitud de adopción | 07 | DIFERENTE |
 | AD2 | `GET /api/users/me/adoption-requests` | Seguimiento de solicitudes | 05 | DIFERENTE |
-| C1 | `GET /api/conversations/mine` | Lista de conversaciones | 04, 11 | CONFIRMADO |
-| C2 | `POST /api/conversations/{otherUserId}` | Crear o reutilizar la conversación (el mensaje va por C4) | 08, 11 | CONFIRMADO |
-| C3 | `GET /api/conversations/{id}/messages` | Hilo de chat (sin paginación); `PATCH /api/messages/{id}/read` marca leído | 04, 11 | CONFIRMADO |
-| C4 | `POST /api/conversations/{id}/messages` | Enviar mensaje `{content}` | 04, 11 | CONFIRMADO |
+| C1 | `GET /api/conversations/mine` | Lista de conversaciones | 04, 12 | CONFIRMADO |
+| C2 | `POST /api/conversations/{otherUserId}` | Crear o reutilizar la conversación (el mensaje va por C4) | 08, 12 | CONFIRMADO |
+| C3 | `GET /api/conversations/{id}/messages` | Hilo de chat (sin paginación); `PATCH /api/messages/{id}/read` marca leído | 04, 12 | CONFIRMADO |
+| C4 | `POST /api/conversations/{id}/messages` | Enviar mensaje `{content}` | 04, 12 | CONFIRMADO |
 
 ## Detalle de los endpoints principales
 
@@ -197,7 +197,7 @@ Revisión del 9 nov 2026 contra el código (controladores, DTOs, seguridad y man
 | T1, T2 | Test de adopción | No existe (el estilo de vida va en el registro y en `PUT /api/users/me`) | PENDIENTE | Fake / usar datos de U1. |
 | AD1 | `POST /api/adoption-requests` con respuestas del hogar | Existe, body solo `{idPet}` → 201 `{idAdoptionRequest, adoptionRequestStatus, requestDate, idPet}`. Solo rol `USER`/`ADMIN`. Desde `eb0e697`: 409 si el usuario ya pidió esa mascota en la publicación vigente; 404 si la mascota no tiene publicación activa | DIFERENTE | Usar el del backend; respuestas del formulario sin destino hasta que Stefany decida. | **Conectado el 21 nov (spec 07), pero ver el bug de la pregunta 12: la solicitud se guarda a nombre del albergue.**
 | AD2 | `GET /api/users/me/adoption-requests` | `GET /api/adoption-requests/mine` | DIFERENTE | Usar el del backend. | **Conectado, pero devuelve `[]` por el mismo bug (pregunta 12).**
-| C1–C4 | Conversaciones y mensajes | Existen desde la copia local `8823d53` (30 nov). Ver "Mensajería y notificaciones (30 nov)" | CONFIRMADO | Real (spec 11). |
+| C1–C4 | Conversaciones y mensajes | Existen desde la copia local `8823d53` (30 nov). Ver "Mensajería y notificaciones (30 nov)" | CONFIRMADO | Real (spec 12). |
 
 ### Diferencias transversales
 | Tema | Contrato dice | Backend tiene |

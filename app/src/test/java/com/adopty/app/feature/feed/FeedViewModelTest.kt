@@ -28,12 +28,17 @@ class FeedViewModelTest {
 
     private val delayMillis = 800L
 
+    private val social = FakeSocialRepository()
+    private val favorites = FakeFavoritesRepository()
+
+    private fun viewModel(repository: FakeFeedRepository) = FeedViewModel(repository, social, favorites)
+
     private fun repository(posts: List<FeedPost> = FakeData.posts) =
         FakeFeedRepository(delayMillis = delayMillis, pageSize = 20, posts = posts)
 
     @Test
     fun FEED_CA01_muestraLaListaEnElOrdenRecibido() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
 
         advanceUntilIdle()
 
@@ -43,7 +48,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA02_estaCargandoHastaRecibirRespuesta() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
 
         assertEquals(FeedContent.Loading, viewModel.uiState.value.content)
         advanceTimeBy(delayMillis - 1)
@@ -55,7 +60,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA03_listaVaciaMuestraEstadoVacio() = runTest {
-        val viewModel = FeedViewModel(repository(posts = emptyList()))
+        val viewModel = viewModel(repository(posts = emptyList()))
 
         advanceUntilIdle()
 
@@ -65,7 +70,7 @@ class FeedViewModelTest {
     @Test
     fun FEED_CA04_errorMuestraEstadoErrorYReintentarVuelveAPedirElFeed() = runTest {
         val repository = repository().apply { forcedError = ApiError.Network }
-        val viewModel = FeedViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
         assertEquals(FeedContent.Error(ApiError.Network), viewModel.uiState.value.content)
 
@@ -83,7 +88,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA05_alElegirEnAdopcionSePideElFeedFiltradoYElChipQuedaMarcado() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
 
         viewModel.onFilterSelected(FeedFilter.ADOPTION)
@@ -98,7 +103,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA05_losChipsPerdidosYRescatadosFiltranReportes() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
 
         viewModel.onFilterSelected(FeedFilter.LOST)
         advanceUntilIdle()
@@ -111,7 +116,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA05_siCambiaElFiltroAntesDeResponderSeIgnoraLaRespuestaAnterior() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
 
         viewModel.onFilterSelected(FeedFilter.LOST) // la carga inicial (ALL) sigue en curso
         advanceUntilIdle()
@@ -123,7 +128,7 @@ class FeedViewModelTest {
     @Test
     fun FEED_CA05_reintentarUsaElFiltroElegido() = runTest {
         val repository = repository().apply { forcedError = ApiError.Network }
-        val viewModel = FeedViewModel(repository)
+        val viewModel = viewModel(repository)
         viewModel.onFilterSelected(FeedFilter.ADOPTION)
         advanceUntilIdle()
 
@@ -141,7 +146,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA07_alLlegarAlFinalSePideLaPaginaSiguienteYSeAgregaAlFinal() = runTest {
-        val viewModel = FeedViewModel(pagedRepository())
+        val viewModel = viewModel(pagedRepository())
         advanceUntilIdle()
         assertTrue(viewModel.successContent().hasMore)
 
@@ -157,7 +162,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA07_sinMasPaginasNoSePideNada() = runTest {
-        val viewModel = FeedViewModel(repository()) // una sola página
+        val viewModel = viewModel(repository()) // una sola página
         advanceUntilIdle()
         val before = viewModel.uiState.value
 
@@ -168,7 +173,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA07_variasLlamadasSeguidasPidenUnaSolaPagina() = runTest {
-        val viewModel = FeedViewModel(pagedRepository())
+        val viewModel = viewModel(pagedRepository())
         advanceUntilIdle()
 
         viewModel.loadNextPage()
@@ -183,7 +188,7 @@ class FeedViewModelTest {
     @Test
     fun FEED_CA10_siFallaLaPaginaSiguienteSeConservaLaListaYSePuedeReintentar() = runTest {
         val repository = pagedRepository()
-        val viewModel = FeedViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
         val firstPage = viewModel.successContent().posts
 
@@ -210,7 +215,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA06_alPulsarCorazonSeMarcaYSubeElContadorAlInstante() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
 
         viewModel.onLikeClick(viewModel.post(canela.key))
@@ -222,7 +227,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA06_siLaApiRespondeBienElLikeSeMantiene() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
 
         viewModel.onLikeClick(viewModel.post(canela.key))
@@ -234,10 +239,9 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA06_likeOptimistaSeRevierteSiFalla() = runTest {
-        val repository = repository()
-        val viewModel = FeedViewModel(repository)
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
-        repository.forcedError = ApiError.Network
+        social.forcedError = ApiError.Network
 
         viewModel.onLikeClick(viewModel.post(canela.key))
         assertTrue(viewModel.post(canela.key).likedByMe)
@@ -250,15 +254,16 @@ class FeedViewModelTest {
     @Test
     fun FEED_CA06_quitarElLikeBajaElContadorYTambienSeRevierte() = runTest {
         val liked = canela.copy(likedByMe = true)
-        val repository = repository(posts = listOf(liked))
-        val viewModel = FeedViewModel(repository)
+        social.likedPets += liked.id
+        val viewModel = viewModel(repository(posts = listOf(liked)))
         advanceUntilIdle()
 
         viewModel.onLikeClick(viewModel.post(liked.key))
         assertFalse(viewModel.post(liked.key).likedByMe)
         assertEquals(liked.likeCount - 1, viewModel.post(liked.key).likeCount)
 
-        repository.forcedError = ApiError.Network
+        advanceUntilIdle()
+        social.forcedError = ApiError.Network
         viewModel.onLikeClick(viewModel.post(liked.key)) // vuelve a marcar, y esta vez falla
         advanceUntilIdle()
         assertFalse(viewModel.post(liked.key).likedByMe)
@@ -267,7 +272,7 @@ class FeedViewModelTest {
 
     @Test
     fun FEED_CA06_soloCambiaLaPublicacionPulsada() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
         val others = viewModel.successContent().posts.drop(1)
 
@@ -277,9 +282,95 @@ class FeedViewModelTest {
         assertEquals(others, viewModel.successContent().posts.drop(1))
     }
 
+    // --- Spec 11 ---
+
+    @Test
+    fun SOC_CA01_lasAdopcionesMuestranLosDatosDelBackendYLosReportesNoSonInteractivos() = runTest {
+        social.likedPets += canela.id
+        favorites.saved += FakeSocialRepository.publicationId(canela.id)
+        val viewModel = viewModel(repository())
+
+        advanceUntilIdle()
+
+        assertTrue(viewModel.post(canela.key).likedByMe)
+        assertTrue(viewModel.post(canela.key).savedByMe)
+        val ids = viewModel.successContent().publicationIds
+        assertEquals(FakeSocialRepository.publicationId(canela.id), ids[canela.key])
+        assertTrue(viewModel.successContent().posts.filter { it.type == PostType.REPORT }.none { it.key in ids })
+    }
+
+    @Test
+    fun SOC_CA01_siFallaLaParteSocialElFeedSeMuestraSinAcciones() = runTest {
+        social.forcedError = ApiError.Network
+        val viewModel = viewModel(repository())
+
+        advanceUntilIdle()
+
+        assertTrue(viewModel.successContent().posts.isNotEmpty())
+        assertTrue(viewModel.successContent().publicationIds.isEmpty())
+    }
+
+    @Test
+    fun SOC_CA02_seEnviaElIdDePublicacionYUnSegundoToqueEnCursoSeIgnora() = runTest {
+        val viewModel = viewModel(repository())
+        advanceUntilIdle()
+
+        viewModel.onLikeClick(viewModel.post(canela.key))
+        viewModel.onLikeClick(viewModel.post(canela.key))
+        advanceUntilIdle()
+
+        assertEquals(listOf(FakeSocialRepository.publicationId(canela.id) to true), social.likeCalls)
+        assertTrue(viewModel.post(canela.key).likedByMe)
+    }
+
+    @Test
+    fun FAV_CA01_guardarSeMarcaAlInstanteYSeEnvia() = runTest {
+        val viewModel = viewModel(repository())
+        advanceUntilIdle()
+        val before = viewModel.post(canela.key).savedByMe
+
+        viewModel.onSaveClick(viewModel.post(canela.key))
+        assertEquals(!before, viewModel.post(canela.key).savedByMe)
+        advanceUntilIdle()
+
+        assertTrue(FakeSocialRepository.publicationId(canela.id) in favorites.saved)
+    }
+
+    @Test
+    fun FAV_CA01_siFallaGuardarSeDeshaceYAvisa() = runTest {
+        val viewModel = viewModel(repository())
+        advanceUntilIdle()
+        favorites.forcedError = ApiError.Network
+
+        viewModel.onSaveClick(viewModel.post(canela.key))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.post(canela.key).savedByMe)
+        assertTrue(viewModel.uiState.value.actionFailed)
+        viewModel.onActionErrorShown()
+        assertFalse(viewModel.uiState.value.actionFailed)
+    }
+
+    @Test
+    fun SOC_CA04_alAgregarUnComentarioSubeElContador() = runTest {
+        val viewModel = viewModel(repository())
+        advanceUntilIdle()
+        val before = viewModel.post(canela.key).commentCount
+
+        viewModel.onCommentAdded(canela.key)
+
+        assertEquals(before + 1, viewModel.post(canela.key).commentCount)
+    }
+
+    @Test
+    fun SOC_CA05_elTextoCompartidoOmiteLoVacio() {
+        assertEquals("Canela busca un hogar\nCariñosa\nSurco", shareText("Canela busca un hogar", "Cariñosa", "Surco"))
+        assertEquals("Canela busca un hogar", shareText("Canela busca un hogar", " ", null))
+    }
+
     @Test
     fun PUB_CA05_alPublicarRecargaElFeedYMuestraElAvisoHastaQueSeCierra() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
         assertNull(viewModel.uiState.value.notice)
 
@@ -297,7 +388,7 @@ class FeedViewModelTest {
 
     @Test
     fun REP_CA06_alReportarRecargaElFeedYMuestraElAvisoDelReporte() = runTest {
-        val viewModel = FeedViewModel(repository())
+        val viewModel = viewModel(repository())
         advanceUntilIdle()
 
         viewModel.onPublished(FeedNotice.ReportPublished)

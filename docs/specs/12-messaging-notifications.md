@@ -1,4 +1,4 @@
-# [11] Mensajes reales (HU-13) y notificaciones (HU-14)
+# [12] Mensajes reales (HU-13) y notificaciones (HU-14)
 
 | Campo | Valor |
 |---|---|

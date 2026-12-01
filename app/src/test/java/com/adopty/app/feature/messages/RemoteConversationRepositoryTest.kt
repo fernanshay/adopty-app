@@ -25,7 +25,7 @@ import java.time.ZoneId
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Mensajería contra un servidor simulado (docs/specs/11-messaging-notifications.md). */
+/** Mensajería contra un servidor simulado (docs/specs/12-messaging-notifications.md). */
 class RemoteConversationRepositoryTest {
 
     private lateinit var server: MockWebServer

@@ -16,7 +16,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-/** Notificaciones contra un servidor simulado (docs/specs/11-messaging-notifications.md). */
+/** Notificaciones contra un servidor simulado (docs/specs/12-messaging-notifications.md). */
 class RemoteNotificationRepositoryTest {
 
     private lateinit var server: MockWebServer
