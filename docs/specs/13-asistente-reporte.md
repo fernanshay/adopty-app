@@ -1,4 +1,4 @@
-# [12] Reporte guiado con asistente (HU-08 y HU-10)
+# [13] Reporte guiado con asistente (HU-08 y HU-10)
 
 | Campo | Valor |
 |---|---|

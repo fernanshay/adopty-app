@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Preguntas del asistente, en orden (spec 12). */
+/** Preguntas del asistente, en orden (spec 13). */
 enum class AssistantStep { TYPE, HEALTH, COLLAR, TIME, URGENCY, LOCATION, PHOTO, DONE }
 
 enum class Health { FINE, INJURED, SICK, UNKNOWN }
@@ -45,7 +45,7 @@ data class AssistantUiState(
 /** Lo que Reportar recibe al pulsar "Visualizar reporte". */
 data class ReportPrefill(val form: ReportForm, val photos: List<Uri>)
 
-/** Asistente guiado con botones, sin IA (HU-08, spec 12). */
+/** Asistente guiado con botones, sin IA (HU-08, spec 13). */
 @HiltViewModel
 class ReportAssistantViewModel @Inject constructor(
     private val location: LocationProvider,

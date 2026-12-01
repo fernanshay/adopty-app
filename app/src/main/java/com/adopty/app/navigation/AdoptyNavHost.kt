@@ -81,7 +81,7 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                             // Ambos son formularios de pantalla completa que se abren sobre la pestaña actual.
                             scope.launch {
                                 val route = centerButtonRoute(centerButton.currentRole())
-                                // Reportar empieza por el asistente (spec 12).
+                                // Reportar empieza por el asistente (spec 13).
                                 navController.navigate(if (route == ReportRoute) ReportAssistantRoute else route)
                             }
                         } else {

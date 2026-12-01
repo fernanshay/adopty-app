@@ -32,7 +32,7 @@ import com.adopty.app.domain.model.ReportType
 import com.adopty.app.ui.theme.Shapes
 import com.adopty.app.ui.theme.Spacing
 
-/** Reporte guiado con botones (HU-08, spec 12). */
+/** Reporte guiado con botones (HU-08, spec 13). */
 @Composable
 fun ReportAssistantScreen(
     onReview: (ReportPrefill) -> Unit,
