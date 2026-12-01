@@ -7,6 +7,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.adopty.app.feature.assistant.ReportPrefill
+import com.adopty.app.feature.report.CreateReportViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
@@ -52,6 +57,8 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
     // AUTH_CA06: si un endpoint responde 401 se vuelve al Login (salvo que ya se esté en una pantalla de acceso).
     val centerButton: CenterButtonViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
+    // Datos que el asistente deja para Reportar (ASIS_CA04).
+    var reportPrefill by remember { mutableStateOf<ReportPrefill?>(null) }
     val sessionExpired: SessionExpiredViewModel = hiltViewModel()
     LaunchedEffect(sessionExpired, navController) {
         sessionExpired.expired.collect {
@@ -72,7 +79,11 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                         if (tab == TopLevelDestination.REPORT) {
                             // PUB_CA01 y REP_CA01: un albergue va a Publicar mascota; el resto, a Reportar.
                             // Ambos son formularios de pantalla completa que se abren sobre la pestaña actual.
-                            scope.launch { navController.navigate(centerButtonRoute(centerButton.currentRole())) }
+                            scope.launch {
+                                val route = centerButtonRoute(centerButton.currentRole())
+                                // Reportar empieza por el asistente (spec 13).
+                                navController.navigate(if (route == ReportRoute) ReportAssistantRoute else route)
+                            }
                         } else {
                             navController.navigateToTab(tab)
                         }
@@ -163,12 +174,34 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             composable<MapRoute> {
                 MapScreen(onOpenPet = { petId -> navController.navigate(PetRoute(petId)) }) // MAP_CA05
             }
-            composable<ReportAssistantRoute> { ReportAssistantScreen() }
-            composable<FavoritesRoute> { FavoritesScreen() }
+            composable<ReportAssistantRoute> {
+                val openForm = {
+                    navController.navigate(ReportRoute) { popUpTo<ReportAssistantRoute> { inclusive = true } }
+                }
+                ReportAssistantScreen(
+                    onReview = { prefill ->
+                        reportPrefill = prefill
+                        openForm()
+                    },
+                    onSkip = { openForm() },
+                )
+            }
+            composable<FavoritesRoute> {
+                FavoritesScreen(onOpenPet = { petId -> navController.navigate(PetRoute(petId)) }) // FAV_CA06
+            }
             composable<NotificationsRoute> { NotificationsScreen() }
             composable<ShelterRequestsRoute> { ShelterRequestsScreen() }
             composable<ReportRoute> {
+                val reportViewModel: CreateReportViewModel = hiltViewModel()
+                LaunchedEffect(reportViewModel) {
+                    reportPrefill?.let { prefill ->
+                        reportViewModel.onFormChange { prefill.form }
+                        reportViewModel.onPhotosPicked(prefill.photos)
+                        reportPrefill = null
+                    }
+                }
                 CreateReportScreen(
+                    viewModel = reportViewModel,
                     onBack = { navController.popBackStack() },
                     onFinished = { event ->
                         // El Feed siempre está en la base de la pila: se le deja el aviso y se vuelve a él.
@@ -192,6 +225,7 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             }
             composable<ProfileRoute> {
                 ProfileScreen(
+                    onOpenFavorites = { navController.navigate(FavoritesRoute) }, // FAV_CA06
                     onSignedOut = { navController.navigateClearingStack(LoginRoute()) }, // AUTH_CA07
                     // El margen de la barra inferior ya está aplicado: sin esto el teclado lo sumaría otra vez.
                     modifier = Modifier.consumeWindowInsets(innerPadding),

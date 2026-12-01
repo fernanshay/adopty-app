@@ -56,6 +56,7 @@ fun ProfileScreen(
     onSignedOut: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
+    onOpenFavorites: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
@@ -76,6 +77,7 @@ fun ProfileScreen(
         onFormChange = viewModel::onFormChange,
         onSave = viewModel::save,
         onSignOut = viewModel::signOut,
+        onOpenFavorites = onOpenFavorites,
         modifier = modifier,
     )
 }
@@ -91,6 +93,7 @@ fun ProfileScreen(
     onSave: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenFavorites: () -> Unit = {},
 ) {
     when (val load = state.load) {
         ProfileLoad.Loading -> Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -122,6 +125,9 @@ fun ProfileScreen(
                     onClick = onEdit,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                OutlinedButton(onClick = onOpenFavorites, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.favorites_title), style = MaterialTheme.typography.labelLarge)
+                }
                 SignOutButton(onSignOut, Modifier.fillMaxWidth())
             } else {
                 EditForm(load.profile.email, state, state.form, onFormChange)

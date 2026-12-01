@@ -33,6 +33,8 @@ Dar "me gusta", comentar, compartir y guardar publicaciones de adopción.
 - **FAV_CA02** — La lista de favoritos muestra Cargando, Éxito, Vacío o Error con reintento.
 - **FAV_CA03** — Una publicación cerrada sigue en la lista, marcada como no disponible.
 - **FAV_CA04** — Se puede quitar un favorito desde la lista; si falla, vuelve a aparecer.
+- **FAV_CA05** — El corazón de la ficha refleja y guarda el favorito de la publicación activa de la mascota.
+- **FAV_CA06** — Desde Perfil se abre la lista, y cada favorito disponible abre su ficha.
 
 ## Fuera de alcance
-Borrar comentarios, ver quién dio like, corazón de la ficha de mascota, paginación.
+Borrar comentarios, ver quién dio like, paginación.
