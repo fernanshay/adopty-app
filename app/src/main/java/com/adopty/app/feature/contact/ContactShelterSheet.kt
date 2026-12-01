@@ -114,6 +114,9 @@ fun ContactShelterSheet(
                 isError = state.error,
                 modifier = Modifier.fillMaxWidth().testTag(CONTACT_INPUT_TAG),
             )
+            if (state.unavailable) {
+                Text(stringResource(R.string.contact_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
             if (state.error) {
                 Text(stringResource(R.string.contact_error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }

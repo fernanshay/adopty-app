@@ -171,11 +171,13 @@ private fun ConversationRow(conversation: Conversation, now: Instant, zone: Zone
                     )
                 }
             }
-            Text(
-                stringResource(R.string.messages_pet, conversation.petName),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (conversation.petName.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.messages_pet, conversation.petName),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Text(
                 conversation.lastMessage,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = weight),
@@ -185,11 +187,14 @@ private fun ConversationRow(conversation: Conversation, now: Instant, zone: Zone
             )
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(
-                messageTime(conversation.lastMessageAt, now, zone).asText(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // Una conversación sin mensajes no tiene hora.
+            if (conversation.lastMessageAt != Instant.EPOCH) {
+                Text(
+                    messageTime(conversation.lastMessageAt, now, zone).asText(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (unread) {
                 val description = stringResource(R.string.messages_unread_count, conversation.unreadCount)
                 Text(

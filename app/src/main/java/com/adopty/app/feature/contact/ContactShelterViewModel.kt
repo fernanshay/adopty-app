@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.repository.ConversationRepository
+import com.adopty.app.feature.messages.CONTACT_UNAVAILABLE
+import com.adopty.app.feature.messages.RemoteMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ContactShelterViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: ConversationRepository,
+    @RemoteMessaging private val repository: ConversationRepository,
 ) : ViewModel() {
 
     private val petId: Long = checkNotNull(savedStateHandle["petId"]) { "PetRoute sin petId" }
@@ -39,7 +41,10 @@ class ContactShelterViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = repository.start(petId, petName, state.text.trim())) {
                 is ApiResult.Success -> _uiState.update { it.copy(sending = false, text = "", conversationId = result.data) }
-                is ApiResult.Failure -> _uiState.update { it.copy(sending = false, error = true) }
+                is ApiResult.Failure -> _uiState.update {
+                    val unavailable = result.error == CONTACT_UNAVAILABLE
+                    it.copy(sending = false, error = !unavailable, unavailable = unavailable)
+                }
             }
         }
     }

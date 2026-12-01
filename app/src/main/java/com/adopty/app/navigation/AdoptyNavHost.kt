@@ -154,6 +154,7 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
                 FeedScreen(
                     onOpenPet = { petId -> navController.navigate(PetRoute(petId)) },
                     onOpenReport = { reportId -> navController.navigate(ReportDetailRoute(reportId)) },
+                    onOpenNotifications = { navController.navigate(NotificationsRoute) }, // HU-14
                     viewModel = feedViewModel,
                 )
             }
