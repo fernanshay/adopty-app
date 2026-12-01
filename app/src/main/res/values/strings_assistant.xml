@@ -34,4 +34,15 @@
     <string name="assistant_line_collar">Collar: %1$s</string>
     <string name="assistant_line_time">Vista por última vez: %1$s</string>
     <string name="assistant_line_urgency">Urgencia: %1$s</string>
+    <string name="assistant_ai_analyzing">Analizando la foto con IA…</string>
+    <string name="assistant_ai_failed">No pudimos analizar la foto. Puedes continuar.</string>
+    <string name="assistant_ai_nothing">La IA no reconoció datos en esta foto.</string>
+    <string name="assistant_ai_header">Detectado por IA:</string>
+    <string name="assistant_ai_review">Podrás corregirlo antes de publicar.</string>
+    <string name="assistant_ai_species">Especie: %1$s</string>
+    <string name="assistant_ai_age">Edad estimada: %1$s</string>
+    <string name="assistant_ai_size">Tamaño: %1$s</string>
+    <string name="assistant_ai_color">Color: %1$s</string>
+    <string name="assistant_ai_health">Estado visible: %1$s</string>
+    <string name="assistant_ai_collar">Collar en la foto: %1$s</string>
 </resources>

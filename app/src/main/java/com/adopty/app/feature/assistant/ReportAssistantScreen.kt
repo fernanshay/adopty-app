@@ -49,12 +49,15 @@ fun ReportAssistantScreen(
     val title = stringResource(
         if (state.type == ReportType.LOST) R.string.assistant_title_lost else R.string.assistant_title_found,
     )
-    val lines = listOfNotNull(
+    val aiLines = (state.analysis as? PhotoAnalysis.Done)?.traits?.lines().orEmpty()
+    val answers = listOfNotNull(
         state.health?.let { stringResource(R.string.assistant_line_health, stringResource(it.label)) },
         state.collar?.let { stringResource(R.string.assistant_line_collar, stringResource(it.label)) },
         state.time?.let { stringResource(R.string.assistant_line_time, stringResource(it.label)) },
         state.urgency?.let { stringResource(R.string.assistant_line_urgency, stringResource(it.label)) },
     )
+    // HU-10: lo reconocido por la IA también precarga el reporte, donde se puede editar.
+    val lines = if (aiLines.isEmpty()) answers else answers + stringResource(R.string.assistant_ai_header) + aiLines
 
     val scroll = rememberScrollState()
     // Cada pregunta nueva queda a la vista.
@@ -107,6 +110,7 @@ fun ReportAssistantScreen(
                         enabled = current,
                         showPrimary = false,
                     )
+                    AnalysisCard(state.analysis)
                     if (current) {
                         PrimaryGradientButton(
                             text = stringResource(R.string.assistant_continue),
@@ -128,6 +132,36 @@ fun ReportAssistantScreen(
         }
     }
 }
+
+/** HU-09: lo que la IA reconoció en la foto, para revisarlo antes de usarlo. */
+@Composable
+private fun AnalysisCard(analysis: PhotoAnalysis) {
+    when (analysis) {
+        PhotoAnalysis.None -> Unit
+        PhotoAnalysis.Analyzing -> Bubble(stringResource(R.string.assistant_ai_analyzing), mine = false)
+        PhotoAnalysis.Failed -> Bubble(stringResource(R.string.assistant_ai_failed), mine = false)
+        is PhotoAnalysis.Done -> {
+            val lines = analysis.traits.lines()
+            val text = if (lines.isEmpty()) {
+                stringResource(R.string.assistant_ai_nothing)
+            } else {
+                (listOf(stringResource(R.string.assistant_ai_header)) + lines +
+                    stringResource(R.string.assistant_ai_review)).joinToString("\n")
+            }
+            Bubble(text, mine = false)
+        }
+    }
+}
+
+@Composable
+private fun PhotoTraits.lines(): List<String> = listOfNotNull(
+    species?.let { stringResource(R.string.assistant_ai_species, it) },
+    age?.let { stringResource(R.string.assistant_ai_age, it) },
+    size?.let { stringResource(R.string.assistant_ai_size, it) },
+    color?.let { stringResource(R.string.assistant_ai_color, it) },
+    health?.let { stringResource(R.string.assistant_ai_health, it) },
+    collar?.let { stringResource(R.string.assistant_ai_collar, it) },
+)
 
 /** Respuestas rápidas de la pregunta actual, o la respuesta ya dada. */
 @Composable

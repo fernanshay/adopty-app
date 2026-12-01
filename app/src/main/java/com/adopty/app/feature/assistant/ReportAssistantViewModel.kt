@@ -3,15 +3,19 @@ package com.adopty.app.feature.assistant
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adopty.app.core.image.ImageCompressor
+import com.adopty.app.core.image.ImageDecodeException
 import com.adopty.app.core.image.PhotoList
 import com.adopty.app.core.location.LocationProvider
 import com.adopty.app.core.location.LocationResult
 import com.adopty.app.core.location.LocationStatus
+import com.adopty.app.core.network.ApiResult
 import com.adopty.app.domain.model.GeoPoint
 import com.adopty.app.domain.model.ReportType
 import com.adopty.app.feature.report.ReportForm
 import com.adopty.app.feature.report.ReportFormValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +42,7 @@ data class AssistantUiState(
     val point: GeoPoint? = null,
     val locationStatus: LocationStatus = LocationStatus.Idle,
     val photos: List<Uri> = emptyList(),
+    val analysis: PhotoAnalysis = PhotoAnalysis.None,
 ) {
     val remainingPhotos: Int get() = PhotoList.remaining(photos)
 }
@@ -45,11 +50,16 @@ data class AssistantUiState(
 /** Lo que Reportar recibe al pulsar "Visualizar reporte". */
 data class ReportPrefill(val form: ReportForm, val photos: List<Uri>)
 
-/** Asistente guiado con botones, sin IA (HU-08, spec 13). */
+/** Asistente guiado con botones (HU-08) que analiza la foto con IA (HU-09), spec 13. */
 @HiltViewModel
 class ReportAssistantViewModel @Inject constructor(
     private val location: LocationProvider,
+    private val analyzer: PhotoAnalysisRepository,
+    private val compressor: ImageCompressor,
 ) : ViewModel() {
+
+    private var analysisJob: Job? = null
+    private var analyzed: Uri? = null
 
     private val _uiState = MutableStateFlow(AssistantUiState())
     val uiState: StateFlow<AssistantUiState> = _uiState.asStateFlow()
@@ -83,15 +93,48 @@ class ReportAssistantViewModel @Inject constructor(
 
     fun onLocationPermissionDenied() = _uiState.update { it.copy(locationStatus = LocationStatus.PermissionDenied) }
 
-    fun onPhotosPicked(picked: List<Uri>) = _uiState.update { it.copy(photos = PhotoList.add(it.photos, picked)) }
+    fun onPhotosPicked(picked: List<Uri>) {
+        _uiState.update { it.copy(photos = PhotoList.add(it.photos, picked)) }
+        analyzeFirstPhoto()
+    }
 
-    fun onPhotoRemoved(photo: Uri) = _uiState.update { it.copy(photos = PhotoList.remove(it.photos, photo)) }
+    fun onPhotoRemoved(photo: Uri) {
+        _uiState.update { it.copy(photos = PhotoList.remove(it.photos, photo)) }
+        analyzeFirstPhoto()
+    }
+
+    /** Se analiza la primera foto; no bloquea el asistente. */
+    private fun analyzeFirstPhoto() {
+        val first = _uiState.value.photos.firstOrNull()
+        if (first == analyzed) return
+        analyzed = first
+        analysisJob?.cancel()
+        if (first == null) {
+            _uiState.update { it.copy(analysis = PhotoAnalysis.None) }
+            return
+        }
+        _uiState.update { it.copy(analysis = PhotoAnalysis.Analyzing) }
+        analysisJob = viewModelScope.launch {
+            val analysis = try {
+                val image = compressor.compress(first)
+                when (val result = analyzer.analyze(image.bytes, image.mimeType)) {
+                    is ApiResult.Success -> PhotoAnalysis.Done(result.data)
+                    is ApiResult.Failure -> PhotoAnalysis.Failed
+                }
+            } catch (e: ImageDecodeException) {
+                PhotoAnalysis.Failed
+            }
+            _uiState.update { it.copy(analysis = analysis) }
+        }
+    }
 
     fun onPhotosConfirmed() {
         if (_uiState.value.photos.isNotEmpty()) answer(AssistantStep.PHOTO) { this }
     }
 
     fun restart() {
+        analysisJob?.cancel()
+        analyzed = null
         _uiState.value = AssistantUiState()
     }
 

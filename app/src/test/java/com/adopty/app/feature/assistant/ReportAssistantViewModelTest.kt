@@ -4,7 +4,10 @@ import com.adopty.app.core.location.LocationProvider
 import com.adopty.app.core.location.LocationResult
 import com.adopty.app.core.location.LocationStatus
 import com.adopty.app.domain.model.GeoPoint
+import com.adopty.app.core.network.ApiError
+import com.adopty.app.core.network.ApiResult
 import com.adopty.app.domain.model.ReportType
+import com.adopty.app.testutil.FakeImageCompressor
 import com.adopty.app.testutil.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,6 +25,10 @@ class ReportAssistantViewModelTest {
         object : LocationProvider {
             override suspend fun currentLocation() = locationResult
         },
+        object : PhotoAnalysisRepository {
+            override suspend fun analyze(photo: ByteArray, mimeType: String) = ApiResult.Failure(ApiError.Network)
+        },
+        FakeImageCompressor(),
     )
 
     private val state get() = viewModel.uiState.value
