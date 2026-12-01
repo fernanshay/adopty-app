@@ -75,7 +75,10 @@ fun PostCard(
             .fillMaxWidth()
             .clip(Shapes.card)
             .background(colors.surface)
-            .border(Sizes.hairline, colors.outline.copy(alpha = 0.5f), Shapes.card),
+            .border(Sizes.hairline, colors.outline.copy(alpha = 0.5f), Shapes.card)
+            // Tocar cualquier parte de la tarjeta (sobre todo la foto) abre lo mismo que "Ver ficha" o "Ver reporte".
+            // Los botones de dentro (me gusta, comentar, compartir, guardar) consumen su propio toque.
+            .clickable(onClick = onDetailClick),
     ) {
         PostHeader(post, now)
         PostPhoto(post)

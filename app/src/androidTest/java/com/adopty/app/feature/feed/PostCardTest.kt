@@ -84,4 +84,14 @@ class PostCardTest {
         val width = bounds.right - bounds.left
         assertTrue("la etiqueta solo mide $width de ancho", width > 100.dp)
     }
+
+    @Test
+    fun FEED_tocarElTextoDeLaTarjetaAbreElDetalle() {
+        var opened = 0
+        show(adoption, onDetailClick = { opened++ })
+
+        composeRule.onNodeWithText(adoption.pet.name, useUnmergedTree = true).performClick()
+
+        assertEquals(1, opened)
+    }
 }
