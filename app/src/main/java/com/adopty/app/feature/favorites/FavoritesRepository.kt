@@ -1,5 +1,6 @@
 package com.adopty.app.feature.favorites
 
+import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.core.network.safeApiCall
 import kotlinx.coroutines.async
@@ -23,6 +24,10 @@ interface FavoritesRepository {
     suspend fun getSavedIds(): ApiResult<Set<Long>>
     suspend fun getFavorites(): ApiResult<List<FavoriteItem>>
     suspend fun setSaved(publicationId: Long, saved: Boolean): ApiResult<Unit>
+
+    /** La ficha conoce la mascota, no la publicación (FAV_CA05). */
+    suspend fun isPetSaved(petId: Long): ApiResult<Boolean>
+    suspend fun setPetSaved(petId: Long, saved: Boolean): ApiResult<Unit>
 }
 
 class RemoteFavoritesRepository @Inject constructor(private val api: FavoritesApi) : FavoritesRepository {
@@ -53,6 +58,21 @@ class RemoteFavoritesRepository @Inject constructor(private val api: FavoritesAp
             api.remove(publicationId).orThrow(alreadyDone = 404)
         }
     }
+
+    override suspend fun isPetSaved(petId: Long): ApiResult<Boolean> = safeApiCall {
+        val savedIds = api.getMine().map { it.idPublication }.toSet()
+        savedIds.isNotEmpty() && activePublicationId(petId) in savedIds
+    }
+
+    /** Sin publicación activa no se puede guardar: es un fallo y el corazón vuelve atrás. */
+    override suspend fun setPetSaved(petId: Long, saved: Boolean): ApiResult<Unit> =
+        when (val id = safeApiCall { activePublicationId(petId) }) {
+            is ApiResult.Failure -> id
+            is ApiResult.Success -> id.data?.let { setSaved(it, saved) } ?: ApiResult.Failure(ApiError.Unexpected)
+        }
+
+    private suspend fun activePublicationId(petId: Long): Long? =
+        api.getActivePublications().firstOrNull { it.petId == petId }?.idPublication
 
     private suspend fun publicationOrNull(id: Long): FavoritePublicationDto? = try {
         api.getPublication(id)

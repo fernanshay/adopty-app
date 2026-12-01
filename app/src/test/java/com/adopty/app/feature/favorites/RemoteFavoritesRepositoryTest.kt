@@ -77,6 +77,18 @@ class RemoteFavoritesRepositoryTest {
     }
 
     @Test
+    fun FAV_CA05_resuelveLaPublicacionDeLaMascota() = runTest {
+        respond("GET /api/favorites/mine", """[{"idPublication":7,"publicationStatus":true}]""")
+        respond("GET /api/publications/type?publicationType=ADOPTION", """[{"idPublication":7,"petId":2}]""")
+        respond("POST /api/favorites/7", code = 201)
+
+        assertEquals(ApiResult.Success(true), repository.isPetSaved(2))
+        assertEquals(ApiResult.Success(false), repository.isPetSaved(3))
+        assertTrue(repository.setPetSaved(2, true) is ApiResult.Success)
+        assertTrue(repository.setPetSaved(3, true) is ApiResult.Failure)
+    }
+
+    @Test
     fun FAV_CA01_unErrorDelServidorEsFallo() = runTest {
         assertTrue(repository.setSaved(9, true) is ApiResult.Failure)
     }

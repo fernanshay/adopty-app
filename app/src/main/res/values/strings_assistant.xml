@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textos del asistente de reporte (HU-08 y HU-10). -->
 <resources>
-    <string name="assistant_coming_soon">Asistente de reporte · en construcción</string>
+    <string name="assistant_title">Asistente de reporte</string>
+    <string name="assistant_skip">Prefiero llenar el formulario</string>
+    <string name="assistant_continue">Continuar</string>
+    <string name="assistant_review">Visualizar reporte</string>
+    <string name="assistant_restart">Empezar de nuevo</string>
+
+    <string name="assistant_q_type">¿Perdiste una mascota o encontraste una?</string>
+    <string name="assistant_q_health">¿Cómo está de salud?</string>
+    <string name="assistant_q_collar">¿Lleva collar?</string>
+    <string name="assistant_q_time">¿Cuándo la viste por última vez?</string>
+    <string name="assistant_q_urgency">¿Qué tan urgente es?</string>
+    <string name="assistant_q_location">¿Dónde fue? Escribe una referencia y comparte tu ubicación.</string>
+    <string name="assistant_q_photo">Agrega una foto de la mascota.</string>
+    <string name="assistant_q_done">Listo. Revisa los datos antes de publicar.</string>
+
+    <string name="assistant_unknown">No lo sé</string>
+    <string name="assistant_health_fine">Se ve bien</string>
+    <string name="assistant_health_injured">Herida</string>
+    <string name="assistant_health_sick">Enferma</string>
+    <string name="assistant_time_now">Ahora mismo</string>
+    <string name="assistant_time_today">Hoy</string>
+    <string name="assistant_time_yesterday">Ayer</string>
+    <string name="assistant_time_earlier">Hace varios días</string>
+    <string name="assistant_urgency_low">Baja</string>
+    <string name="assistant_urgency_medium">Media</string>
+    <string name="assistant_urgency_high">Alta</string>
+
+    <string name="assistant_title_lost">Mascota perdida</string>
+    <string name="assistant_title_found">Mascota encontrada</string>
+    <string name="assistant_line_health">Salud: %1$s</string>
+    <string name="assistant_line_collar">Collar: %1$s</string>
+    <string name="assistant_line_time">Vista por última vez: %1$s</string>
+    <string name="assistant_line_urgency">Urgencia: %1$s</string>
 </resources>

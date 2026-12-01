@@ -1,5 +1,6 @@
 package com.adopty.app.data.repository
 
+import com.adopty.app.feature.feed.FakeFavoritesRepository
 import com.adopty.app.core.network.ApiError
 import com.adopty.app.core.network.ApiResult
 import com.adopty.app.data.remote.CompatibilityApi
@@ -25,6 +26,7 @@ class RemotePetRepositoryTest {
 
     private lateinit var server: MockWebServer
     private lateinit var repository: RemotePetRepository
+    private val favorites = FakeFavoritesRepository()
     private val responses = mutableMapOf<String, MockResponse>()
 
     @Before
@@ -44,7 +46,7 @@ class RemotePetRepositoryTest {
         repository = RemotePetRepository(
             petApi = retrofit.create(PetApi::class.java),
             compatibilityApi = retrofit.create(CompatibilityApi::class.java),
-            fallback = FakePetRepository(delayMillis = 0),
+            favorites = favorites,
         )
 
         respond("/api/pets/1", pet(1, "Canela", "DOG"))
@@ -128,8 +130,9 @@ class RemotePetRepositoryTest {
     }
 
     @Test
-    fun PET_CA04_elFavoritoSigueEnFake() = runTest {
+    fun FAV_CA05_laFichaLeeYGuardaElFavorito() = runTest {
         assertEquals(ApiResult.Success(Unit), repository.setFavorite(1, favorite = true))
+        assertEquals(true, (repository.getPet(1) as ApiResult.Success).data.isFavorite)
     }
 
     private fun respond(target: String, body: String, code: Int = 200) {

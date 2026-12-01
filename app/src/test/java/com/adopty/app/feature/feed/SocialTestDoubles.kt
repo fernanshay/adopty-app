@@ -54,6 +54,14 @@ class FakeFavoritesRepository : FavoritesRepository {
 
     override suspend fun getSavedIds(): ApiResult<Set<Long>> = result { saved.toSet() }
 
+    val savedPets = mutableSetOf<Long>()
+
+    override suspend fun isPetSaved(petId: Long): ApiResult<Boolean> = result { petId in savedPets }
+
+    override suspend fun setPetSaved(petId: Long, saved: Boolean): ApiResult<Unit> = result {
+        if (saved) savedPets += petId else savedPets -= petId
+    }
+
     override suspend fun getFavorites(): ApiResult<List<FavoriteItem>> {
         delay(100)
         return result { items }
