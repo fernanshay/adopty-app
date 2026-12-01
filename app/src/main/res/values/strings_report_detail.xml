@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Detalle de un reporte. -->
+<resources>
+    <string name="report_detail_description">Descripción</string>
+    <string name="report_detail_location">Lugar</string>
+    <string name="report_detail_date">Fecha del reporte</string>
+    <string name="report_detail_closed">Cerrado</string>
+</resources>

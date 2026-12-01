@@ -36,7 +36,6 @@
     <string name="feed_filter_rescued">Rescatados</string>
     <string name="feed_empty">No hay publicaciones con este filtro</string>
     <string name="feed_load_more_error">No pudimos cargar más publicaciones</string>
-    <string name="placeholder_report">Reporte %1$d · en construcción</string>
 
     <!-- Tarjeta de publicación (spec 01) -->
     <string name="post_status_adoption">En adopción</string>

@@ -46,6 +46,7 @@ import com.adopty.app.feature.feed.FeedViewModel
 import com.adopty.app.feature.publication.CreatePublicationScreen
 import kotlinx.coroutines.launch
 import com.adopty.app.feature.report.CreateReportScreen
+import com.adopty.app.feature.report.ReportDetailScreen
 import com.adopty.app.feature.report.ReportEvent
 
 /** Raíz de la app: barra inferior + grafo de navegación. */
@@ -243,9 +244,9 @@ fun AdoptyNavHost(navController: NavHostController = rememberNavController()) {
             composable<AdoptionTestRoute> {
                 PlaceholderScreen(text = stringResource(R.string.placeholder_adoption_test))
             }
-            composable<ReportDetailRoute> { entry ->
-                val report = entry.toRoute<ReportDetailRoute>()
-                PlaceholderScreen(text = stringResource(R.string.placeholder_report, report.reportId))
+            composable<ReportDetailRoute> {
+                // El ViewModel lee el reportId de la ruta (SavedStateHandle).
+                ReportDetailScreen(onBack = { navController.popBackStack() })
             }
         }
     }
